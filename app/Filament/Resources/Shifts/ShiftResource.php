@@ -59,7 +59,7 @@ class ShiftResource extends Resource
     /**
      * Properties the actor may plan shifts for. Inactive ones only if the shift already uses them.
      *
-     * @return Collection<int|string, string>
+     * @return Collection<int, string>
      */
     public static function propertyOptions(?Shift $record): Collection
     {

@@ -6,9 +6,10 @@ use App\Http\Controllers\AvatarController;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Public landing page for guests (resources/views/landing.blade.php). Registration is not open yet.
+Route::view('/', 'landing')
+    ->middleware('throttle:60,1')
+    ->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/anmelden', [LoginController::class, 'show'])->name('login');

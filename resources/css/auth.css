@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+@source '../views/auth/**/*.blade.php';
+@source '../views/account/**/*.blade.php';
+@source '../views/app/**/*.blade.php';
+@source '../views/components/**/*.blade.php';
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-navy antialiased;
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-navy);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .btn-primary {
+        @apply flex min-h-14 w-full items-center justify-center rounded-button bg-navy px-6 font-display text-[17px] font-bold text-on-navy transition-colors duration-150 hover:bg-navy-hover disabled:opacity-60;
+    }
+
+    .btn-outline {
+        @apply flex min-h-13 w-full items-center justify-center rounded-[14px] border-2 border-navy bg-surface px-6 font-display text-[17px] font-bold text-navy transition-colors duration-150 hover:bg-canvas;
+    }
+
+    .card {
+        @apply rounded-card border border-line bg-surface p-4;
+    }
+
+    .field {
+        @apply block min-h-12 w-full rounded-[14px] border border-line bg-surface px-4 text-[16px] text-navy placeholder:text-muted focus:border-navy;
+    }
+
+    .link {
+        @apply font-semibold text-navy underline underline-offset-4;
+    }
+}

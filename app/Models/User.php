@@ -2,31 +2,157 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+/**
+ * @property int $id
+ * @property int|null $company_id
+ * @property UserRole $role
+ * @property string $name
+ * @property string $email
+ * @property string|null $phone
+ * @property string|null $avatar_path
+ * @property bool $is_active
+ * @property bool $assigned_to_all_properties
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $last_login_at
+ * @property-read Company|null $company
+ *
+ * Role, company, activity flag and the "all properties" assignment are internal
+ * fields: they are not mass assignable and are set with forceFill() by services
+ * or by the admin forms after an explicit authorization check.
+ */
+class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, PasskeyAuthenticatable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'avatar_path',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
     protected function casts(): array
     {
         return [
+            'role' => UserRole::class,
+            'is_active' => 'boolean',
+            'assigned_to_all_properties' => 'boolean',
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /** @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    /**
+     * Properties this cleaner is individually assigned to.
+     *
+     * @return BelongsToMany<Property, $this>
+     */
+    public function properties(): BelongsToMany
+    {
+        return $this->belongsToMany(Property::class)->withTimestamps();
+    }
+
+    /** @return HasMany<MagicLoginToken, $this> */
+    public function magicLoginTokens(): HasMany
+    {
+        return $this->hasMany(MagicLoginToken::class);
+    }
+
+    /**
+     * All properties this cleaner may work in.
+     *
+     * @return Builder<Property>
+     */
+    public function workableProperties(): Builder
+    {
+        $query = Property::query()->where('company_id', $this->company_id);
+
+        if (! $this->assigned_to_all_properties) {
+            $query->whereHas('assignedCleaners', fn (Builder $q) => $q->whereKey($this->getKey()));
+        }
+
+        return $query;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === UserRole::SuperAdmin;
+    }
+
+    public function isCompanyAdmin(): bool
+    {
+        return $this->role === UserRole::CompanyAdmin;
+    }
+
+    public function isCleaner(): bool
+    {
+        return $this->role === UserRole::Cleaner;
+    }
+
+    /**
+     * Inactive users and users of inactive companies cannot log in.
+     */
+    public function canLogIn(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return $this->company !== null && $this->company->is_active;
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->canLogIn() && $this->role->canAccessAdminPanel();
+    }
+
+    public function getFilamentAvatarUrl(): ?string
+    {
+        if ($this->avatar_path === null) {
+            return null;
+        }
+
+        return route('avatar.show', ['user' => $this, 'v' => substr(md5($this->avatar_path), 0, 8)]);
+    }
+
+    /**
+     * Where to send this user after logging in.
+     */
+    public function homeUrl(): string
+    {
+        return $this->role->canAccessAdminPanel() ? url('/admin') : route('app.home');
     }
 }

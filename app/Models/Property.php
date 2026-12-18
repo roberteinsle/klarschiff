@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\UserRole;
+use Database\Factories\PropertyFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+/**
+ * A rental property (holiday flat) that gets cleaned.
+ */
+class Property extends Model
+{
+    /** @use HasFactory<PropertyFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'street',
+        'postal_code',
+        'city',
+        'notes',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /** @return BelongsTo<Company, $this> */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    /**
+     * Cleaners assigned to this property individually. Cleaners with
+     * "assigned_to_all_properties" are not listed here; use cleaners().
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function assignedCleaners(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)
+            ->where('users.role', UserRole::Cleaner->value)
+            ->withTimestamps();
+    }
+
+    /**
+     * All cleaners who may work in this property: individually assigned ones
+     * plus those assigned to every property of the company.
+     *
+     * @return Builder<User>
+     */
+    public function cleaners(): Builder
+    {
+        return User::query()
+            ->where('company_id', $this->company_id)
+            ->where('role', UserRole::Cleaner->value)
+            ->where(function (Builder $query): void {
+                $query->where('assigned_to_all_properties', true)
+                    ->orWhereHas('properties', fn (Builder $q) => $q->whereKey($this->getKey()));
+            });
+    }
+}

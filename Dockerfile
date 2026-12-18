@@ -14,7 +14,8 @@ RUN npm run build
 FROM serversideup/php:${PHP_VERSION}-cli-alpine AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+# intl is installed in the runtime stage below; this stage only resolves and copies packages
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-req=ext-intl
 COPY . .
 # --no-scripts: kein artisan beim Build (Dateien gehören root, der Build läuft als www-data);
 # das Package-Manifest erzeugt Laravel beim Start bzw. AUTORUN optimize
@@ -35,7 +36,8 @@ ENV AUTORUN_ENABLED=true \
     NGINX_CLIENT_MAX_BODY_SIZE=30M
 
 USER root
-RUN install-php-extensions intl gd zip bcmath exif pdo_pgsql
+RUN install-php-extensions intl gd zip bcmath exif pdo_pgsql \
+    && apk upgrade --no-cache
 # Legt fehlende storage-Ordner im Volume an, bevor AUTORUN läuft
 COPY --chmod=755 docker/entrypoint.d/40-storage.sh /etc/entrypoint.d/40-storage.sh
 USER www-data

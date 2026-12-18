@@ -15,7 +15,11 @@ Diese Doku beschreibt Klarschiff für Vermieter, Reinigungskräfte, Betreiber un
 
 ## Funktionen
 
-Die Seiten zu den einzelnen Funktionen (Schichten, Checklisten, Vermieter-Übersicht, Anmeldung, Mandanten) entstehen mit den Modulen.
+- [Anmeldung](anmeldung.md): Passkeys, Anmeldelink per E-Mail, Sicherheit
+- [Firmen, Mietobjekte und Rollen](firmen-und-rollen.md): Mandanten, Benutzer, Zuweisung der Reinigungskräfte, Protokoll
+- [E-Mail-Versand](e-mail-versand.md): SMTP global und je Firma
+
+Die Seiten zu Schichten, Checklisten und Vermieter-Übersicht entstehen mit den Modulen.
 
 ## Regel für diese Doku
 

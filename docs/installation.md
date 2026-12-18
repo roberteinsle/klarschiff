@@ -16,7 +16,8 @@ Klarschiff läuft als ein Docker-Image, `ghcr.io/roberteinsle/klarschiff`. GitHu
 3. **Domain setzen:** Beim Service `app` die Domain eintragen, Port `8080`.
 4. **Umgebungsvariablen setzen**, siehe [Konfiguration](#konfiguration).
 5. **Deployen.** Beim Start laufen die Migrationen automatisch.
-6. **Anmelden:** Auf der Anmeldeseite die Adresse aus `ADMIN_EMAIL` eingeben und dem Link in der Mail folgen. Danach einen Passkey einrichten.
+6. **Anmelden:** Unter `/anmelden` die Adresse aus `ADMIN_EMAIL` eingeben und dem Link in der Mail folgen. Danach einen Passkey einrichten (siehe [Anmeldung](anmeldung.md)).
+7. **Erste Firma anlegen:** Im Admin-Bereich unter **Firmen** die Firma des Vermieters anlegen, dann unter **Benutzer** einen Firmen-Admin für sie (siehe [Firmen, Mietobjekte und Rollen](firmen-und-rollen.md)).
 
 ### Automatisch deployen
 
@@ -37,15 +38,19 @@ Alle Werte kommen aus Umgebungsvariablen. Nichts davon gehört ins Repository.
 | `APP_KEY` | ja | Schlüssel für Verschlüsselung und Sessions, einmal erzeugen mit `php artisan key:generate --show` (oder `echo "base64:$(openssl rand -base64 32)"`). In Produktion nie ändern, sonst sind verschlüsselte Daten verloren |
 | `APP_URL` | ja | Öffentliche Adresse mit `https://`, zum Beispiel `https://klarschiff.example.com`. Anmelde-Links werden nur mit diesem Host gebaut |
 | `APP_LOCALE` | nein | Standard `de` |
-| `ADMIN_EMAIL` | ja | Adresse des ersten Admins |
+| `ADMIN_EMAIL` | ja | Adresse des ersten Plattform-Admins. Beim ersten Anmeldelink für diese Adresse legt Klarschiff das Konto an |
+| `PASSKEYS_USER_HANDLE_SECRET` | nein | Geheimnis für die Passkey-Benutzerkennung (z. B. `openssl rand -hex 32`). Ohne Wert wird `APP_KEY` verwendet |
 | `DB_HOST` | ja | Interner Hostname der PostgreSQL-Ressource |
 | `DB_PORT` | nein | Standard `5432` |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | ja | Zugang zur Datenbank. Der Benutzer braucht nur Rechte auf diese eine Datenbank, keinen Superuser |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | ja | SMTP-Zugang |
-| `MAIL_FROM_ADDRESS` | ja | Absenderadresse, zum Beispiel `klarschiff@example.com` |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | ja* | SMTP-Zugang. *Nicht nötig, wenn im Admin-Bereich ein globaler Zugang hinterlegt ist, siehe [E-Mail-Versand](e-mail-versand.md) |
+| `MAIL_FROM_ADDRESS` | ja* | Absenderadresse, zum Beispiel `klarschiff@example.com` |
+| `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
 | `MAIL_MAILER` | nein | Standard `smtp` |
 
-`APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen.
+`APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen. `SESSION_SECURE_COOKIE=true` ist ebenfalls fest gesetzt (Cookies nur über HTTPS).
+
+Der Container ist nur über den Proxy von Coolify erreichbar und vertraut dessen `X-Forwarded-*`-Headern, damit Rate-Limits die echte Besucher-IP sehen. Port `8080` deshalb nie direkt ins Internet freigeben.
 
 ## Updates
 

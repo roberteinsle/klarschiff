@@ -6,6 +6,8 @@
             <span class="badge badge-new shrink-0">{{ __('Neue Schicht') }}</span>
         @elseif ($cancelled)
             <span class="badge badge-cancelled shrink-0">{{ __('Abgesagt') }}</span>
+        @elseif ($shift->isCompleted())
+            <span class="badge badge-new shrink-0">{{ __('Bereit') }}</span>
         @else
             <span class="badge badge-assigned shrink-0">{{ __('Übernommen') }}</span>
         @endif
@@ -19,6 +21,11 @@
     @endif
     @if ($cancelled && $shift->cancellation_reason)
         <p class="mt-2 text-[14px] text-danger">{{ __('Grund: :reason', ['reason' => $shift->cancellation_reason]) }}</p>
+    @endif
+    @if (! $claimable && ! $cancelled)
+        <a href="{{ route('app.checklist.show', $shift) }}" class="{{ $shift->isCompleted() ? 'btn-outline' : 'btn-primary' }} mt-4">
+            {{ $shift->isCompleted() ? __('Checkliste ansehen') : ($shift->checklist_started_at ? __('Checkliste weiter') : __('Checkliste öffnen')) }}
+        </a>
     @endif
     @if ($claimable)
         <form method="POST" action="{{ route('app.shifts.claim', $shift) }}" class="mt-4">

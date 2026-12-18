@@ -1,0 +1,442 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ChecklistItem;
+use App\Models\Property;
+use App\Models\Shift;
+use App\Models\ShiftChecklistItem;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Checklist templates per property and the copy a cleaner works through in a
+ * shift. All changes go through here, after the rights check.
+ */
+class ChecklistService
+{
+    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo'];
+
+    public const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    public function __construct(private ActivityLogger $logger) {}
+
+    // ---------------------------------------------------------------------
+    // Template
+    // ---------------------------------------------------------------------
+
+    /**
+     * Adds a point at the end of the property's checklist.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function create(User $actor, Property $property, array $data): ChecklistItem
+    {
+        $this->authorizeProperty($actor, $property);
+
+        $item = new ChecklistItem($this->validItem($data));
+        $item->forceFill([
+            'company_id' => $property->company_id,
+            'property_id' => $property->getKey(),
+            'position' => $this->nextPosition($property),
+        ])->save();
+
+        return $item;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function update(User $actor, ChecklistItem $item, array $data): ChecklistItem
+    {
+        if (! $actor->can('update', $item)) {
+            throw new AuthorizationException;
+        }
+
+        $old = $item->reference_photo_path;
+        $item->fill($this->validItem($data))->save();
+
+        if ($old !== null && $old !== $item->reference_photo_path) {
+            $this->disk()->delete($old);
+        }
+
+        return $item;
+    }
+
+    public function delete(User $actor, ChecklistItem $item): void
+    {
+        if (! $actor->can('delete', $item)) {
+            throw new AuthorizationException;
+        }
+
+        $photo = $item->reference_photo_path;
+        $item->delete();
+
+        if ($photo !== null) {
+            $this->disk()->delete($photo);
+        }
+    }
+
+    /**
+     * Puts the points into the given order. Ids of other properties are ignored.
+     *
+     * @param  array<int, int|string>  $orderedIds
+     */
+    public function reorder(User $actor, Property $property, array $orderedIds): void
+    {
+        $this->authorizeProperty($actor, $property);
+
+        DB::transaction(function () use ($property, $orderedIds): void {
+            foreach (array_values($orderedIds) as $position => $id) {
+                ChecklistItem::query()
+                    ->where('property_id', $property->getKey())
+                    ->whereKey((int) $id)
+                    ->update(['position' => $position + 1]);
+            }
+        });
+    }
+
+    /**
+     * Copies the checklist of another property of the same company, photos included.
+     * Returns the number of copied points.
+     */
+    public function copyFrom(User $actor, Property $target, Property $source, bool $replace): int
+    {
+        $this->authorizeProperty($actor, $target);
+        $this->authorizeProperty($actor, $source);
+
+        if ($source->company_id !== $target->company_id || $source->is($target)) {
+            throw ValidationException::withMessages(['source' => __('Bitte wähle ein anderes Mietobjekt derselben Firma.')]);
+        }
+
+        $rows = $source->checklistItems()->get()->map(fn (ChecklistItem $item): array => [
+            'section' => $item->section,
+            'title' => $item->title,
+            'hint' => $item->hint,
+            'requires_photo' => $item->requires_photo,
+            'photo' => $item->reference_photo_path !== null && $this->disk()->exists($item->reference_photo_path)
+                ? $this->disk()->get($item->reference_photo_path)
+                : null,
+        ])->all();
+
+        return $this->storeRows($target, $rows, $replace);
+    }
+
+    /**
+     * Imports points read by ChecklistImporter. Returns the number of imported points.
+     *
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>  $rows
+     */
+    public function import(User $actor, Property $property, array $rows, bool $replace): int
+    {
+        $this->authorizeProperty($actor, $property);
+
+        foreach ($rows as $i => $row) {
+            $this->validItem(Arr::except($row, ['photo']), 'Zeile '.($i + 1).': ');
+        }
+
+        return $this->storeRows($property, $rows, $replace);
+    }
+
+    // ---------------------------------------------------------------------
+    // Shift
+    // ---------------------------------------------------------------------
+
+    /**
+     * Copies the property's checklist into the shift the first time the
+     * cleaner opens it. Later edits of the template do not change it.
+     */
+    public function start(User $cleaner, Shift $shift): Shift
+    {
+        $this->authorizeWork($cleaner, $shift);
+
+        if ($shift->checklist_started_at !== null) {
+            return $shift;
+        }
+
+        DB::transaction(function () use ($shift): void {
+            $locked = Shift::query()->whereKey($shift->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->checklist_started_at !== null) {
+                return;
+            }
+
+            $position = 0;
+            foreach ($locked->property->checklistItems()->get() as $item) {
+                $copy = new ShiftChecklistItem;
+                $copy->forceFill([
+                    'shift_id' => $locked->getKey(),
+                    'company_id' => $locked->company_id,
+                    'checklist_item_id' => $item->getKey(),
+                    'section' => $item->section,
+                    'title' => $item->title,
+                    'hint' => $item->hint,
+                    'requires_photo' => $item->requires_photo,
+                    'position' => ++$position,
+                ])->save();
+            }
+
+            $locked->forceFill(['checklist_started_at' => now()])->save();
+        });
+
+        return $shift->refresh();
+    }
+
+    public function check(User $cleaner, ShiftChecklistItem $item, bool $checked): ShiftChecklistItem
+    {
+        $this->authorizeChange($cleaner, $item->shift);
+
+        if ($checked && $item->requires_photo && $item->photo_path === null) {
+            throw ValidationException::withMessages(['photo' => __('Für diesen Punkt brauchst du ein Foto.')]);
+        }
+
+        $item->forceFill([
+            'checked_at' => $checked ? ($item->checked_at ?? now()) : null,
+            'checked_by' => $checked ? ($item->checked_by ?? $cleaner->getKey()) : null,
+        ])->save();
+
+        return $item;
+    }
+
+    /**
+     * Stores the cleaner's photo for a point and ticks it.
+     */
+    public function attachPhoto(User $cleaner, ShiftChecklistItem $item, UploadedFile $file): ShiftChecklistItem
+    {
+        $this->authorizeChange($cleaner, $item->shift);
+
+        Validator::make(['photo' => $file], [
+            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'mimetypes:'.implode(',', self::IMAGE_MIMES), 'max:'.(int) config('klarschiff.checklists.max_kb')],
+        ], [], ['photo' => __('Foto')])->validate();
+
+        $old = $item->photo_path;
+        $path = $file->store(config('klarschiff.checklists.photo_directory').'/'.$item->shift_id, $this->diskName());
+
+        if ($path === false) {
+            throw ValidationException::withMessages(['photo' => __('Das Foto konnte nicht gespeichert werden.')]);
+        }
+
+        $item->forceFill([
+            'photo_path' => $path,
+            'checked_at' => $item->checked_at ?? now(),
+            'checked_by' => $item->checked_by ?? $cleaner->getKey(),
+        ])->save();
+
+        if ($old !== null) {
+            $this->disk()->delete($old);
+        }
+
+        return $item;
+    }
+
+    public function saveReport(User $cleaner, Shift $shift, ?string $report): Shift
+    {
+        $this->authorizeChange($cleaner, $shift);
+
+        Validator::make(['report' => $report], ['report' => ['nullable', 'string', 'max:5000']], [], [
+            'report' => __('Mängel und Hinweise'),
+        ])->validate();
+
+        $shift->forceFill(['cleaner_report' => filled($report) ? trim($report) : null])->save();
+
+        return $shift;
+    }
+
+    /**
+     * Points that still block "Wohnung ist bereit": not ticked, or a required photo is missing.
+     *
+     * @return Collection<int, ShiftChecklistItem>
+     */
+    public function missing(Shift $shift): Collection
+    {
+        return $shift->checklistItems
+            ->filter(fn (ShiftChecklistItem $item): bool => ! $item->isChecked() || ($item->requires_photo && $item->photo_path === null))
+            ->values();
+    }
+
+    /**
+     * The cleaner reports the flat as ready. Only when nothing is missing.
+     */
+    public function complete(User $cleaner, Shift $shift): Shift
+    {
+        $this->authorizeWork($cleaner, $shift);
+
+        if ($shift->isCompleted()) {
+            throw ValidationException::withMessages(['complete' => __('Die Reinigung ist schon abgeschlossen.')]);
+        }
+
+        $this->start($cleaner, $shift);
+
+        $missing = $this->missing($shift->load('checklistItems'));
+
+        if ($missing->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'complete' => __('Noch offen: :items', ['items' => $missing->take(5)->pluck('title')->join(', ').($missing->count() > 5 ? ' …' : '')]),
+            ]);
+        }
+
+        $shift->forceFill(['completed_at' => now(), 'completed_by' => $cleaner->getKey()])->save();
+        $this->logger->log('completed', $shift, __(':property ist bereit für den nächsten Gast.', ['property' => $shift->property->name]));
+
+        return $shift;
+    }
+
+    // ---------------------------------------------------------------------
+    // Internals
+    // ---------------------------------------------------------------------
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function validItem(array $data, string $prefix = ''): array
+    {
+        $directory = preg_quote((string) config('klarschiff.checklists.reference_directory'), '/');
+
+        $valid = Validator::make($data, [
+            'section' => ['nullable', 'string', 'max:120'],
+            'title' => ['required', 'string', 'max:500'],
+            'hint' => ['nullable', 'string', 'max:2000'],
+            // Only paths in the reference folder, as written by the upload field.
+            'reference_photo_path' => ['nullable', 'string', 'max:255', 'not_regex:/\.\./', 'regex:/^'.$directory.'\/[A-Za-z0-9._\/-]+$/'],
+            'requires_photo' => ['nullable', 'boolean'],
+        ], [], [
+            'section' => $prefix.__('Abschnitt'),
+            'title' => $prefix.__('Punkt'),
+            'hint' => $prefix.__('Hinweis'),
+            'reference_photo_path' => $prefix.__('Referenzfoto'),
+            'requires_photo' => $prefix.__('Foto nötig'),
+        ])->validate();
+
+        return [
+            'section' => filled($valid['section'] ?? null) ? trim($valid['section']) : null,
+            'title' => trim($valid['title']),
+            'hint' => filled($valid['hint'] ?? null) ? trim($valid['hint']) : null,
+            'reference_photo_path' => $valid['reference_photo_path'] ?? null,
+            'requires_photo' => (bool) ($valid['requires_photo'] ?? false),
+        ];
+    }
+
+    /**
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>  $rows
+     */
+    private function storeRows(Property $property, array $rows, bool $replace): int
+    {
+        $written = [];
+
+        try {
+            DB::transaction(function () use ($property, $rows, $replace, &$written): void {
+                if ($replace) {
+                    foreach ($property->checklistItems()->get() as $item) {
+                        $photo = $item->reference_photo_path;
+                        $item->delete();
+                        if ($photo !== null) {
+                            DB::afterCommit(fn () => $this->disk()->delete($photo));
+                        }
+                    }
+                }
+
+                $position = $this->nextPosition($property);
+
+                foreach ($rows as $row) {
+                    $path = null;
+                    if ($row['photo'] !== null) {
+                        $path = $this->storeReferencePhoto($property, $row['photo']);
+                        $written[] = $path;
+                    }
+
+                    $item = new ChecklistItem([
+                        'section' => filled($row['section']) ? trim((string) $row['section']) : null,
+                        'title' => trim($row['title']),
+                        'hint' => filled($row['hint']) ? trim((string) $row['hint']) : null,
+                        'reference_photo_path' => $path,
+                        'requires_photo' => $row['requires_photo'],
+                    ]);
+                    $item->forceFill([
+                        'company_id' => $property->company_id,
+                        'property_id' => $property->getKey(),
+                        'position' => $position++,
+                    ])->save();
+                }
+            });
+        } catch (\Throwable $e) {
+            $this->disk()->delete($written);
+
+            throw $e;
+        }
+
+        return count($rows);
+    }
+
+    /**
+     * Stores image bytes as a reference photo after checking that they really are an image.
+     */
+    private function storeReferencePhoto(Property $property, string $bytes): string
+    {
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+
+        if (! in_array($mime, self::IMAGE_MIMES, true) || strlen($bytes) > (int) config('klarschiff.checklists.max_kb') * 1024) {
+            throw ValidationException::withMessages(['file' => __('Ein Foto ist kein JPEG, PNG oder WebP oder ist zu groß.')]);
+        }
+
+        $extension = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime];
+        $path = config('klarschiff.checklists.reference_directory').'/'.$property->getKey().'/'.Str::random(40).'.'.$extension;
+        $this->disk()->put($path, $bytes);
+
+        return $path;
+    }
+
+    private function nextPosition(Property $property): int
+    {
+        return (int) ChecklistItem::query()->where('property_id', $property->getKey())->max('position') + 1;
+    }
+
+    private function authorizeProperty(User $actor, Property $property): void
+    {
+        if (! $actor->can('update', $property) || ! $actor->can('create', ChecklistItem::class)) {
+            throw new AuthorizationException;
+        }
+    }
+
+    private function authorizeWork(User $cleaner, Shift $shift): void
+    {
+        if (! $cleaner->can('work', $shift)) {
+            throw new AuthorizationException;
+        }
+    }
+
+    /**
+     * Ticks, photos and the report change only until the flat is reported ready.
+     */
+    private function authorizeChange(User $cleaner, Shift $shift): void
+    {
+        $this->authorizeWork($cleaner, $shift);
+
+        if ($shift->isCompleted()) {
+            throw ValidationException::withMessages(['complete' => __('Die Reinigung ist schon abgeschlossen.')]);
+        }
+
+        if ($shift->checklist_started_at === null) {
+            throw ValidationException::withMessages(['complete' => __('Öffne zuerst die Checkliste.')]);
+        }
+    }
+
+    private function diskName(): string
+    {
+        return (string) config('klarschiff.checklists.disk');
+    }
+
+    private function disk(): Filesystem
+    {
+        return Storage::disk($this->diskName());
+    }
+}

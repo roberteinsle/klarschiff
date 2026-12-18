@@ -1,0 +1,72 @@
+# Checklisten
+
+Jedes Mietobjekt hat eine eigene **Checkliste**: die Arbeitsschritte einer Reinigung in der Reihenfolge, in der sie erledigt werden. Die Reinigungskraft hakt sie in ihrer Schicht am Handy ab und meldet am Ende „Wohnung ist bereit“.
+
+## Checkliste anlegen (Vermieter)
+
+Admin-Bereich → **Mietobjekte** → Mietobjekt bearbeiten → Bereich **Checkliste** unter dem Formular.
+
+Jeder Punkt hat:
+
+| Feld | Bedeutung |
+|---|---|
+| Abschnitt | Optionale Überschrift, z. B. Küche, Bad, Schlafzimmer. Punkte mit gleichem Abschnitt stehen auf dem Handy zusammen. |
+| Punkt | Was zu tun ist, bis 500 Zeichen. |
+| Hinweis | Optional, bis 2000 Zeichen, z. B. „Soll: 5 Gabeln“ oder „gemäß Foto einräumen“. Steht klein unter dem Punkt. |
+| Referenzfoto | Optional. Zeigt, wie es nachher aussehen soll (JPEG, PNG oder WebP, bis 8 MB). Die Reinigungskraft sieht es als Kachel und kann es vergrößern. |
+| Foto nötig | Die Reinigungskraft muss beim Abhaken ein Foto machen, z. B. vom fertigen Bad. |
+
+- **Reihenfolge:** Über das Pfeilsymbol über der Tabelle lassen sich die Punkte per Ziehen umsortieren. Neue Punkte stehen am Ende.
+- **Von Mietobjekt übernehmen:** kopiert die Checkliste eines anderen Mietobjekts derselben Firma samt Fotos. So reicht eine gemeinsame Grundliste, die je Wohnung ergänzt wird. Mit „Bisherige Punkte ersetzen“ wird die vorhandene Liste vorher gelöscht.
+- **Änderungen** an der Checkliste gelten für Schichten, deren Checkliste noch nicht geöffnet wurde. Eine begonnene Reinigung behält ihre Punkte.
+
+## Checkliste importieren
+
+Statt jeden Punkt einzeln anzulegen, lässt sich eine Liste aus einer Datei einlesen: **Checkliste** → **Importieren**.
+
+**Textdatei (.txt):** ein Punkt je Zeile, UTF-8.
+
+```text
+# Küche
+Arbeitsflächen und Spüle reinigen
+Besteck zählen | Soll: je 4 Messer, Gabeln, Löffel
+Besteckschublade einräumen | wie auf dem Foto | foto: besteck.jpg
+
+# Bad
+Bad nach der Reinigung fotografieren | foto nötig
+// Zeilen mit // sind Kommentare
+```
+
+- `# Name` beginnt einen Abschnitt.
+- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, alles andere wird zum Hinweis.
+- Leere Zeilen werden übersprungen, ein `-` am Zeilenanfang ist erlaubt.
+
+**ZIP-Datei (.zip):** genau eine Textdatei wie oben plus die Fotos (JPEG, PNG, WebP). Der Dateiname im Punkt muss zum Foto passen, Groß- und Kleinschreibung egal, Ordner im ZIP spielen keine Rolle.
+
+Grenzen: höchstens 300 Punkte, 120 Dateien, 50 MB entpackt und 8 MB je Foto. Fotos werden beim Import geprüft; was kein Bild ist, bricht den Import ab, ohne etwas zu speichern. Mit „Bisherige Punkte ersetzen“ wird die alte Liste ersetzt, sonst werden die neuen Punkte angehängt.
+
+Eine erfundene Beispiel-Liste liegt in `database/seeders/data/beispiel-checkliste.txt`; der Demo-Seeder legt sie für die erste Wohnung an.
+
+## Abhaken (Reinigungskraft)
+
+Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Beim ersten Öffnen übernimmt Klarschiff die aktuelle Checkliste des Mietobjekts in die Schicht.
+
+- **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“.
+- **Punkte mit Foto:** Tippen öffnet die Kamera. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
+- **Referenzfotos** stehen als Kachel unter dem Punkt; Tippen zeigt sie groß.
+- **Mängel und Hinweise:** Freitextfeld unten, z. B. „Toaster defekt, nur 4 Gabeln da“. Der Vermieter sieht es an der Schicht.
+- **Wohnung ist bereit:** meldet die Reinigung ab. Fehlt noch etwas, sagt Klarschiff, welche Punkte offen sind, und meldet nichts. Danach lässt sich die Checkliste nur noch ansehen.
+
+Nur die eingetragene Reinigungskraft sieht und bearbeitet die Checkliste ihrer Schicht. Bei abgesagten Schichten ist sie geschlossen.
+
+## Erledigte Reinigung ansehen (Vermieter)
+
+- **Schichten**-Liste: Spalte **Checkliste** mit „12 von 40“ oder „Bereit“.
+- **Schicht bearbeiten:** Bereich **Checkliste** mit jedem Punkt, Uhrzeit des Häkchens (deutsche Zeit), wer abgehakt hat, und den Fotos. Darüber stehen Zeitpunkt der Fertigmeldung und die Mängel und Hinweise.
+- Die Fertigmeldung steht außerdem im **Protokoll**.
+
+Eine Benachrichtigung per Push oder WhatsApp bei der Fertigmeldung folgt mit dem Modul Benachrichtigungen.
+
+## Fotos und Datenschutz
+
+Referenzfotos und Fotos der Reinigungskräfte liegen auf der privaten Disk (`storage/app/private/checklists`) und werden nur über die App ausgeliefert: Referenzfotos an die Admins der Firma und die Reinigungskräfte des Mietobjekts, Schichtfotos an die Reinigungskraft der Schicht und die Admins der Firma. Wird ein Punkt gelöscht oder sein Foto ersetzt, wird die alte Datei gelöscht. Für Backups gehört das Volume mit `storage/app/private` dazu.

@@ -8,6 +8,7 @@
 
 **Funktionen**
 - [Schichten](Schichten.md)
+- [Checklisten](Checklisten.md)
 - [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md)
 - [E-Mail-Versand](E-Mail-Versand.md)
 - [Landingpage](Landingpage.md)

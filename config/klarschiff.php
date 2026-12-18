@@ -14,4 +14,17 @@ return [
         'directory' => 'avatars',
         'max_kb' => 2048,
     ],
+
+    'checklists' => [
+        'disk' => 'local',
+        // Reference photos of the template (target state).
+        'reference_directory' => 'checklists/reference',
+        // Photos the cleaners take while ticking items.
+        'photo_directory' => 'checklists/photos',
+        'max_kb' => 8192,
+        // Limits for importing a checklist (text file or ZIP with photos).
+        'import_max_items' => 300,
+        'import_max_kb' => 51200,
+        'import_max_files' => 120,
+    ],
 ];

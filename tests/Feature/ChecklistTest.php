@@ -1,0 +1,332 @@
+<?php
+
+use App\Filament\Resources\Properties\Pages\EditProperty;
+use App\Filament\Resources\Properties\RelationManagers\ChecklistItemsRelationManager;
+use App\Filament\Resources\Shifts\Pages\EditShift;
+use App\Filament\Resources\Shifts\RelationManagers\ChecklistItemsRelationManager as ShiftChecklistRelationManager;
+use App\Models\ActivityLog;
+use App\Models\ChecklistItem;
+use App\Models\Company;
+use App\Models\Property;
+use App\Models\Shift;
+use App\Models\User;
+use App\Services\ChecklistImporter;
+use App\Services\ChecklistService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    Storage::fake('local');
+
+    $this->company = Company::factory()->create();
+    $this->other = Company::factory()->create();
+    $this->superAdmin = User::factory()->superAdmin()->create();
+    $this->companyAdmin = User::factory()->for($this->company)->companyAdmin()->create();
+    $this->foreignAdmin = User::factory()->for($this->other)->companyAdmin()->create();
+    $this->property = Property::factory()->for($this->company)->create(['name' => 'Seeblick']);
+    $this->second = Property::factory()->for($this->company)->create(['name' => 'Dünenblick']);
+    $this->foreignProperty = Property::factory()->for($this->other)->create(['name' => 'Hafenblick']);
+    $this->cleaner = User::factory()->for($this->company)->cleaner()->create(['name' => 'Erika Mustermann']);
+    $this->cleaner->properties()->attach($this->property);
+    $this->colleague = User::factory()->for($this->company)->cleaner()->create(['name' => 'Max Mustermann']);
+    $this->colleague->properties()->attach($this->property);
+    $this->service = app(ChecklistService::class);
+
+    $this->shift = Shift::factory()->forProperty($this->property)->assignedTo($this->cleaner)->create();
+});
+
+function pngBytes(): string
+{
+    return base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
+}
+
+function itemData(array $overrides = []): array
+{
+    return ['section' => 'Küche', 'title' => 'Arbeitsflächen abwischen', 'hint' => null, 'requires_photo' => false, ...$overrides];
+}
+
+describe('template', function () {
+    it('appends points in order and logs them', function () {
+        $a = $this->service->create($this->companyAdmin, $this->property, itemData());
+        $b = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'Spüle reinigen']));
+
+        expect($a->position)->toBe(1)
+            ->and($b->position)->toBe(2)
+            ->and($a->company_id)->toBe($this->company->id)
+            ->and(ActivityLog::query()->where('subject_type', $a->getMorphClass())->count())->toBe(2);
+    });
+
+    it('reorders points of the property only', function () {
+        $a = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'A']));
+        $b = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'B']));
+        $foreign = ChecklistItem::factory()->forProperty($this->second)->create(['position' => 7]);
+
+        $this->service->reorder($this->companyAdmin, $this->property, [$b->id, $a->id, $foreign->id]);
+
+        expect($this->property->checklistItems()->pluck('title')->all())->toBe(['B', 'A'])
+            ->and($foreign->fresh()->position)->toBe(7);
+    });
+
+    it('validates input', function () {
+        $this->service->create($this->companyAdmin, $this->property, itemData(['title' => str_repeat('x', 501)]));
+    })->throws(ValidationException::class);
+
+    it('rejects reference photo paths outside the checklist folder', function () {
+        $this->service->create($this->companyAdmin, $this->property, itemData(['reference_photo_path' => 'avatars/../x.png']));
+    })->throws(ValidationException::class);
+
+    it('keeps admins out of other companies', function () {
+        $this->service->create($this->foreignAdmin, $this->property, itemData());
+    })->throws(AuthorizationException::class);
+
+    it('keeps cleaners out of the template', function () {
+        $this->service->create($this->cleaner, $this->property, itemData());
+    })->throws(AuthorizationException::class);
+
+    it('copies a checklist with photos from another property', function () {
+        Storage::disk('local')->put('checklists/reference/'.$this->second->id.'/a.png', pngBytes());
+        ChecklistItem::factory()->forProperty($this->second)->create(['title' => 'Betten beziehen', 'reference_photo_path' => 'checklists/reference/'.$this->second->id.'/a.png', 'requires_photo' => true]);
+        $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'Alt']));
+
+        $count = $this->service->copyFrom($this->companyAdmin, $this->property, $this->second, replace: true);
+
+        $copy = $this->property->checklistItems()->sole();
+        expect($count)->toBe(1)
+            ->and($copy->title)->toBe('Betten beziehen')
+            ->and($copy->requires_photo)->toBeTrue()
+            ->and($copy->reference_photo_path)->toStartWith('checklists/reference/'.$this->property->id.'/');
+        Storage::disk('local')->assertExists($copy->reference_photo_path);
+    });
+
+    it('does not copy across companies', function () {
+        $this->service->copyFrom($this->companyAdmin, $this->property, $this->foreignProperty, replace: false);
+    })->throws(AuthorizationException::class);
+
+    it('shows the checklist on the property page for admins', function () {
+        $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'Spüle reinigen']));
+
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ChecklistItemsRelationManager::class, ['ownerRecord' => $this->property, 'pageClass' => EditProperty::class])
+            ->assertOk()
+            ->assertSee('Spüle reinigen');
+    });
+
+    it('creates a point through the admin', function () {
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ChecklistItemsRelationManager::class, ['ownerRecord' => $this->property, 'pageClass' => EditProperty::class])
+            ->callTableAction('create', data: ['section' => 'Bad', 'title' => 'Spiegel putzen'])
+            ->assertHasNoTableActionErrors();
+
+        expect($this->property->checklistItems()->sole()->title)->toBe('Spiegel putzen');
+    });
+});
+
+describe('import', function () {
+    it('parses sections, hints and photo flags', function () {
+        $rows = app(ChecklistImporter::class)->parse("# Küche\nArbeitsflächen abwischen\n- Besteck zählen | Soll: 5 | foto nötig\n// Kommentar\n\n# Bad\nSpiegel putzen", []);
+
+        expect($rows)->toHaveCount(3)
+            ->and($rows[0])->toMatchArray(['section' => 'Küche', 'title' => 'Arbeitsflächen abwischen', 'hint' => null, 'requires_photo' => false])
+            ->and($rows[1])->toMatchArray(['title' => 'Besteck zählen', 'hint' => 'Soll: 5', 'requires_photo' => true])
+            ->and($rows[2]['section'])->toBe('Bad');
+    });
+
+    it('imports a ZIP with reference photos', function () {
+        $zipPath = tempnam(sys_get_temp_dir(), 'ks').'.zip';
+        $zip = new ZipArchive;
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('liste/checkliste.txt', "# Wohnzimmer\nTisch decken | foto: Tisch.PNG");
+        $zip->addFromString('liste/tisch.png', pngBytes());
+        $zip->close();
+
+        $rows = app(ChecklistImporter::class)->fromFile($zipPath, 'checkliste.zip');
+        $count = $this->service->import($this->companyAdmin, $this->property, $rows, replace: false);
+
+        $item = $this->property->checklistItems()->sole();
+        expect($count)->toBe(1)->and($item->reference_photo_path)->not->toBeNull();
+        Storage::disk('local')->assertExists($item->reference_photo_path);
+    });
+
+    it('rejects a photo that is not an image', function () {
+        $rows = app(ChecklistImporter::class)->parse('Tisch decken | foto: tisch.png', ['tisch.png' => '<?php echo 1;']);
+
+        $this->service->import($this->companyAdmin, $this->property, $rows, replace: false);
+    })->throws(ValidationException::class);
+
+    it('rejects references to missing photos', function () {
+        app(ChecklistImporter::class)->parse('Tisch decken | foto: fehlt.jpg', []);
+    })->throws(ValidationException::class);
+
+    it('rejects empty files', function () {
+        app(ChecklistImporter::class)->parse("# Nur Abschnitt\n\n", []);
+    })->throws(ValidationException::class);
+});
+
+describe('working through a shift', function () {
+    beforeEach(function () {
+        $this->kitchen = $this->service->create($this->companyAdmin, $this->property, itemData());
+        $this->bath = $this->service->create($this->companyAdmin, $this->property, itemData(['section' => 'Bad', 'title' => 'Bad fotografieren', 'requires_photo' => true]));
+    });
+
+    it('copies the template when the cleaner opens the checklist', function () {
+        $this->actingAs($this->cleaner)
+            ->get(route('app.checklist.show', $this->shift))
+            ->assertOk()
+            ->assertSee('Arbeitsflächen abwischen')
+            ->assertSee('0 von 2 erledigt');
+
+        // Opening again does not copy twice; later template edits do not change the shift.
+        $this->service->update($this->companyAdmin, $this->kitchen, itemData(['title' => 'Geändert']));
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift))->assertOk();
+
+        expect($this->shift->checklistItems()->pluck('title')->all())->toBe(['Arbeitsflächen abwischen', 'Bad fotografieren']);
+    });
+
+    it('ticks and unticks a point', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $item = $this->shift->checklistItems()->first();
+
+        $this->postJson(route('app.checklist.check', [$this->shift, $item]), ['checked' => true])
+            ->assertOk()
+            ->assertJson(['checked' => true, 'done' => 1, 'total' => 2]);
+
+        expect($item->fresh()->checked_by)->toBe($this->cleaner->id);
+
+        $this->post(route('app.checklist.check', [$this->shift, $item]), ['checked' => false])->assertRedirect();
+        expect($item->fresh()->checked_at)->toBeNull();
+    });
+
+    it('needs a photo for photo points', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $item = $this->shift->checklistItems()->where('requires_photo', true)->sole();
+
+        $this->postJson(route('app.checklist.check', [$this->shift, $item]), ['checked' => true])->assertStatus(422);
+
+        $this->post(route('app.checklist.upload', [$this->shift, $item]), [
+            'photo' => UploadedFile::fake()->image('bad.jpg', 400, 300),
+        ])->assertRedirect();
+
+        $item->refresh();
+        expect($item->isChecked())->toBeTrue()->and($item->photo_path)->not->toBeNull();
+        Storage::disk('local')->assertExists($item->photo_path);
+
+        $this->get(route('app.checklist.photo', [$this->shift, $item]))->assertOk();
+    });
+
+    it('rejects uploads that are not images', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $item = $this->shift->checklistItems()->where('requires_photo', true)->sole();
+
+        // A real file, so the content is sniffed (fakes report the MIME type of their name).
+        $path = tempnam(sys_get_temp_dir(), 'ks');
+        file_put_contents($path, '<?php echo 1;');
+
+        $this->post(route('app.checklist.upload', [$this->shift, $item]), [
+            'photo' => new UploadedFile($path, 'bad.jpg', null, null, true),
+        ])->assertRedirect()->assertSessionHas('notice');
+
+        expect($item->fresh()->photo_path)->toBeNull();
+    });
+
+    it('says what is missing before the flat is ready', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+
+        $this->post(route('app.checklist.complete', $this->shift))
+            ->assertRedirect(route('app.checklist.show', $this->shift))
+            ->assertSessionHas('notice', 'Noch offen: Arbeitsflächen abwischen, Bad fotografieren');
+
+        expect($this->shift->fresh()->completed_at)->toBeNull();
+    });
+
+    it('reports the flat ready and locks the checklist', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $items = $this->shift->checklistItems()->get();
+        $this->post(route('app.checklist.check', [$this->shift, $items[0]]), ['checked' => true]);
+        $this->post(route('app.checklist.upload', [$this->shift, $items[1]]), ['photo' => UploadedFile::fake()->image('bad.png')]);
+        $this->post(route('app.checklist.report', $this->shift), ['report' => 'Toaster defekt'])->assertRedirect();
+
+        $this->post(route('app.checklist.complete', $this->shift))->assertRedirect(route('app.checklist.done', $this->shift));
+        $this->get(route('app.checklist.done', $this->shift))->assertOk()->assertSee('Seeblick ist bereit für den nächsten Gast.');
+
+        $shift = $this->shift->fresh();
+        expect($shift->completed_at)->not->toBeNull()
+            ->and($shift->completed_by)->toBe($this->cleaner->id)
+            ->and($shift->cleaner_report)->toBe('Toaster defekt')
+            ->and(ActivityLog::query()->where('event', 'completed')->count())->toBe(1);
+
+        $this->postJson(route('app.checklist.check', [$this->shift, $items[0]]), ['checked' => false])->assertStatus(422);
+        expect($items[0]->fresh()->isChecked())->toBeTrue();
+    });
+
+    it('allows a flat without checklist to be reported ready', function () {
+        $empty = Shift::factory()->forProperty($this->second)->assignedTo($this->cleaner)->create();
+
+        $this->actingAs($this->cleaner)->post(route('app.checklist.complete', $empty))->assertRedirect(route('app.checklist.done', $empty));
+        expect($empty->fresh()->isCompleted())->toBeTrue();
+    });
+
+    it('hides other shifts from cleaners', function () {
+        $this->actingAs($this->colleague)->get(route('app.checklist.show', $this->shift))->assertNotFound();
+
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $item = $this->shift->checklistItems()->first();
+        $this->actingAs($this->colleague)->post(route('app.checklist.check', [$this->shift, $item]), ['checked' => true])->assertNotFound();
+        $this->actingAs($this->colleague)->post(route('app.checklist.complete', $this->shift))->assertNotFound();
+    });
+
+    it('does not mix items of other shifts', function () {
+        $other = Shift::factory()->forProperty($this->property)->assignedTo($this->cleaner)->create();
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $item = $this->shift->checklistItems()->first();
+
+        $this->post(route('app.checklist.check', [$other, $item]), ['checked' => true])->assertNotFound();
+    });
+
+    it('closes cancelled shifts', function () {
+        $cancelled = Shift::factory()->forProperty($this->property)->assignedTo($this->cleaner)->cancelled()->create();
+
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $cancelled))->assertNotFound();
+    });
+
+    it('serves reference photos to the cleaners of the property only', function () {
+        Storage::disk('local')->put('checklists/reference/'.$this->property->id.'/r.png', pngBytes());
+        $this->service->update($this->companyAdmin, $this->kitchen, itemData(['reference_photo_path' => 'checklists/reference/'.$this->property->id.'/r.png']));
+
+        $this->actingAs($this->cleaner)->get(route('checklist-items.photo', $this->kitchen))->assertOk();
+        $this->actingAs($this->companyAdmin)->get(route('checklist-items.photo', $this->kitchen))->assertOk();
+        $this->actingAs($this->foreignAdmin)->get(route('checklist-items.photo', $this->kitchen))->assertForbidden();
+
+        $outsider = User::factory()->for($this->company)->cleaner()->create();
+        $this->actingAs($outsider)->get(route('checklist-items.photo', $this->kitchen))->assertForbidden();
+    });
+
+    it('lets admins of the company see photos of a shift', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $item = $this->shift->checklistItems()->where('requires_photo', true)->sole();
+        $this->post(route('app.checklist.upload', [$this->shift, $item]), ['photo' => UploadedFile::fake()->image('bad.png')]);
+
+        $this->actingAs($this->companyAdmin)->get(route('app.checklist.photo', [$this->shift, $item]))->assertOk();
+        $this->actingAs($this->foreignAdmin)->get(route('app.checklist.photo', [$this->shift, $item]))->assertNotFound();
+    });
+
+    it('shows the ticked points on the shift page for admins', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+        $this->post(route('app.checklist.check', [$this->shift, $this->shift->checklistItems()->first()]), ['checked' => true]);
+
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ShiftChecklistRelationManager::class, ['ownerRecord' => $this->shift, 'pageClass' => EditShift::class])
+            ->assertOk()
+            ->assertSee('Arbeitsflächen abwischen')
+            ->assertSee('Erika Mustermann');
+    });
+
+    it('links the checklist from the shift card', function () {
+        $this->actingAs($this->cleaner)
+            ->get(route('app.home'))
+            ->assertOk()
+            ->assertSee(route('app.checklist.show', $this->shift));
+    });
+});

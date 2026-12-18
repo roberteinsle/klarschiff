@@ -1,4 +1,4 @@
-@props(['title' => null, 'greeting' => null])
+@props(['title' => null, 'greeting' => null, 'scripts' => []])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex">
     <title>{{ $title ?? config('app.name') }}</title>
-    @vite(['resources/css/auth.css', 'resources/js/passkeys.js'])
+    @vite(['resources/css/auth.css', 'resources/js/passkeys.js', ...$scripts])
 </head>
 <body>
     <x-impersonation-banner />

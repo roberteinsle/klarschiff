@@ -62,4 +62,18 @@ class ShiftPolicy
             && $user->company_id === $shift->company_id
             && $user->workableProperties()->where('is_active', true)->whereKey($shift->property_id)->exists();
     }
+
+    /**
+     * Whether the user may work through the checklist of this shift: only the
+     * assigned cleaner, while they can log in and the shift is not cancelled.
+     * A completed shift stays visible but no longer changes (see ChecklistService).
+     */
+    public function work(User $user, Shift $shift): bool
+    {
+        return $user->isCleaner()
+            && $user->canLogIn()
+            && $shift->cleaner_id === $user->id
+            && $user->company_id === $shift->company_id
+            && ! $shift->isCancelled();
+    }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ShiftController;
@@ -47,6 +48,28 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('shift')
         ->middleware('throttle:shift-claim')
         ->name('app.shifts.claim');
+
+    // Checklist of a shift (cleaner).
+    Route::prefix('/app/schichten/{shift}/checkliste')
+        ->whereNumber(['shift', 'item'])
+        ->middleware('throttle:checklist')
+        ->name('app.checklist.')
+        ->group(function () {
+            Route::get('/', [ChecklistController::class, 'show'])->name('show');
+            Route::post('/punkte/{item}', [ChecklistController::class, 'check'])->name('check');
+            Route::post('/punkte/{item}/foto', [ChecklistController::class, 'uploadPhoto'])
+                ->middleware('throttle:checklist-photo')
+                ->name('upload');
+            Route::get('/punkte/{item}/foto', [ChecklistController::class, 'photo'])->name('photo');
+            Route::post('/bemerkung', [ChecklistController::class, 'report'])->name('report');
+            Route::post('/fertig', [ChecklistController::class, 'complete'])->name('complete');
+            Route::get('/fertig', [ChecklistController::class, 'done'])->name('done');
+        });
+    Route::get('/checklisten-fotos/{item}', [ChecklistController::class, 'referencePhoto'])
+        ->whereNumber('item')
+        ->middleware('throttle:checklist')
+        ->name('checklist-items.photo');
+
     Route::get('/konto/passkeys', [AccountController::class, 'passkeys'])->name('passkeys.index');
     Route::get('/avatar/{user}', [AvatarController::class, 'show'])->name('avatar.show');
 

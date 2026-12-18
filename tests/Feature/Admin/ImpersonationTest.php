@@ -44,7 +44,7 @@ it('shows the banner in the admin panel while acting as a company admin', functi
         ->assertSee('Zurück zu meinem Konto');
 });
 
-it('offers the action only to super admins and never on super admins or inactive users', function () {
+it('never offers the action on super admins or inactive users', function () {
     $inactive = User::factory()->cleaner()->inactive()->for($this->company)->create();
     $otherSuper = User::factory()->superAdmin()->create();
 
@@ -55,13 +55,36 @@ it('offers the action only to super admins and never on super admins or inactive
         ->assertActionHidden(TestAction::make('impersonate')->table($otherSuper))
         ->assertActionHidden(TestAction::make('impersonate')->table($this->superAdmin));
 
-    $this->actingAs($this->companyAdmin);
-    Livewire::test(ListUsers::class)
-        ->assertActionHidden(TestAction::make('impersonate')->table($this->cleaner));
 });
 
-it('refuses impersonation in the service for company admins', function () {
-    expect(fn () => app(ImpersonationService::class)->start($this->companyAdmin, $this->cleaner))
+it('lets a company admin act as a cleaner of the own company and switch back', function () {
+    $this->actingAs($this->companyAdmin);
+
+    Livewire::test(ListUsers::class)
+        ->callAction(TestAction::make('impersonate')->table($this->cleaner))
+        ->assertRedirect(route('app.home'));
+
+    expect(auth()->id())->toBe($this->cleaner->id);
+
+    $this->post(route('impersonation.stop'))->assertRedirect(route('filament.admin.resources.benutzer.index'));
+    expect(auth()->id())->toBe($this->companyAdmin->id);
+});
+
+it('keeps company admins away from other admins and other companies', function () {
+    $otherAdmin = User::factory()->companyAdmin()->for($this->company)->create();
+    $foreignCleaner = User::factory()->cleaner()->for(Company::factory())->create();
+    $service = app(ImpersonationService::class);
+
+    expect($service->canImpersonate($this->companyAdmin, $otherAdmin))->toBeFalse()
+        ->and($service->canImpersonate($this->companyAdmin, $foreignCleaner))->toBeFalse()
+        ->and($service->canImpersonate($this->companyAdmin, $this->superAdmin))->toBeFalse()
+        ->and($service->canImpersonate($this->cleaner, $this->companyAdmin))->toBeFalse();
+
+    $this->actingAs($this->companyAdmin);
+    Livewire::test(ListUsers::class)
+        ->assertActionHidden(TestAction::make('impersonate')->table($otherAdmin));
+
+    expect(fn () => $service->start($this->companyAdmin, $foreignCleaner))
         ->toThrow(AuthorizationException::class);
 });
 
@@ -72,7 +95,9 @@ it('blocks passkey changes while acting as someone else', function () {
         ->assertForbidden();
 });
 
-it('logs out completely when the stored admin is no longer a super admin', function () {
+it('logs out completely when the stored admin may no longer act as this user', function () {
+    $this->companyAdmin->forceFill(['is_active' => false])->save();
+
     $this->actingAs($this->cleaner)
         ->withSession([ImpersonationService::SESSION_KEY => $this->companyAdmin->id])
         ->post(route('impersonation.stop'))

@@ -164,13 +164,52 @@ describe('creating users', function () {
         expect($user->role)->toBe(UserRole::CompanyAdmin)->and($user->company_id)->toBe($this->other->id);
     });
 
+    it('lets a super admin create a cleaner with single properties', function () {
+        $this->actingAs($this->superAdmin);
+        $flat = Property::factory()->for($this->other)->create();
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Max Mustermann',
+                'email' => 'Max-Mustermann@Example.com',
+                'role' => UserRole::Cleaner->value,
+                'company_id' => $this->other->id,
+                'is_active' => true,
+                'assigned_to_all_properties' => false,
+                'properties' => [$flat->id],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $user = User::query()->where('email', 'max-mustermann@example.com')->sole();
+        expect($user->company_id)->toBe($this->other->id)
+            ->and($user->properties()->pluck('properties.id')->all())->toBe([$flat->id]);
+    });
+
+    it('rejects an existing e-mail address in different case without a server error', function () {
+        $this->actingAs($this->superAdmin);
+        User::factory()->cleaner()->for($this->other)->create(['email' => 'erika@example.com']);
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Erika Mustermann',
+                'email' => 'Erika@Example.COM',
+                'role' => UserRole::Cleaner->value,
+                'company_id' => $this->other->id,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['email']);
+
+        expect(User::query()->where('email', 'erika@example.com')->count())->toBe(1);
+    });
+
     it('rejects duplicate e-mail addresses', function () {
         $this->actingAs($this->companyAdmin);
 
         Livewire::test(CreateUser::class)
             ->fillForm(['name' => 'Doppelt', 'email' => $this->cleaner->email, 'role' => UserRole::Cleaner->value])
             ->call('create')
-            ->assertHasFormErrors(['email' => 'unique']);
+            ->assertHasFormErrors(['email']);
     });
 
     it('validates required fields and lengths', function () {

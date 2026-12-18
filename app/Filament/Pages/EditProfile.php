@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\User;
+use App\Rules\UniqueUserEmail;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Forms\Components\FileUpload;
@@ -29,7 +31,13 @@ class EditProfile extends BaseEditProfile
                 ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->maxSize((int) config('klarschiff.avatars.max_kb')),
             $this->getNameFormComponent(),
-            $this->getEmailFormComponent(),
+            TextInput::make('email')
+                ->label(__('E-Mail'))
+                ->email()
+                ->required()
+                ->maxLength(255)
+                ->rule(fn (): UniqueUserEmail => new UniqueUserEmail($this->getUser() instanceof User ? $this->getUser() : null))
+                ->dehydrateStateUsing(fn (?string $state): ?string => $state === null ? null : User::normalizeEmail($state)),
             TextInput::make('phone')
                 ->label(__('Telefon'))
                 ->tel()

@@ -10,6 +10,7 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Company;
 use App\Models\User;
 use App\Policies\UserPolicy;
+use App\Rules\UniqueUserEmail;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -104,8 +105,8 @@ class UserResource extends Resource
                     ->email()
                     ->required()
                     ->maxLength(255)
-                    ->unique(ignoreRecord: true)
-                    ->dehydrateStateUsing(fn (?string $state): ?string => $state === null ? null : mb_strtolower(trim($state))),
+                    ->rule(fn (?User $record): UniqueUserEmail => new UniqueUserEmail($record))
+                    ->dehydrateStateUsing(fn (?string $state): ?string => $state === null ? null : User::normalizeEmail($state)),
                 TextInput::make('phone')->label(__('Telefon'))->tel()->maxLength(50),
             ]),
             Section::make(__('Rolle und Zugang'))->columns(2)->schema([

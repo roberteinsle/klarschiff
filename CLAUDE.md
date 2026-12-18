@@ -42,9 +42,11 @@ Slash-Commands: `/login-audit` prüft und härtet den Login-Flow.
 ## Dokumentation
 
 - `README.md` nach dem Vorbild von FamilyOS: Logo, Social-Bild, Schnellstart, Funktionstabelle, Datenschutz, Mitmachen, Lizenz (AGPL-3.0).
-- Die Doku liegt in `docs/` (Einstieg `docs/README.md`), nicht in `handbuch/` und nicht im GitHub-Wiki. Jedes neue Modul bekommt eine Seite in `docs/` und eine Zeile in der Funktionstabelle der README; jede Änderung zieht die betroffene Seite im selben Commit nach, neue Umgebungsvariablen auch in `docs/installation.md`.
-- Logo, Favicon, App-Icons und Social-Bild: `docs/branding.md`.
+- Die Doku ist das GitHub-Wiki. Quelle ist `handbuch/` (Einstieg `handbuch/Home.md`, Navigation `_Sidebar.md`); `scripts/build-wiki.py` erzeugt daraus das Wiki, `.github/workflows/wiki.yml` veröffentlicht es bei jedem Push auf `main`. Das Wiki nie von Hand bearbeiten.
+- Jedes neue Modul bekommt eine Seite in `handbuch/`, einen Eintrag in `_Sidebar.md` und `Home.md` und eine Zeile in der Funktionstabelle der README; jede Änderung zieht die betroffene Seite im selben Commit nach, neue Umgebungsvariablen auch in `handbuch/Konfiguration.md`. Die Installationsanleitung (`handbuch/Installation.md`) beginnt mit UpCloud-Konto und Server.
+- `docs/` enthält nur `design.md` und `STANDARDS.md`.
+- Logo, Favicon, App-Icons und Social-Bild: `handbuch/Logo-und-Bildmarke.md`.
 
 ## Abweichungen von den Standards
 
-- Doku in `docs/` statt `handbuch/`, kein GitHub-Wiki und kein `scripts/build-wiki.py` (Vorgabe des Maintainers).
+Keine.

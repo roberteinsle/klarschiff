@@ -44,3 +44,36 @@
         @apply size-7 shrink-0 rounded-check border-2 border-muted bg-surface;
     }
 }
+
+/* Imprint and privacy policy (resources/views/legal/show.blade.php): rendered Markdown. */
+@layer components {
+    .legal-prose {
+        @apply max-w-none text-base leading-relaxed text-navy;
+    }
+
+    .legal-prose h2 {
+        @apply mt-10 mb-3 font-display text-[19px] font-bold tracking-[-0.01em];
+    }
+
+    .legal-prose p,
+    .legal-prose ul,
+    .legal-prose ol {
+        @apply mb-4;
+    }
+
+    .legal-prose ul {
+        @apply list-disc pl-6;
+    }
+
+    .legal-prose ol {
+        @apply list-decimal pl-6;
+    }
+
+    .legal-prose li {
+        @apply mb-1;
+    }
+
+    .legal-prose a {
+        @apply font-semibold underline underline-offset-4 hover:text-navy-hover;
+    }
+}

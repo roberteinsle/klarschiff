@@ -42,21 +42,6 @@ it('loads no external fonts or scripts', function () {
         ->not->toContain('cdn.');
 });
 
-it('links imprint and privacy only when configured', function () {
-    $this->get('/')
-        ->assertDontSee('Impressum')
-        ->assertDontSee('Datenschutz');
-
-    config([
-        'landing.imprint_url' => 'https://example.com/impressum',
-        'landing.privacy_url' => 'https://example.com/datenschutz',
-    ]);
-
-    $this->get('/')
-        ->assertSee('https://example.com/impressum', false)
-        ->assertSee('https://example.com/datenschutz', false);
-});
-
 it('rate limits the landing page', function () {
     for ($i = 0; $i < 60; $i++) {
         $this->get('/')->assertOk();

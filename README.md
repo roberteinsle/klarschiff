@@ -4,7 +4,7 @@
 # Klarschiff
 ### Klar Schiff für den nächsten Gast
 
-[![Doku](https://img.shields.io/badge/Doku-docs-102C40)](docs/README.md)
+[![Wiki](https://img.shields.io/badge/Doku-Wiki-102C40)](https://github.com/roberteinsle/klarschiff/wiki)
 [![Status](https://img.shields.io/badge/Status-in%20Entwicklung-5A6B78)](https://github.com/roberteinsle/klarschiff/issues)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 
@@ -18,20 +18,20 @@ Klarschiff organisiert die Reinigung von Ferienwohnungen. Vermieter stellen Putz
 
 Klarschiff ist mandantenfähig: Eine Installation bedient mehrere Vermieter, jeder sieht nur seine eigenen Wohnungen, Schichten und Reinigungskräfte.
 
-> **Stand:** Klarschiff ist in Entwicklung. Die erste Version umfasst Schichten und Checklisten; was schon fertig ist, steht in der [Doku](docs/README.md).
+> **Stand:** Klarschiff ist in Entwicklung. Die erste Version umfasst Schichten und Checklisten; was schon fertig ist, steht in der [Doku](https://github.com/roberteinsle/klarschiff/wiki).
 
 ## Installation & Schnellstart
 
 **Selbst betreiben:** Klarschiff kommt als ein Docker-Image (`ghcr.io/roberteinsle/klarschiff`) und braucht eine Domain mit HTTPS, eine PostgreSQL-18-Datenbank und ein SMTP-Konto für die Anmelde-Links. Ein kleiner Server reicht.
 
-Die **[Installationsanleitung](docs/installation.md)** führt Schritt für Schritt durch:
+Die **[Installationsanleitung im Wiki](https://github.com/roberteinsle/klarschiff/wiki/Installation)** führt Schritt für Schritt durch:
 
 1. PostgreSQL 18 bereitstellen (in Coolify als eigene Ressource).
 2. [`deploy/docker-compose.coolify.yml`](deploy/docker-compose.coolify.yml) als Docker-Compose-Anwendung anlegen.
-3. Umgebungsvariablen setzen, mindestens `APP_IMAGE`, `APP_KEY`, `APP_URL`, `ADMIN_EMAIL`, `DB_*` und `MAIL_*` ([Konfiguration](docs/installation.md#konfiguration)).
+3. Umgebungsvariablen setzen, mindestens `APP_IMAGE`, `APP_KEY`, `APP_URL`, `ADMIN_EMAIL`, `DB_*` und `MAIL_*` ([Konfiguration](https://github.com/roberteinsle/klarschiff/wiki/Konfiguration)).
 4. Deployen und mit dem Link anmelden, der an `ADMIN_EMAIL` geht.
 
-Updates sind ein neuer Image-Tag; die Datenbank wird beim Start automatisch migriert. Vorher ein Backup machen ([Backups](docs/installation.md#backups)).
+Updates sind ein neuer Image-Tag; die Datenbank wird beim Start automatisch migriert. Vorher ein Backup machen ([Backups](https://github.com/roberteinsle/klarschiff/wiki/Installation#10-sicherungen-im-blick-behalten)).
 
 ## So funktioniert's
 
@@ -51,10 +51,11 @@ Der Vermieter legt seine Wohnungen an und hinterlegt für jede eine Checkliste. 
 | Vermieter-Übersicht | Alle Wohnungen mit nächstem Gästewechsel, zuständiger Person und Status |
 | Mandanten | Mehrere Vermieter auf einer Installation, strikt getrennte Daten; Firmen, Mietobjekte, Firmen-Admins und Reinigungskräfte mit Zuweisung zu einzelnen oder allen Wohnungen |
 | Anmeldung | Passkeys und einmalige Links per E-Mail, keine Passwörter |
-| [Landingpage](docs/landingpage.md) | Öffentliche Startseite für Gäste; Registrierung folgt später |
+| [Landingpage](https://github.com/roberteinsle/klarschiff/wiki/Landingpage) | Öffentliche Startseite für Gäste; Registrierung folgt später |
+| [Impressum & Datenschutz](https://github.com/roberteinsle/klarschiff/wiki/Impressum-und-Datenschutz) | Angaben des Betreibers im Admin, daraus Impressum und Datenschutzerklärung |
 | E-Mail-Versand | SMTP-Zugang global und je Firma, Passwörter verschlüsselt, Testmail per Knopfdruck |
 
-Alle Details, jede Seite und jede Einstellung stehen in der **[Doku](docs/README.md)**.
+Alle Details, jede Seite und jede Einstellung stehen in der **[Doku](https://github.com/roberteinsle/klarschiff/wiki)**.
 
 ## Datenschutz & Sicherheit
 
@@ -76,11 +77,11 @@ php artisan serve                 # und in einem zweiten Terminal: npm run dev
 vendor/bin/pest                   # Tests (PostgreSQL, Datenbank app_test)
 ```
 
-Lokal landen Mails und Anmelde-Links in `storage/logs/laravel.log`. Architektur und Projektregeln stehen in [CLAUDE.md](CLAUDE.md), die Entwicklungsumgebung in [docs/entwicklung.md](docs/entwicklung.md), Logo und Farben in [docs/design.md](docs/design.md) und [docs/branding.md](docs/branding.md).
+Lokal landen Mails und Anmelde-Links in `storage/logs/laravel.log`. Architektur und Projektregeln stehen in [CLAUDE.md](CLAUDE.md), die Entwicklungsumgebung in [docs/entwicklung.md](https://github.com/roberteinsle/klarschiff/wiki/Entwicklung), Logo und Farben in [docs/design.md](docs/design.md) und [docs/branding.md](docs/branding.md).
 
 ## Links
 
-- **Doku:** [Übersicht](docs/README.md) · [Installation](docs/installation.md) · [Entwicklung](docs/entwicklung.md)
+- **Doku:** [Übersicht](https://github.com/roberteinsle/klarschiff/wiki) · [Installation](https://github.com/roberteinsle/klarschiff/wiki/Installation) · [Entwicklung](https://github.com/roberteinsle/klarschiff/wiki/Entwicklung)
 - **Fehler und Wünsche:** [Issues](https://github.com/roberteinsle/klarschiff/issues)
 
 ## Lizenz

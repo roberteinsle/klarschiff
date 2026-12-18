@@ -29,5 +29,14 @@
     <main class="mx-auto max-w-md px-[18px] py-6" style="padding-bottom: calc(24px + env(safe-area-inset-bottom))">
         {{ $slot }}
     </main>
+
+    @php($legalLinks = app(\App\Services\Legal\LegalPages::class)->links())
+    @if ($legalLinks !== [])
+        <footer class="mx-auto flex max-w-md flex-wrap gap-x-6 px-[18px] pb-6 text-[14px] text-muted" style="padding-bottom: calc(24px + env(safe-area-inset-bottom))">
+            @foreach ($legalLinks as $link)
+                <a href="{{ $link['url'] }}" class="inline-flex min-h-12 items-center underline-offset-4 hover:underline">{{ $link['label'] }}</a>
+            @endforeach
+        </footer>
+    @endif
 </body>
 </html>

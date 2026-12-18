@@ -1,0 +1,59 @@
+# Schichten
+
+Eine **Schicht** ist ein Reinigungstermin in einem Mietobjekt: Datum, Beginn, Ende und optional die Reinigungskraft. Vermieter planen Schichten im Admin-Bereich, Reinigungskräfte sehen und übernehmen sie auf dem Handy.
+
+Schichten werden zunächst von Hand angelegt. Eine Anbindung an Buchungskalender oder einen Channel-Manager gibt es noch nicht.
+
+## Status
+
+| Status | Bedeutung |
+|---|---|
+| Offen | Noch niemand zuständig. Jede Reinigungskraft des Mietobjekts kann die Schicht übernehmen. |
+| Übernommen | Eine Reinigungskraft ist eingetragen, vom Vermieter zugeteilt oder selbst übernommen. |
+| Abgesagt | Die Schicht fällt aus, z. B. nach einer Stornierung oder wenn der Gast nicht anreist. |
+
+## Schicht anlegen (Vermieter)
+
+Admin-Bereich → **Schichten** → **Neu**.
+
+- **Mietobjekt:** nur aktive Mietobjekte der eigenen Firma. Plattform-Admins sehen alle Mietobjekte mit Firmennamen davor; die Firma der Schicht ergibt sich aus dem Mietobjekt.
+- **Datum, Beginn, Ende:** in deutscher Zeit (Europe/Berlin). Das Ende muss am selben Tag nach dem Beginn liegen.
+- **Reinigungskraft:** leer lassen, damit die Schicht offen ist und auf dem Handy übernommen werden kann. Zur Auswahl stehen nur aktive Reinigungskräfte, die für das Mietobjekt zuständig sind (einzeln zugewiesen oder „Alle Mietobjekte“).
+- **Hinweise:** optional, bis 2000 Zeichen, z. B. „Gästewechsel, Anreise 16:00“. Die Reinigungskraft sieht sie auf der Schicht-Karte.
+
+## Ändern, absagen, löschen
+
+- **Bearbeiten:** Datum, Zeit, Mietobjekt, Reinigungskraft und Hinweise lassen sich jederzeit ändern. Wird die Reinigungskraft entfernt, ist die Schicht wieder offen.
+- **Absagen:** mit optionalem Grund (bis 500 Zeichen). Die Schicht bleibt sichtbar; die eingetragene Reinigungskraft sieht sie mit „Abgesagt“ und dem Grund in ihrem Plan. Abgesagte Schichten lassen sich nicht bearbeiten.
+- **Zurückholen:** macht eine Absage rückgängig, z. B. wenn der Gast doch kommt. Die Schicht ist dann wieder offen oder übernommen, je nachdem ob jemand eingetragen war.
+- **Reinigungskraft gelöscht:** Ihre kommenden Schichten sind danach wieder offen.
+- **Löschen:** nur für Fehleinträge. Für ausfallende Reinigungen besser **Absagen**, damit nachvollziehbar bleibt, was passiert ist.
+
+Die Liste zeigt standardmäßig nur kommende Schichten (noch nicht beendet). Filter: Status, Mietobjekt, „Nur kommende Schichten“ ausschalten für die Vergangenheit.
+
+## Schicht übernehmen (Reinigungskraft)
+
+Auf dem Handy unter `/app`:
+
+- **Deine Schichten:** eigene kommende Schichten, auch abgesagte mit Grund.
+- **Offene Schichten:** offene, noch nicht beendete Schichten in den eigenen Mietobjekten. Ein Tipp auf **Schicht übernehmen** trägt die Reinigungskraft ein.
+
+Tippen zwei Reinigungskräfte gleichzeitig, bekommt die Schicht nur die erste; die zweite sieht „Diese Schicht ist nicht mehr frei“. Eine übernommene Schicht gibt die Reinigungskraft über den Vermieter wieder ab.
+
+Zeiten stehen im 24-Stunden-Format; innerhalb der nächsten Woche mit „Heute“, „Morgen“ oder dem Wochentag, sonst mit Datum.
+
+## Rechte
+
+| Wer | Darf |
+|---|---|
+| Plattform-Admin | Schichten aller Firmen planen, ändern, absagen, löschen |
+| Firmen-Admin | dasselbe für die eigene Firma |
+| Reinigungskraft | eigene Schichten sehen, offene Schichten in den eigenen aktiven Mietobjekten übernehmen |
+
+Die Prüfung läuft auf dem Server (`ShiftPolicy`, `ShiftService`), nicht nur über die Oberfläche. Das Übernehmen ist auf 20 Versuche pro Minute und Person begrenzt.
+
+## Protokoll
+
+Anlegen, Ändern, Absagen, Zurückholen und Löschen landen im **Protokoll**, ebenso jedes Übernehmen durch eine Reinigungskraft.
+
+Die Tests stehen in `tests/Feature/ShiftTest.php`.

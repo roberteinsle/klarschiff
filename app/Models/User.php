@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ShiftStatus;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -54,6 +55,18 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        // Upcoming shifts of a deleted cleaner become open again instead of
+        // staying "assigned" to nobody (the foreign key only nulls cleaner_id).
+        static::deleting(function (User $user): void {
+            $user->shifts()
+                ->where('status', ShiftStatus::Assigned->value)
+                ->where('ends_at', '>', now())
+                ->update(['status' => ShiftStatus::Open->value, 'cleaner_id' => null, 'claimed_at' => null]);
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -91,6 +104,16 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
     public function properties(): BelongsToMany
     {
         return $this->belongsToMany(Property::class)->withTimestamps();
+    }
+
+    /**
+     * Shifts this cleaner took or was assigned to.
+     *
+     * @return HasMany<Shift, $this>
+     */
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(Shift::class, 'cleaner_id');
     }
 
     /** @return HasMany<MagicLoginToken, $this> */

@@ -1,0 +1,254 @@
+<?php
+
+namespace App\Filament\Resources\Shifts;
+
+use App\Enums\ShiftStatus;
+use App\Filament\Concerns\ResolvesActor;
+use App\Filament\Resources\Shifts\Pages\CreateShift;
+use App\Filament\Resources\Shifts\Pages\EditShift;
+use App\Filament\Resources\Shifts\Pages\ListShifts;
+use App\Models\Property;
+use App\Models\Shift;
+use App\Services\ShiftService;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TimePicker;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+class ShiftResource extends Resource
+{
+    use ResolvesActor;
+
+    protected static ?string $model = Shift::class;
+
+    protected static ?string $slug = 'schichten';
+
+    protected static ?string $modelLabel = 'Schicht';
+
+    protected static ?string $pluralModelLabel = 'Schichten';
+
+    protected static ?int $navigationSort = 10;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery()->with(['property', 'cleaner', 'company']);
+        $actor = static::actor();
+
+        return $actor->isSuperAdmin() ? $query : $query->where('company_id', $actor->company_id);
+    }
+
+    /**
+     * Properties the actor may plan shifts for. Inactive ones only if the shift already uses them.
+     *
+     * @return Collection<int|string, string>
+     */
+    public static function propertyOptions(?Shift $record): Collection
+    {
+        $actor = static::actor();
+
+        return Property::query()
+            ->with('company')
+            ->when(! $actor->isSuperAdmin(), fn (Builder $q) => $q->where('company_id', $actor->company_id))
+            ->where(fn (Builder $q) => $q->where('is_active', true)->when($record, fn (Builder $q) => $q->orWhereKey($record->property_id)))
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn (Property $p): array => [
+                $p->id => $actor->isSuperAdmin() ? $p->company->name.' · '.$p->name : $p->name,
+            ]);
+    }
+
+    /**
+     * Active cleaners who work in the chosen property.
+     *
+     * @return Collection<int|string, string>
+     */
+    public static function cleanerOptions(mixed $propertyId, ?Shift $record): Collection
+    {
+        if (blank($propertyId)) {
+            return collect();
+        }
+
+        $actor = static::actor();
+        $property = Property::query()
+            ->whereKey((int) $propertyId)
+            ->when(! $actor->isSuperAdmin(), fn (Builder $q) => $q->where('company_id', $actor->company_id))
+            ->first();
+
+        if ($property === null) {
+            return collect();
+        }
+
+        $options = $property->cleaners()->where('is_active', true)->orderBy('name')->pluck('name', 'id');
+
+        if ($record?->cleaner && $record->property_id === $property->id) {
+            $options->put($record->cleaner->id, $record->cleaner->name);
+        }
+
+        return $options;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make(__('Schicht'))
+                ->description(fn (?Shift $record): ?string => $record?->isCancelled()
+                    ? __('Abgesagt am :date. Hol die Schicht zurück, um sie zu ändern.', ['date' => $record->cancelled_at?->timezone(Shift::TIMEZONE)->format('d.m.Y, H:i')])
+                        .($record->cancellation_reason ? ' '.__('Grund: :reason', ['reason' => $record->cancellation_reason]) : '')
+                    : null)
+                ->disabled(fn (?Shift $record): bool => (bool) $record?->isCancelled())
+                ->columns(3)
+                ->schema([
+                    Select::make('property_id')
+                        ->label(__('Mietobjekt'))
+                        ->options(fn (?Shift $record) => static::propertyOptions($record))
+                        ->searchable()
+                        ->required()
+                        ->live()
+                        ->afterStateUpdated(fn (Set $set) => $set('cleaner_id', null))
+                        ->columnSpanFull(),
+                    DatePicker::make('date')
+                        ->label(__('Datum'))
+                        ->required()
+                        ->native(false)
+                        ->displayFormat('D, d.m.Y')
+                        ->firstDayOfWeek(1),
+                    TimePicker::make('start_time')
+                        ->label(__('Beginn'))
+                        ->seconds(false)
+                        ->required(),
+                    TimePicker::make('end_time')
+                        ->label(__('Ende'))
+                        ->seconds(false)
+                        ->required()
+                        ->after('start_time'),
+                    Select::make('cleaner_id')
+                        ->label(__('Reinigungskraft'))
+                        ->placeholder(__('Offen: jede zuständige Reinigungskraft kann übernehmen'))
+                        ->helperText(__('Leer lassen, damit eine Reinigungskraft die Schicht am Handy übernimmt.'))
+                        ->options(fn (Get $get, ?Shift $record) => static::cleanerOptions($get('property_id'), $record))
+                        ->columnSpanFull(),
+                    Textarea::make('notes')
+                        ->label(__('Hinweise'))
+                        ->placeholder(__('z. B. Gästewechsel, Anreise 16:00, Kinderbett aufbauen'))
+                        ->maxLength(2000)
+                        ->rows(3)
+                        ->columnSpanFull(),
+                ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('starts_at')
+                    ->label(__('Datum'))
+                    ->dateTime('D, d.m.Y', timezone: Shift::TIMEZONE)
+                    ->sortable(),
+                TextColumn::make('time')
+                    ->label(__('Zeit'))
+                    ->state(fn (Shift $record): string => $record->timeLabel()),
+                TextColumn::make('property.name')
+                    ->label(__('Mietobjekt'))
+                    ->searchable(),
+                TextColumn::make('company.name')
+                    ->label(__('Firma'))
+                    ->visible(fn (): bool => static::actor()->isSuperAdmin()),
+                TextColumn::make('cleaner.name')
+                    ->label(__('Reinigungskraft'))
+                    ->placeholder(__('noch niemand')),
+                TextColumn::make('status')
+                    ->label(__('Status'))
+                    ->badge(),
+                TextColumn::make('notes')
+                    ->label(__('Hinweise'))
+                    ->limit(40)
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->defaultSort('starts_at')
+            ->filters([
+                Filter::make('upcoming')
+                    ->label(__('Nur kommende Schichten'))
+                    ->toggle()
+                    ->default()
+                    ->query(fn (Builder $query) => $query->where('ends_at', '>', now())),
+                SelectFilter::make('status')
+                    ->label(__('Status'))
+                    ->options(ShiftStatus::class),
+                SelectFilter::make('property_id')
+                    ->label(__('Mietobjekt'))
+                    ->options(fn () => static::propertyOptions(null)),
+            ])
+            ->recordActions([
+                EditAction::make()
+                    ->visible(fn (Shift $record): bool => ! $record->isCancelled()),
+                static::cancelAction(),
+                static::reopenAction(),
+                DeleteAction::make(),
+            ]);
+    }
+
+    public static function cancelAction(): Action
+    {
+        return Action::make('cancel')
+            ->label(__('Absagen'))
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->visible(fn (Shift $record): bool => ! $record->isCancelled() && static::actor()->can('update', $record))
+            ->requiresConfirmation()
+            ->modalHeading(__('Schicht absagen'))
+            ->modalDescription(__('Die Schicht bleibt sichtbar und ist als abgesagt markiert. Du kannst sie später zurückholen.'))
+            ->schema([
+                Textarea::make('reason')
+                    ->label(__('Grund (optional)'))
+                    ->placeholder(__('z. B. Buchung storniert, Gast nicht angereist'))
+                    ->maxLength(500),
+            ])
+            ->action(function (Shift $record, array $data): void {
+                app(ShiftService::class)->cancel(static::actor(), $record, $data['reason'] ?? null);
+                Notification::make()->title(__('Schicht abgesagt'))->success()->send();
+            });
+    }
+
+    public static function reopenAction(): Action
+    {
+        return Action::make('reopen')
+            ->label(__('Zurückholen'))
+            ->icon(Heroicon::OutlinedArrowUturnLeft)
+            ->visible(fn (Shift $record): bool => $record->isCancelled() && static::actor()->can('update', $record))
+            ->requiresConfirmation()
+            ->modalHeading(__('Schicht zurückholen'))
+            ->action(function (Shift $record): void {
+                app(ShiftService::class)->reopen(static::actor(), $record);
+                Notification::make()->title(__('Schicht ist wieder geplant'))->success()->send();
+            });
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListShifts::route('/'),
+            'create' => CreateShift::route('/neu'),
+            'edit' => EditShift::route('/{record}/bearbeiten'),
+        ];
+    }
+}

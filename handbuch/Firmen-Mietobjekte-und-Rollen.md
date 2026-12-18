@@ -7,8 +7,8 @@ Klarschiff ist mandantenfähig: Eine Installation betreut mehrere Vermieter (**F
 | Rolle | Wer | Darf |
 |---|---|---|
 | Plattform-Admin | Betreiber der Installation | Firmen anlegen und deaktivieren, alle Benutzer und Mietobjekte verwalten, globalen SMTP-Zugang pflegen, Firmen-Admins anlegen |
-| Firmen-Admin | Vermieter | Eigene Firma bearbeiten, Mietobjekte anlegen, Reinigungskräfte anlegen und zuweisen, SMTP-Zugang der Firma pflegen |
-| Reinigungskraft | Putzkraft | Sich anmelden und die zugewiesenen Mietobjekte sehen. Schichten und Checklisten folgen |
+| Firmen-Admin | Vermieter | Eigene Firma bearbeiten, Mietobjekte anlegen, Reinigungskräfte anlegen und zuweisen, [Schichten](Schichten.md) planen, SMTP-Zugang der Firma pflegen |
+| Reinigungskraft | Putzkraft | Sich anmelden, eigene Schichten sehen und offene [Schichten](Schichten.md) in den zugewiesenen Mietobjekten übernehmen. Checklisten folgen |
 
 Plattform- und Firmen-Admins arbeiten im Admin-Bereich unter `/admin`. Reinigungskräfte haben dort keinen Zutritt, sie nutzen die Handy-Oberfläche unter `/app`.
 
@@ -43,6 +43,6 @@ Zuweisungen über Firmengrenzen hinweg sind nicht möglich.
 
 ## Protokoll
 
-Admin-Bereich → **Protokoll**. Jede Änderung an Firmen, Mietobjekten, Benutzern und SMTP-Zugängen wird mit Zeit, Person und geänderten Feldern festgehalten. Passwörter und Schlüssel erscheinen dort nur als `***`. Firmen-Admins sehen nur die Einträge ihrer Firma.
+Admin-Bereich → **Protokoll**. Jede Änderung an Firmen, Mietobjekten, Schichten, Benutzern und SMTP-Zugängen wird mit Zeit, Person und geänderten Feldern festgehalten. Passwörter und Schlüssel erscheinen dort nur als `***`. Firmen-Admins sehen nur die Einträge ihrer Firma.
 
 Die Tests zu den Rechten stehen in `tests/Feature/Admin/RolesTest.php`.

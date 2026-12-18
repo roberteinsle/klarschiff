@@ -11,6 +11,7 @@ use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Company;
 use App\Models\MailSetting;
 use App\Models\Property;
+use App\Models\Shift;
 use App\Models\User;
 use App\Services\UserAdminService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -51,10 +52,12 @@ describe('panel access', function () {
         $this->actingAs($this->companyAdmin)->get('/start')->assertRedirect(url('/admin'));
     });
 
-    it('shows cleaners only their properties', function () {
+    it('shows cleaners only shifts of their properties', function () {
         $mine = Property::factory()->for($this->company)->create(['name' => 'Seeblick']);
-        Property::factory()->for($this->company)->create(['name' => 'Hafen']);
+        $other = Property::factory()->for($this->company)->create(['name' => 'Hafen']);
         $this->cleaner->properties()->attach($mine);
+        Shift::factory()->forProperty($mine)->create();
+        Shift::factory()->forProperty($other)->create();
 
         $this->actingAs($this->cleaner)->get('/app')->assertOk()->assertSee('Seeblick')->assertDontSee('Hafen');
     });

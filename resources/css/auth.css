@@ -40,6 +40,31 @@
         @apply block min-h-12 w-full rounded-[14px] border border-line bg-surface px-4 text-[16px] text-navy placeholder:text-muted focus:border-navy;
     }
 
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-bold leading-none;
+    }
+
+    /* Shift status colours from docs/design.md, section 3. */
+    .badge-open {
+        @apply border-[1.5px] border-navy bg-surface text-navy;
+    }
+
+    .badge-new {
+        @apply border-[1.5px] border-navy bg-lime text-on-lime;
+    }
+
+    .badge-assigned {
+        @apply bg-navy text-on-navy;
+    }
+
+    .badge-cancelled {
+        @apply bg-danger-soft text-danger;
+    }
+
+    .notice {
+        @apply rounded-card border border-line bg-surface p-4;
+    }
+
     .link {
         @apply font-semibold text-navy underline underline-offset-4;
     }

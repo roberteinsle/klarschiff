@@ -32,10 +32,11 @@ Slash-Commands: `/login-audit` prüft und härtet den Login-Flow.
 - Mandanten: `Company` → `Property` (Mietobjekt), `User` mit `company_id` und `role` (`App\Enums\UserRole`: `super_admin`, `company_admin`, `cleaner`). Super-Admins haben keine Firma.
 - Zuweisung: Pivot `property_user` für einzelne Mietobjekte, `users.assigned_to_all_properties` für alle (auch künftige). Abfragen immer über `User::workableProperties()` bzw. `Property::cleaners()`, nie nur über die Pivot-Tabelle.
 - Interne Felder (`role`, `company_id`, `is_active`, `assigned_to_all_properties`, `mail_settings.company_id`) sind nicht `$fillable`. Änderungen nur über `UserAdminService`, `PropertyService` bzw. die Create/Edit-Pages mit `forceFill`.
+- Schichten: `Shift` (Firma, Mietobjekt, optional `cleaner_id`, `status` aus `App\Enums\ShiftStatus`: `open`, `assigned`, `cancelled`). Zeiten in UTC, Formular und Anzeige in `Shift::TIMEZONE`. Alle Änderungen über `ShiftService`; Übernehmen atomar (`UPDATE … WHERE status = 'open'`), Recht dazu `ShiftPolicy::claim`.
 - Rechte: Policies in `app/Policies`; jede Filament-Resource filtert zusätzlich in `getEloquentQuery()` nach `company_id`. Neue Resources brauchen beides.
 - Anmeldung: `MagicLinkService` (Links nach STANDARDS) und `laravel/passkeys` (Routen `/passkeys/*`, `/user/passkeys*`). Login-Seite `/anmelden` liegt außerhalb von Filament; das Panel hat kein eigenes Login. `User::canLogIn()` gilt für beide Wege.
 - Mail: `MailerResolver` wählt SMTP der Firma → global (DB) → Env. Passwörter mit `encrypted`-Cast.
-- Protokoll: `ActivityObserver` + `ActivityLogger` für Company, Property, User, MailSetting; Geheimnisse maskiert.
+- Protokoll: `ActivityObserver` + `ActivityLogger` für Company, Property, User, MailSetting, Shift; Geheimnisse maskiert.
 - Avatare auf der privaten Disk `local`, Auslieferung nur über `AvatarController` mit Policy. Standard-Avatar lokal (`InitialsAvatarProvider`), kein ui-avatars.com.
 - Oberfläche außerhalb von Filament: Blade + Tailwind, Tokens in `resources/css/theme.css`, Layout `x-layouts.mobile`.
 

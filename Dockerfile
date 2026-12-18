@@ -14,7 +14,8 @@ RUN npm run build
 FROM serversideup/php:${PHP_VERSION}-cli-alpine AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+# intl is installed in the runtime stage below; this stage only resolves and copies packages
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-req=ext-intl
 COPY . .
 # --no-scripts: kein artisan beim Build (Dateien gehören root, der Build läuft als www-data);
 # das Package-Manifest erzeugt Laravel beim Start bzw. AUTORUN optimize

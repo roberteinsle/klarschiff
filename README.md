@@ -52,6 +52,7 @@ Der Vermieter legt seine Wohnungen an und hinterlegt für jede eine Checkliste. 
 | Mandanten | Mehrere Vermieter auf einer Installation, strikt getrennte Daten; Firmen, Mietobjekte, Firmen-Admins und Reinigungskräfte mit Zuweisung zu einzelnen oder allen Wohnungen |
 | Anmeldung | Passkeys und einmalige Links per E-Mail, keine Passwörter |
 | [Landingpage](docs/landingpage.md) | Öffentliche Startseite für Gäste; Registrierung folgt später |
+| [Impressum & Datenschutz](docs/rechtliches.md) | Angaben des Betreibers im Admin, daraus Impressum und Datenschutzerklärung |
 | E-Mail-Versand | SMTP-Zugang global und je Firma, Passwörter verschlüsselt, Testmail per Knopfdruck |
 
 Alle Details, jede Seite und jede Einstellung stehen in der **[Doku](docs/README.md)**.

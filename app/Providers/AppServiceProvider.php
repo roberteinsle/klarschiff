@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Responses\PasskeyLoginResponse;
 use App\Models\Company;
+use App\Models\LegalSetting;
 use App\Models\MailSetting;
 use App\Models\Property;
 use App\Models\User;
@@ -28,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Company::class, Property::class, User::class, MailSetting::class] as $model) {
+        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class] as $model) {
             $model::observe(ActivityObserver::class);
         }
 

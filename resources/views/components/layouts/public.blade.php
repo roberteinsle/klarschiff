@@ -1,0 +1,65 @@
+{{--
+    Layout for public pages (landing page, imprint, privacy policy): logo top left, sign-in
+    top right, legal links in the footer. Head extras (Open Graph …) go into the "head" slot.
+--}}
+@props(['title', 'description' => null, 'indexable' => true])
+@php
+    $app = config('app.name', 'Klarschiff');
+    // Signed-in people get a link into the app instead of the sign-in link.
+    $signedIn = auth()->check();
+    $signInUrl = $signedIn
+        ? (Route::has('start') ? route('start') : null)
+        : (Route::has('login') ? route('login') : null);
+    $signInLabel = $signedIn ? __('Zur App') : __('Anmelden');
+    $legalLinks = app(\App\Services\Legal\LegalPages::class)->links();
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>{{ $title }}</title>
+    @if ($description)
+        <meta name="description" content="{{ $description }}">
+    @endif
+    @unless ($indexable)
+        <meta name="robots" content="noindex">
+    @endunless
+    <meta name="theme-color" content="#102c40">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
+    {{ $head ?? '' }}
+    @vite(['resources/css/app.css'])
+</head>
+<body class="flex min-h-dvh flex-col bg-canvas">
+    <a href="#inhalt" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">{{ __('Zum Inhalt springen') }}</a>
+
+    <header class="mx-auto flex w-full max-w-6xl items-center justify-between px-[18px] pt-[max(14px,env(safe-area-inset-top))] pb-4 sm:px-8 sm:pt-6">
+        <a href="{{ route('home') }}" class="flex min-h-12 items-center gap-3" aria-label="{{ __(':app, Startseite', ['app' => $app]) }}">
+            <img src="{{ asset('favicon.svg') }}" alt="" class="size-10">
+            <span class="font-display text-[26px] leading-none font-bold tracking-[-0.02em]">{{ $app }}</span>
+        </a>
+        @if ($signInUrl)
+            <a href="{{ $signInUrl }}" class="inline-flex min-h-12 items-center rounded-[14px] px-3 font-display font-bold underline-offset-4 hover:underline">{{ $signInLabel }}</a>
+        @endif
+    </header>
+
+    <main id="inhalt" class="flex-1">
+        {{ $slot }}
+    </main>
+
+    <footer class="border-t border-line">
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-[18px] py-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p>{{ __(':app · Reinigung für Ferienwohnungen, einfach organisiert', ['app' => $app]) }}</p>
+            @if ($legalLinks !== [])
+                <nav aria-label="{{ __('Rechtliches') }}" class="flex flex-wrap gap-x-6">
+                    @foreach ($legalLinks as $link)
+                        <a href="{{ $link['url'] }}" class="inline-flex min-h-12 items-center hover:text-navy">{{ $link['label'] }}</a>
+                    @endforeach
+                </nav>
+            @endif
+        </div>
+    </footer>
+</body>
+</html>

@@ -47,8 +47,6 @@ Alle Werte kommen aus Umgebungsvariablen. Nichts davon gehört ins Repository.
 | `MAIL_FROM_ADDRESS` | ja* | Absenderadresse, zum Beispiel `klarschiff@example.com` |
 | `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
 | `MAIL_MAILER` | nein | Standard `smtp` |
-| `LANDING_IMPRINT_URL` | für öffentliche Installationen | Adresse des Impressums; ohne Wert zeigt die Landingpage keinen Link |
-| `LANDING_PRIVACY_URL` | für öffentliche Installationen | Adresse der Datenschutzerklärung; ohne Wert kein Link |
 | `LANDING_SOURCE_URL` | nein | Link „Quellcode ansehen“, Standard ist dieses Repository |
 
 `APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen. `SESSION_SECURE_COOKIE=true` ist ebenfalls fest gesetzt (Cookies nur über HTTPS).
@@ -72,6 +70,10 @@ In Coolify `APP_TAG` auf den `sha-…`-Tag einer früheren Version setzen (zu fi
 ## Umzug auf einen anderen Server
 
 Klarschiff hat keinen festen Bezug zu einem Server. Für einen Umzug: auf dem neuen Server wie oben installieren, dabei **denselben `APP_KEY`** verwenden, den Datenbank-Dump einspielen, das Volume `app-storage` übertragen und zuletzt den DNS-Eintrag der Domain umstellen.
+
+## Impressum und Datenschutz
+
+Nach der ersten Anmeldung unter **Admin → Rechtliches** die Angaben des Betreibers eintragen. Erst dann gibt es `/impressum` und `/datenschutz` und die Links im Fuß, siehe [Impressum und Datenschutz](rechtliches.md). Für eine öffentliche Installation in Deutschland ist beides Pflicht.
 
 ## Admin-Bereich absichern
 

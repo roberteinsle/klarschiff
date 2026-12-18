@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\LegalPageController;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +11,12 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'landing')
     ->middleware('throttle:60,1')
     ->name('home');
+
+// Imprint and privacy policy from the operator details (admin → Rechtliches); 404 until filled in.
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/impressum', [LegalPageController::class, 'imprint'])->name('legal.imprint');
+    Route::get('/datenschutz', [LegalPageController::class, 'privacy'])->name('legal.privacy');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/anmelden', [LoginController::class, 'show'])->name('login');

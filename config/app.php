@@ -78,11 +78,12 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // German is the default; an empty APP_LOCALE (e.g. a blank Coolify variable) must not fall back to English.
+    'locale' => env('APP_LOCALE') ?: 'de',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE') ?: 'de_DE',
 
     /*
     |--------------------------------------------------------------------------

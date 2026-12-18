@@ -47,6 +47,9 @@ Alle Werte kommen aus Umgebungsvariablen. Nichts davon gehört ins Repository.
 | `MAIL_FROM_ADDRESS` | ja* | Absenderadresse, zum Beispiel `klarschiff@example.com` |
 | `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
 | `MAIL_MAILER` | nein | Standard `smtp` |
+| `LANDING_IMPRINT_URL` | für öffentliche Installationen | Adresse des Impressums; ohne Wert zeigt die Landingpage keinen Link |
+| `LANDING_PRIVACY_URL` | für öffentliche Installationen | Adresse der Datenschutzerklärung; ohne Wert kein Link |
+| `LANDING_SOURCE_URL` | nein | Link „Quellcode ansehen“, Standard ist dieses Repository |
 
 `APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen. `SESSION_SECURE_COOKIE=true` ist ebenfalls fest gesetzt (Cookies nur über HTTPS).
 

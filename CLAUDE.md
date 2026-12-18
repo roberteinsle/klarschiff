@@ -10,6 +10,7 @@ Die gemeinsamen Standards oben gelten vollständig. Hier steht nur, was für die
 
 - Sichtbarkeit: öffentlich (geplant; keine Schlüssel, keine persönlichen Daten im Repo)
 - Sprache der Oberfläche: Deutsch
+- Design: verbindliche Vorgaben in `docs/design.md` (Farben, Schrift, Komponenten, Ton). Reinigungskräfte mobile-first, Vermieter mobil und Desktop.
 - Erreichbarkeit: <öffentlich → Admin-Bereich `/admin` hinter Cloudflare Access / nur im Tailnet>
 - Deploy: automatisch per Webhook (`AUTO_DEPLOY=true`)<, oder Begründung für manuell>
 - Queue und Scheduler: <keine (QUEUE_CONNECTION=sync) / Worker und Scheduler in deploy/docker-compose.coolify.yml>

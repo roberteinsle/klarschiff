@@ -1,0 +1,33 @@
+<x-layouts.mobile :title="__('Anmelden').' · '.config('app.name')" :greeting="__('Moin. Schön, dass du da bist.')">
+    <h1 class="font-display text-[24px] font-bold leading-tight tracking-[-0.02em]">{{ __('Anmelden') }}</h1>
+
+    @if (session('status'))
+        <p class="card mt-4" role="status">{{ session('status') }}</p>
+    @endif
+
+    @error('email')
+        <p class="mt-4 rounded-card bg-danger-soft p-4 text-danger" role="alert">{{ $message }}</p>
+    @enderror
+
+    <section class="mt-6">
+        <p class="text-muted">{{ __('Mit Passkey meldest du dich per Fingerabdruck, Gesicht oder Geräte-PIN an.') }}</p>
+        <button type="button" class="btn-primary mt-4" data-passkey-login data-error-target="#passkey-error">
+            {{ __('Mit Passkey anmelden') }}
+        </button>
+        <p id="passkey-error" class="mt-3 text-danger" role="alert" hidden></p>
+    </section>
+
+    <section class="mt-10">
+        <h2 class="font-display text-[17px] font-bold">{{ __('Noch kein Passkey?') }}</h2>
+        <p class="mt-1 text-muted">{{ __('Wir schicken dir einen Anmeldelink per E-Mail.') }}</p>
+
+        <form method="POST" action="{{ route('login.link.request') }}" class="mt-4 space-y-4">
+            @csrf
+            <label for="email" class="block text-[14px] font-semibold">{{ __('E-Mail-Adresse') }}</label>
+            <input id="email" name="email" type="email" required maxlength="255"
+                   autocomplete="email webauthn" inputmode="email"
+                   value="{{ old('email') }}" class="field" placeholder="erika@example.com">
+            <button type="submit" class="btn-outline">{{ __('Link per E-Mail senden') }}</button>
+        </form>
+    </section>
+</x-layouts.mobile>

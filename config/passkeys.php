@@ -90,7 +90,8 @@ return [
     |
     */
 
-    'management_middleware' => ['password.confirm'],
+    // No passwords in this app: a fresh login (passkey or e-mail link) is enough.
+    'management_middleware' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -112,6 +113,6 @@ return [
     |
     */
 
-    'redirect' => '/',
+    'redirect' => '/start',
 
 ];

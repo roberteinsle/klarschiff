@@ -1,0 +1,33 @@
+@props(['title' => null, 'greeting' => null])
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#102c40">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="noindex">
+    <title>{{ $title ?? config('app.name') }}</title>
+    @vite(['resources/css/auth.css', 'resources/js/passkeys.js'])
+</head>
+<body>
+    <header class="bg-navy px-6 pb-6 text-on-navy" style="padding-top: calc(14px + env(safe-area-inset-top))">
+        <div class="mx-auto flex max-w-md items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">{{ config('app.name') }}</a>
+            @auth
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="min-h-12 px-2 text-[14px] font-semibold text-on-navy underline underline-offset-4">{{ __('Abmelden') }}</button>
+                </form>
+            @endauth
+        </div>
+        @if ($greeting)
+            <p class="mx-auto mt-2 max-w-md text-on-navy/85">{{ $greeting }}</p>
+        @endif
+    </header>
+
+    <main class="mx-auto max-w-md px-[18px] py-6" style="padding-bottom: calc(24px + env(safe-area-inset-bottom))">
+        {{ $slot }}
+    </main>
+</body>
+</html>

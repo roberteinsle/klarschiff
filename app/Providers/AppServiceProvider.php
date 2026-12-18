@@ -7,6 +7,7 @@ use App\Models\Company;
 use App\Models\LegalSetting;
 use App\Models\MailSetting;
 use App\Models\Property;
+use App\Models\Shift;
 use App\Models\User;
 use App\Observers\ActivityObserver;
 use App\Services\Auth\MagicLinkService;
@@ -29,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class] as $model) {
+        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class] as $model) {
             $model::observe(ActivityObserver::class);
         }
 
@@ -59,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinutes(10, 3)->by('email:'.hash('sha256', $email)),
                 Limit::perMinutes(10, 10)->by('ip:'.$request->ip()),
             ];
+        });
+
+        RateLimiter::for('shift-claim', function (Request $request) {
+            return Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
         });
 
         RateLimiter::for('magic-link-redeem', function (Request $request) {

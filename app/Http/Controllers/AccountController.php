@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ShiftStatus;
+use App\Models\Shift;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,17 +28,38 @@ class AccountController extends Controller
     }
 
     /**
-     * Start page for cleaners. Shifts and checklists follow in the next step.
+     * Start page for cleaners: their own upcoming shifts, then open shifts
+     * in the properties they work in.
      */
     public function cleanerHome(Request $request): View
     {
         $user = $request->user();
 
+        if (! $user->isCleaner()) {
+            return view('app.home', ['user' => $user, 'myShifts' => collect(), 'openShifts' => collect()]);
+        }
+
+        $myShifts = $user->shifts()
+            ->upcoming()
+            ->with('property')
+            ->orderBy('starts_at')
+            ->limit(50)
+            ->get();
+
+        $openShifts = Shift::query()
+            ->where('company_id', $user->company_id)
+            ->where('status', ShiftStatus::Open->value)
+            ->whereIn('property_id', $user->workableProperties()->where('is_active', true)->select('properties.id'))
+            ->upcoming()
+            ->with('property')
+            ->orderBy('starts_at')
+            ->limit(50)
+            ->get();
+
         return view('app.home', [
             'user' => $user,
-            'properties' => $user->isCleaner()
-                ? $user->workableProperties()->where('is_active', true)->orderBy('name')->get()
-                : collect(),
+            'myShifts' => $myShifts,
+            'openShifts' => $openShifts,
         ]);
     }
 }

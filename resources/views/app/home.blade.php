@@ -1,22 +1,43 @@
-<x-layouts.mobile :title="config('app.name')" :greeting="__('Moin, :name.', ['name' => $user->name])">
-    <h1 class="font-display text-[24px] font-bold leading-tight tracking-[-0.02em]">{{ __('Deine Wohnungen') }}</h1>
+@php
+    $todayCount = $myShifts->filter(fn ($shift) => ! $shift->isCancelled() && $shift->localStart()->isSameDay(now(\App\Models\Shift::TIMEZONE)))->count();
+    $greeting = __('Moin, :name.', ['name' => $user->name]);
+    if ($todayCount === 1) {
+        $greeting .= ' '.__('Heute eine Schicht.');
+    } elseif ($todayCount > 1) {
+        $greeting .= ' '.__('Heute :count Schichten.', ['count' => $todayCount]);
+    }
+@endphp
+<x-layouts.mobile :title="config('app.name')" :greeting="$greeting">
+    @if (session('status'))
+        <p class="notice mb-6" role="status">{{ session('status') }}</p>
+    @endif
+    @if (session('notice'))
+        <p class="notice mb-6 text-danger" role="alert">{{ session('notice') }}</p>
+    @endif
 
-    @if ($properties->isEmpty())
-        <p class="mt-2 text-muted">{{ __('Dir ist noch keine Wohnung zugeteilt. Gut so, dann ist heute nichts zu tun.') }}</p>
+    <h1 class="font-display text-[24px] font-bold leading-tight tracking-[-0.02em]">{{ __('Deine Schichten') }}</h1>
+
+    @if ($myShifts->isEmpty())
+        <p class="mt-2 text-muted">{{ __('Gerade steht nichts in deinem Plan. Gut so.') }}</p>
     @else
         <ul class="mt-4 space-y-4">
-            @foreach ($properties as $property)
-                <li class="card">
-                    <p class="font-display text-[19px] font-bold leading-tight">{{ $property->name }}</p>
-                    @if ($property->street || $property->city)
-                        <p class="text-[14px] text-muted">{{ collect([$property->street, trim($property->postal_code.' '.$property->city)])->filter()->join(', ') }}</p>
-                    @endif
-                </li>
+            @foreach ($myShifts as $shift)
+                @include('app.partials.shift-card', ['shift' => $shift, 'claimable' => false])
             @endforeach
         </ul>
     @endif
 
-    <p class="mt-6 text-muted">{{ __('Schichten und Checklisten kommen hier als Nächstes dazu.') }}</p>
+    <h2 class="mt-8 font-display text-[17px] font-bold leading-snug">{{ __('Offene Schichten') }}</h2>
+
+    @if ($openShifts->isEmpty())
+        <p class="mt-2 text-muted">{{ __('Keine offenen Schichten. Sobald eine dazukommt, steht sie hier.') }}</p>
+    @else
+        <ul class="mt-4 space-y-4">
+            @foreach ($openShifts as $shift)
+                @include('app.partials.shift-card', ['shift' => $shift, 'claimable' => true])
+            @endforeach
+        </ul>
+    @endif
 
     <p class="mt-8 text-center">
         <a href="{{ route('passkeys.index') }}" class="link">{{ __('Passkeys verwalten') }}</a>

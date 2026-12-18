@@ -45,7 +45,7 @@ Der Vermieter legt seine Wohnungen an und hinterlegt für jede eine Checkliste. 
 
 | Bereich | Was es kann |
 |---|---|
-| Schichten | Vermieter legen Putzschichten an (Wohnung, Datum, Uhrzeit, optional Person); Reinigungskräfte übernehmen offene Schichten mit einem Tipp |
+| [Schichten](https://github.com/roberteinsle/klarschiff/wiki/Schichten) | Vermieter legen Putzschichten an (Wohnung, Datum, Uhrzeit, optional Person), ändern oder sagen sie ab; Reinigungskräfte übernehmen offene Schichten mit einem Tipp |
 | Checklisten | Vorlage pro Wohnung, Punkte abhaken, Pflichtpunkte und Punkte mit Foto |
 | Fertigmeldung | „Wohnung ist bereit“ erst, wenn alles Nötige erledigt ist; der Vermieter wird benachrichtigt |
 | Vermieter-Übersicht | Alle Wohnungen mit nächstem Gästewechsel, zuständiger Person und Status |

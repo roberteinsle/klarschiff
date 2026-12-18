@@ -7,6 +7,7 @@
 - [Impressum und Datenschutz](Impressum-und-Datenschutz.md)
 
 **Funktionen**
+- [Schichten](Schichten.md)
 - [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md)
 - [E-Mail-Versand](E-Mail-Versand.md)
 - [Landingpage](Landingpage.md)

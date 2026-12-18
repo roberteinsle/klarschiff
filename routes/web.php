@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LegalPageController;
+use App\Http\Controllers\ShiftController;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/abmelden', [LoginController::class, 'logout'])->name('logout');
     Route::get('/start', [AccountController::class, 'start'])->name('start');
     Route::get('/app', [AccountController::class, 'cleanerHome'])->name('app.home');
+    Route::post('/app/schichten/{shift}/uebernehmen', [ShiftController::class, 'claim'])
+        ->whereNumber('shift')
+        ->middleware('throttle:shift-claim')
+        ->name('app.shifts.claim');
     Route::get('/konto/passkeys', [AccountController::class, 'passkeys'])->name('passkeys.index');
     Route::get('/avatar/{user}', [AvatarController::class, 'show'])->name('avatar.show');
 

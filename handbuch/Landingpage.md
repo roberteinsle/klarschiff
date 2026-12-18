@@ -10,9 +10,9 @@ Die Startseite `/` (Route `home`) stellt Klarschiff Besuchern vor, die nicht ang
 4. Für Vermieter und für Reinigungskräfte
 5. Merkmale: fürs Handy gemacht, Fotos als Nachweis, mehrere Vermieter, datensparsam
 6. Open Source (AGPL-3.0) mit Link zum Quellcode
-7. Fuß mit Impressum und Datenschutz (sobald unter Admin → Rechtliches ausgefüllt, siehe [rechtliches.md](rechtliches.md))
+7. Fuß mit Impressum und Datenschutz (sobald unter Admin → Rechtliches ausgefüllt, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md))
 
-Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem Ton aus [design.md](design.md#8-sprache-und-ton): „du“, kurze Sätze, keine Ausrufezeichen.
+Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem Ton aus [design.md](https://github.com/roberteinsle/klarschiff/blob/main/docs/design.md#8-sprache-und-ton): „du“, kurze Sätze, keine Ausrufezeichen.
 
 ## Einstellungen
 
@@ -20,7 +20,7 @@ Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem To
 |---|---|
 | `LANDING_SOURCE_URL` | Link „Quellcode ansehen“, Standard ist das GitHub-Repository |
 
-Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich, siehe [Impressum und Datenschutz](rechtliches.md).
+Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md).
 
 ## Technik
 

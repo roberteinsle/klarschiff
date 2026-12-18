@@ -4,7 +4,7 @@ Klarschiff verschickt Anmeldelinks und später Benachrichtigungen per SMTP. Welc
 
 1. **SMTP-Zugang der Firma** des Empfängers, wenn einer hinterlegt und aktiv ist
 2. **Globaler SMTP-Zugang** der Plattform, wenn hinterlegt und aktiv
-3. **SMTP aus den Umgebungsvariablen** (`MAIL_HOST`, `MAIL_PORT` …, siehe [Installation](installation.md#konfiguration))
+3. **SMTP aus den Umgebungsvariablen** (`MAIL_HOST`, `MAIL_PORT` …, siehe [Konfiguration](Konfiguration.md))
 
 ## Zugang anlegen
 

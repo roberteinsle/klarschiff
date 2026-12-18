@@ -1,0 +1,28 @@
+# Klarschiff
+
+**Klarschiff** organisiert die Reinigung von Ferienwohnungen. Vermieter stellen Putzschichten aus ihren Gästewechseln ein, Reinigungskräfte übernehmen sie auf dem Handy mit einem Tipp und haken vor Ort eine Checkliste ab. Am Ende meldet Klarschiff: „Die Wohnung ist bereit für den nächsten Gast.“ Eine Installation bedient mehrere Vermieter, jeder sieht nur seine eigenen Wohnungen, Schichten und Reinigungskräfte. Die Bedienung ist für das Handy gemacht, die Anmeldung läuft ohne Passwort über Passkey oder einen Link per E-Mail. Oberfläche und E-Mails sind deutsch.
+
+Dieses Wiki beschreibt, was Klarschiff kann und wie es eingerichtet wird – für Betreiber, Vermieter, Reinigungskräfte und Entwickler. Es wird aus dem Ordner [`handbuch/`](https://github.com/roberteinsle/klarschiff/tree/main/handbuch) im Repository erzeugt; Änderungen bitte dort, nicht im Wiki.
+
+> **Stand:** Klarschiff ist in Entwicklung. Schichten und Checklisten folgen als nächste Module.
+
+## Einstieg
+- [Installation](Installation.md) – UpCloud-Konto, Server, Coolify, Datenbank, Autodeploy, Updates und Sicherungen
+- [Konfiguration](Konfiguration.md) – Umgebungsvariablen
+- [Anmeldung](Anmeldung.md) – Passkeys und Link per E-Mail, ohne Passwort
+- [Impressum und Datenschutz](Impressum-und-Datenschutz.md) – Angaben des Betreibers im Admin-Bereich
+
+## Funktionen
+| Bereich | Wofür | Wer |
+|---|---|---|
+| [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md) | Mandanten (Vermieter), ihre Wohnungen, Benutzer und welche Reinigungskraft welche Wohnung betreut; Änderungsprotokoll | Plattform-Admin, Firmen-Admin |
+| [E-Mail-Versand](E-Mail-Versand.md) | SMTP-Zugang global und je Firma | Plattform-Admin, Firmen-Admin |
+| [Landingpage](Landingpage.md) | Öffentliche Startseite für Gäste; Registrierung folgt später | – |
+| [Impressum und Datenschutz](Impressum-und-Datenschutz.md) | Pflichtseiten aus den Angaben des Betreibers | Plattform-Admin |
+
+## Für Entwickler
+- [Entwicklung](Entwicklung.md) – Codespace, Tests, Qualitätsprüfungen, Doku-Regeln
+- [Logo und Bildmarke](Logo-und-Bildmarke.md) – Logo, Favicon, App-Icons, Social-Bild
+- [Design-Vorgaben](https://github.com/roberteinsle/klarschiff/blob/main/docs/design.md) – Farben, Schrift, Komponenten, Ton
+
+Fehler und Wünsche: [Issues](https://github.com/roberteinsle/klarschiff/issues) · Lizenz: [AGPL-3.0](https://github.com/roberteinsle/klarschiff/blob/main/LICENSE)

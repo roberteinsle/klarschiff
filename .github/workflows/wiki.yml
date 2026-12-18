@@ -1,0 +1,38 @@
+# .github/workflows/wiki.yml
+# Publishes the GitHub wiki from handbuch/ with scripts/build-wiki.py.
+# The wiki is generated, never edited by hand. It must exist once: create any
+# first page in the repository's Wiki tab, then this workflow keeps it in sync.
+name: Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'handbuch/**'
+      - 'scripts/build-wiki.py'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # pushing to <repo>.wiki.git needs write access
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build and push the wiki
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git clone "https://x-access-token:${TOKEN}@github.com/${REPO}.wiki.git" "$RUNNER_TEMP/wiki"
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 scripts/build-wiki.py "$RUNNER_TEMP/wiki" --push

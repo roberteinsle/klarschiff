@@ -1,6 +1,6 @@
 # Logo und Bildmarke
 
-Die Bildmarke zeigt einen weißen Schiffsrumpf, über dem ein Haken in Lime als Segel steht: „klar Schiff“ und „erledigt“ in einem Zeichen. Farben und Schrift folgen den [Design-Vorgaben](design.md): Marineblau `#102C40`, Lime `#DBFF00` (nur für „erledigt“, hier der Haken), Schriftzug in Inter Tight 700.
+Die Bildmarke zeigt einen weißen Schiffsrumpf, über dem ein Haken in Lime als Segel steht: „klar Schiff“ und „erledigt“ in einem Zeichen. Farben und Schrift folgen den [Design-Vorgaben](https://github.com/roberteinsle/klarschiff/blob/main/docs/design.md): Marineblau `#102C40`, Lime `#DBFF00` (nur für „erledigt“, hier der Haken), Schriftzug in Inter Tight 700.
 
 ## Dateien
 

@@ -1,0 +1,1 @@
+Klarschiff · freie Software unter der [AGPL-3.0](https://github.com/roberteinsle/klarschiff/blob/main/LICENSE) · Fehler und Wünsche: [Issues](https://github.com/roberteinsle/klarschiff/issues) · Dieses Wiki wird aus `handbuch/` im Repository erzeugt, bitte nicht direkt bearbeiten.

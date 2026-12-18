@@ -1,0 +1,31 @@
+# Konfiguration
+
+Alle Werte kommen aus Umgebungsvariablen, in Coolify unter **Environment Variables** der App (siehe [Installation](Installation.md#6-klarschiff-anlegen)). Nichts davon gehört ins Repository.
+
+| Variable | Pflicht | Bedeutung |
+|---|---|---|
+| `APP_IMAGE` | ja | `ghcr.io/roberteinsle/klarschiff` |
+| `APP_TAG` | nein | Image-Tag, Standard `latest`; für Rollbacks ein `sha-…`-Tag |
+| `APP_NAME` | ja | `Klarschiff` |
+| `APP_KEY` | ja | Schlüssel für Verschlüsselung und Sessions, einmal erzeugen mit `php artisan key:generate --show` (oder `echo "base64:$(openssl rand -base64 32)"`). In Produktion nie ändern, sonst sind verschlüsselte Daten verloren |
+| `APP_URL` | ja | Öffentliche Adresse mit `https://`, zum Beispiel `https://klarschiff.example.com`. Anmelde-Links werden nur mit diesem Host gebaut |
+| `APP_LOCALE` | nein | Standard `de` |
+| `ADMIN_EMAIL` | ja | Adresse des ersten Plattform-Admins. Beim ersten Anmeldelink für diese Adresse legt Klarschiff das Konto an |
+| `PASSKEYS_USER_HANDLE_SECRET` | nein | Geheimnis für die Passkey-Benutzerkennung (z. B. `openssl rand -hex 32`). Ohne Wert wird `APP_KEY` verwendet |
+| `DB_HOST` | ja | Interner Hostname der PostgreSQL-Ressource |
+| `DB_PORT` | nein | Standard `5432` |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | ja | Zugang zur Datenbank. Der Benutzer braucht nur Rechte auf diese eine Datenbank, keinen Superuser |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | ja* | SMTP-Zugang. *Nicht nötig, wenn im Admin-Bereich ein globaler Zugang hinterlegt ist, siehe [E-Mail-Versand](E-Mail-Versand.md) |
+| `MAIL_FROM_ADDRESS` | ja* | Absenderadresse, zum Beispiel `klarschiff@example.com` |
+| `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
+| `MAIL_MAILER` | nein | Standard `smtp` |
+| `LANDING_SOURCE_URL` | nein | Link „Quellcode ansehen“, Standard ist dieses Repository |
+
+`APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen. `SESSION_SECURE_COOKIE=true` ist ebenfalls fest gesetzt (Cookies nur über HTTPS).
+
+Der Container ist nur über den Proxy von Coolify erreichbar und vertraut dessen `X-Forwarded-*`-Headern, damit Rate-Limits die echte Besucher-IP sehen. Port `8080` deshalb nie direkt ins Internet freigeben.
+
+
+## Lokal
+
+Für die Entwicklung steht eine Vorlage in `.env.example`; Mails landen dort im Log. Siehe [Entwicklung](Entwicklung.md).

@@ -40,7 +40,7 @@ return [
     |
     */
 
-    'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET', config('app.key')),
+    'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET') ?: config('app.key'),
 
     /*
     |--------------------------------------------------------------------------
@@ -90,7 +90,8 @@ return [
     |
     */
 
-    'management_middleware' => ['password.confirm'],
+    // No passwords in this app: a fresh login (passkey or e-mail link) is enough.
+    'management_middleware' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -112,6 +113,6 @@ return [
     |
     */
 
-    'redirect' => '/',
+    'redirect' => '/start',
 
 ];

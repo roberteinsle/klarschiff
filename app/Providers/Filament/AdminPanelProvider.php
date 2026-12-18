@@ -2,16 +2,18 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\EditProfile;
+use App\Support\InitialsAvatarProvider;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -19,6 +21,11 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+/**
+ * Admin area for platform admins and company admins. Everything admin-only
+ * lives below /admin so Cloudflare Access can protect exactly this prefix.
+ * Login happens outside the panel at /anmelden (passkey or e-mail link).
+ */
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -27,19 +34,30 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->brandName('Klarschiff')
             ->colors([
-                'primary' => Color::Amber,
+                // Navy from docs/design.md on the shades Filament uses for buttons and links.
+                'primary' => array_replace(Color::hex('#102c40'), [
+                    500 => '#2d4557',
+                    600 => '#102c40',
+                    700 => '#0c2130',
+                ]),
+            ])
+            ->profile(EditProfile::class, isSimple: false)
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            ->userMenuItems([
+                Action::make('passkeys')
+                    ->label(__('Passkeys'))
+                    ->icon('heroicon-o-finger-print')
+                    ->url(fn (): string => route('passkeys.index')),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,
@@ -51,6 +69,7 @@ class AdminPanelProvider extends PanelProvider
                 AuthenticateSession::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
+                'throttle:web',
             ])
             ->authMiddleware([
                 Authenticate::class,

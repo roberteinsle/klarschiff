@@ -41,6 +41,17 @@ Zwei Wege, beide im Benutzerprofil der Reinigungskraft unter **Mietobjekte** ode
 
 Zuweisungen über Firmengrenzen hinweg sind nicht möglich.
 
+## Als Benutzer anmelden
+
+Plattform-Admins können sich zum Testen als ein anderer Benutzer anmelden, ohne sich ab- und wieder anzumelden: in **Benutzer** bei der Zeile auf **Anmelden als** klicken. Danach sieht man die App genau so wie diese Person, als Reinigungskraft also die Handy-Ansicht, als Firmen-Admin den Admin-Bereich mit den Daten dieser Firma.
+
+Solange man als jemand anderes unterwegs ist, steht oben eine gelbgrüne Leiste „Du bist als … angemeldet“ mit dem Knopf **Zurück zu meinem Konto**. Er führt zurück in die eigene Benutzerliste.
+
+- Nur Plattform-Admins sehen die Aktion, und nur bei aktiven Benutzern, die keine Plattform-Admins sind.
+- In dieser Zeit lassen sich die Passkeys der anderen Person weder anlegen noch löschen.
+- Beginn und Ende landen im Protokoll, mit dem Admin als Auslöser.
+- Wer sich in dieser Zeit abmeldet, ist ganz abgemeldet.
+
 ## Protokoll
 
 Admin-Bereich → **Protokoll**. Jede Änderung an Firmen, Mietobjekten, Benutzern und SMTP-Zugängen wird mit Zeit, Person und geänderten Feldern festgehalten. Passwörter und Schlüssel erscheinen dort nur als `***`. Firmen-Admins sehen nur die Einträge ihrer Firma.

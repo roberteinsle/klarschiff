@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LegalPageController;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
@@ -43,4 +44,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/app', [AccountController::class, 'cleanerHome'])->name('app.home');
     Route::get('/konto/passkeys', [AccountController::class, 'passkeys'])->name('passkeys.index');
     Route::get('/avatar/{user}', [AvatarController::class, 'show'])->name('avatar.show');
+
+    // Leaves "act as user" (started from the admin user list). Below /admin, outside the panel,
+    // because the impersonated user may not have panel access.
+    Route::post('/admin/zurueck', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
 });

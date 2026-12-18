@@ -11,7 +11,9 @@ use App\Models\Company;
 use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Rules\UniqueUserEmail;
+use App\Services\Auth\ImpersonationService;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -190,6 +192,15 @@ class UserResource extends Resource
                     ->visible(fn (): bool => static::actor()->isSuperAdmin()),
             ])
             ->recordActions([
+                Action::make('impersonate')
+                    ->label(__('Anmelden als'))
+                    ->icon(Heroicon::OutlinedArrowRightEndOnRectangle)
+                    ->visible(fn (User $record): bool => app(ImpersonationService::class)->canImpersonate(static::actor(), $record))
+                    ->action(function (User $record) {
+                        app(ImpersonationService::class)->start(static::actor(), $record);
+
+                        return redirect()->to($record->homeUrl());
+                    }),
                 EditAction::make(),
                 DeleteAction::make(),
             ]);

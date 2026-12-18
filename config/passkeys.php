@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\BlockWhileImpersonating;
+
 return [
 
     /*
@@ -91,7 +93,8 @@ return [
     */
 
     // No passwords in this app: a fresh login (passkey or e-mail link) is enough.
-    'management_middleware' => [],
+    // An admin acting as another user must not add or remove that user's passkeys.
+    'management_middleware' => [BlockWhileImpersonating::class],
 
     /*
     |--------------------------------------------------------------------------

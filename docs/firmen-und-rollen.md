@@ -1,0 +1,48 @@
+# Firmen, Mietobjekte und Rollen
+
+Klarschiff ist mandantenfähig: Eine Installation betreut mehrere Vermieter (**Firmen**). Die Daten der Firmen sind strikt getrennt.
+
+## Rollen
+
+| Rolle | Wer | Darf |
+|---|---|---|
+| Plattform-Admin | Betreiber der Installation | Firmen anlegen und deaktivieren, alle Benutzer und Mietobjekte verwalten, globalen SMTP-Zugang pflegen, Firmen-Admins anlegen |
+| Firmen-Admin | Vermieter | Eigene Firma bearbeiten, Mietobjekte anlegen, Reinigungskräfte anlegen und zuweisen, SMTP-Zugang der Firma pflegen |
+| Reinigungskraft | Putzkraft | Sich anmelden und die zugewiesenen Mietobjekte sehen. Schichten und Checklisten folgen |
+
+Plattform- und Firmen-Admins arbeiten im Admin-Bereich unter `/admin`. Reinigungskräfte haben dort keinen Zutritt, sie nutzen die Handy-Oberfläche unter `/app`.
+
+Niemand kann die eigene Rolle ändern, sich selbst deaktivieren oder sich selbst löschen. Firmen-Admins können keine anderen Firmen-Admins bearbeiten und keine Admin-Rollen vergeben.
+
+## Firmen
+
+Admin-Bereich → **Firmen** (für Firmen-Admins: **Meine Firma**). Felder: Name, Kurzname (nur Plattform-Admin), E-Mail, Telefon, Anschrift, Aktiv.
+
+Eine Firma mit Benutzern oder Mietobjekten lässt sich nicht löschen, nur **deaktivieren**. Dann kann sich niemand dieser Firma mehr anmelden.
+
+## Mietobjekte
+
+Admin-Bereich → **Mietobjekte**. Felder: Name (je Firma eindeutig), Anschrift, Hinweise, Aktiv. Plattform-Admins wählen beim Anlegen die Firma; sie lässt sich danach nicht mehr ändern. Firmen-Admins legen Mietobjekte immer in ihrer eigenen Firma an.
+
+Im Abschnitt **Reinigungskräfte** werden Putzkräfte der Firma einzeln zugewiesen.
+
+## Benutzer
+
+Admin-Bereich → **Benutzer**. Jedes Profil hat Profilbild, Name, E-Mail (eindeutig, wird kleingeschrieben gespeichert), Telefon, Rolle, Firma und „Aktiv“. Benutzer bearbeiten ihr eigenes Profil über das Benutzermenü → **Profil**.
+
+Profilbilder: JPG, PNG oder WebP bis 2 MB. Sie liegen auf einer privaten Ablage und werden nur angemeldeten Benutzern derselben Firma (und Plattform-Admins) ausgeliefert. Ohne Bild zeigt Klarschiff die Initialen, ohne externen Dienst.
+
+## Reinigungskräfte zuweisen
+
+Zwei Wege, beide im Benutzerprofil der Reinigungskraft unter **Mietobjekte** oder beim Mietobjekt:
+
+- **Einzelne Mietobjekte:** genau die ausgewählten Wohnungen.
+- **Alle Mietobjekte der Firma, auch künftige:** Die Reinigungskraft ist für jede Wohnung der Firma zuständig, auch für später angelegte. Einzelzuweisungen werden dann entfernt.
+
+Zuweisungen über Firmengrenzen hinweg sind nicht möglich.
+
+## Protokoll
+
+Admin-Bereich → **Protokoll**. Jede Änderung an Firmen, Mietobjekten, Benutzern und SMTP-Zugängen wird mit Zeit, Person und geänderten Feldern festgehalten. Passwörter und Schlüssel erscheinen dort nur als `***`. Firmen-Admins sehen nur die Einträge ihrer Firma.
+
+Die Tests zu den Rechten stehen in `tests/Feature/Admin/RolesTest.php`.

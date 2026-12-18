@@ -49,8 +49,9 @@ Der Vermieter legt seine Wohnungen an und hinterlegt für jede eine Checkliste. 
 | Checklisten | Vorlage pro Wohnung, Punkte abhaken, Pflichtpunkte und Punkte mit Foto |
 | Fertigmeldung | „Wohnung ist bereit“ erst, wenn alles Nötige erledigt ist; der Vermieter wird benachrichtigt |
 | Vermieter-Übersicht | Alle Wohnungen mit nächstem Gästewechsel, zuständiger Person und Status |
-| Mandanten | Mehrere Vermieter auf einer Installation, strikt getrennte Daten |
+| Mandanten | Mehrere Vermieter auf einer Installation, strikt getrennte Daten; Firmen, Mietobjekte, Firmen-Admins und Reinigungskräfte mit Zuweisung zu einzelnen oder allen Wohnungen |
 | Anmeldung | Passkeys und einmalige Links per E-Mail, keine Passwörter |
+| E-Mail-Versand | SMTP-Zugang global und je Firma, Passwörter verschlüsselt, Testmail per Knopfdruck |
 
 Alle Details, jede Seite und jede Einstellung stehen in der **[Doku](docs/README.md)**.
 

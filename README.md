@@ -46,8 +46,8 @@ Der Vermieter legt seine Wohnungen an und hinterlegt für jede eine Checkliste. 
 | Bereich | Was es kann |
 |---|---|
 | [Schichten](https://github.com/roberteinsle/klarschiff/wiki/Schichten) | Vermieter legen Putzschichten an (Wohnung, Datum, Uhrzeit, optional Person), ändern oder sagen sie ab; Reinigungskräfte übernehmen offene Schichten mit einem Tipp |
-| Checklisten | Vorlage pro Wohnung, Punkte abhaken, Pflichtpunkte und Punkte mit Foto |
-| Fertigmeldung | „Wohnung ist bereit“ erst, wenn alles Nötige erledigt ist; der Vermieter wird benachrichtigt |
+| [Checklisten](https://github.com/roberteinsle/klarschiff/wiki/Checklisten) | Checkliste pro Wohnung mit Abschnitten, Referenzfotos und Fotopflicht, sortierbar, aus anderer Wohnung übernehmen oder aus Datei importieren; Reinigungskräfte haken in ihrer Schicht am Handy ab |
+| Fertigmeldung | „Wohnung ist bereit“ erst, wenn alles erledigt ist; der Vermieter sieht Häkchen mit Uhrzeit, Fotos und gemeldete Mängel (Benachrichtigung folgt) |
 | Vermieter-Übersicht | Alle Wohnungen mit nächstem Gästewechsel, zuständiger Person und Status |
 | Mandanten | Mehrere Vermieter auf einer Installation, strikt getrennte Daten; Firmen, Mietobjekte, Firmen-Admins und Reinigungskräfte mit Zuweisung zu einzelnen oder allen Wohnungen |
 | Anmeldung | Passkeys und einmalige Links per E-Mail, keine Passwörter |

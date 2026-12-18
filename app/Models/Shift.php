@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Enums\ShiftStatus;
 use Database\Factories\ShiftFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -25,9 +27,15 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $claimed_at
  * @property Carbon|null $cancelled_at
  * @property string|null $cancellation_reason
+ * @property Carbon|null $checklist_started_at
+ * @property Carbon|null $completed_at
+ * @property int|null $completed_by
+ * @property string|null $cleaner_report
  * @property-read Company $company
  * @property-read Property $property
  * @property-read User|null $cleaner
+ * @property-read User|null $completer
+ * @property-read Collection<int, ShiftChecklistItem> $checklistItems
  */
 class Shift extends Model
 {
@@ -49,6 +57,8 @@ class Shift extends Model
             'ends_at' => 'datetime',
             'claimed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'checklist_started_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
     }
 
@@ -70,6 +80,22 @@ class Shift extends Model
         return $this->belongsTo(User::class, 'cleaner_id');
     }
 
+    /** @return BelongsTo<User, $this> */
+    public function completer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    /**
+     * The checklist of this shift, copied from the property when the cleaner starts.
+     *
+     * @return HasMany<ShiftChecklistItem, $this>
+     */
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(ShiftChecklistItem::class)->orderBy('position')->orderBy('id');
+    }
+
     /**
      * Shifts that have not ended yet.
      *
@@ -88,6 +114,11 @@ class Shift extends Model
     public function isCancelled(): bool
     {
         return $this->status === ShiftStatus::Cancelled;
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->completed_at !== null;
     }
 
     public function hasEnded(): bool

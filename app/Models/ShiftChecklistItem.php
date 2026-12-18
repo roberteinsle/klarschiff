@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * A checklist point as it was when the cleaner started the shift. Changes
+ * only through App\Services\ChecklistService.
+ *
+ * @property int $id
+ * @property int $shift_id
+ * @property int $company_id
+ * @property int|null $checklist_item_id
+ * @property string|null $section
+ * @property string $title
+ * @property string|null $hint
+ * @property bool $requires_photo
+ * @property int $position
+ * @property Carbon|null $checked_at
+ * @property int|null $checked_by
+ * @property string|null $photo_path
+ * @property-read Shift $shift
+ * @property-read ChecklistItem|null $templateItem
+ * @property-read User|null $checker
+ */
+class ShiftChecklistItem extends Model
+{
+    protected $fillable = [];
+
+    protected function casts(): array
+    {
+        return [
+            'requires_photo' => 'boolean',
+            'position' => 'integer',
+            'checked_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Shift, $this> */
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
+    /** @return BelongsTo<ChecklistItem, $this> */
+    public function templateItem(): BelongsTo
+    {
+        return $this->belongsTo(ChecklistItem::class, 'checklist_item_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function checker(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'checked_by');
+    }
+
+    public function isChecked(): bool
+    {
+        return $this->checked_at !== null;
+    }
+
+    public function hasReferencePhoto(): bool
+    {
+        return $this->templateItem?->reference_photo_path !== null;
+    }
+}

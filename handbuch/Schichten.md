@@ -35,7 +35,7 @@ Die Liste zeigt standardmäßig nur kommende Schichten (noch nicht beendet). Fil
 
 Auf dem Handy unter `/app`:
 
-- **Deine Schichten:** eigene kommende Schichten, auch abgesagte mit Grund.
+- **Deine Schichten:** eigene kommende Schichten, auch abgesagte mit Grund. **Checkliste öffnen** führt zur [Checkliste](Checklisten.md) der Wohnung; erledigte Schichten tragen „Bereit“.
 - **Offene Schichten:** offene, noch nicht beendete Schichten in den eigenen Mietobjekten. Ein Tipp auf **Schicht übernehmen** trägt die Reinigungskraft ein.
 
 Tippen zwei Reinigungskräfte gleichzeitig, bekommt die Schicht nur die erste; die zweite sieht „Diese Schicht ist nicht mehr frei“. Eine übernommene Schicht gibt die Reinigungskraft über den Vermieter wieder ab.

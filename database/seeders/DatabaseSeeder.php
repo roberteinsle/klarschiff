@@ -6,6 +6,8 @@ use App\Enums\UserRole;
 use App\Models\Company;
 use App\Models\Property;
 use App\Models\User;
+use App\Services\ChecklistImporter;
+use App\Services\ChecklistService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -38,6 +40,11 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Wohnung Garten'],
             ['name' => 'Wohnung Insel'],
         )->create();
+
+        // Invented example checklist (database/seeders/data/beispiel-checkliste.txt).
+        $admin = User::query()->where('email', 'erika@example.com')->firstOrFail();
+        $rows = app(ChecklistImporter::class)->parse((string) file_get_contents(__DIR__.'/data/beispiel-checkliste.txt'), []);
+        app(ChecklistService::class)->import($admin, $properties->first(), $rows, replace: false);
 
         $cleaner = User::factory()->for($company)->cleaner()->create([
             'name' => 'Lisa Beispiel',

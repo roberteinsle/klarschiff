@@ -7,6 +7,7 @@ use App\Filament\Concerns\ResolvesActor;
 use App\Filament\Resources\Shifts\Pages\CreateShift;
 use App\Filament\Resources\Shifts\Pages\EditShift;
 use App\Filament\Resources\Shifts\Pages\ListShifts;
+use App\Filament\Resources\Shifts\RelationManagers\ChecklistItemsRelationManager;
 use App\Models\Property;
 use App\Models\Shift;
 use App\Services\ShiftService;
@@ -50,7 +51,9 @@ class ShiftResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['property', 'cleaner', 'company']);
+        $query = parent::getEloquentQuery()
+            ->with(['property', 'cleaner', 'company'])
+            ->withCount(['checklistItems', 'checklistItems as checked_items_count' => fn (Builder $q) => $q->whereNotNull('checked_at')]);
         $actor = static::actor();
 
         return $actor->isSuperAdmin() ? $query : $query->where('company_id', $actor->company_id);
@@ -179,6 +182,15 @@ class ShiftResource extends Resource
                 TextColumn::make('status')
                     ->label(__('Status'))
                     ->badge(),
+                TextColumn::make('checklist')
+                    ->label(__('Checkliste'))
+                    ->state(fn (Shift $record): string => match (true) {
+                        $record->isCompleted() => __('Bereit'),
+                        $record->checklist_started_at !== null => __(':done von :total', ['done' => $record->getAttribute('checked_items_count'), 'total' => $record->getAttribute('checklist_items_count')]),
+                        default => '–',
+                    })
+                    ->badge()
+                    ->color(fn (Shift $record): string => $record->isCompleted() ? 'success' : 'gray'),
                 TextColumn::make('notes')
                     ->label(__('Hinweise'))
                     ->limit(40)
@@ -241,6 +253,13 @@ class ShiftResource extends Resource
                 app(ShiftService::class)->reopen(static::actor(), $record);
                 Notification::make()->title(__('Schicht ist wieder geplant'))->success()->send();
             });
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            ChecklistItemsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

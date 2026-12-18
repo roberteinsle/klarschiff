@@ -1,0 +1,67 @@
+@php
+    $completed = $shift->isCompleted();
+    $percent = $total > 0 ? (int) round($done / $total * 100) : 100;
+@endphp
+<x-layouts.mobile :title="__('Checkliste').' · '.$shift->property->name" :scripts="['resources/js/checklist.js']">
+    <p><a href="{{ route('app.home') }}" class="link">{{ __('Zurück zu den Schichten') }}</a></p>
+
+    @if (session('status'))
+        <p class="notice mt-4" role="status">{{ session('status') }}</p>
+    @endif
+    @if (session('notice'))
+        <p class="notice mt-4 text-danger" role="alert">{{ session('notice') }}</p>
+    @endif
+
+    <h1 class="mt-4 font-display text-[24px] font-bold leading-tight tracking-[-0.02em]">{{ $shift->property->name }}</h1>
+    <p class="text-[14px] tabular-nums text-muted">{{ $shift->dayLabel() }} · {{ $shift->timeLabel() }}</p>
+
+    @if ($total > 0)
+        <div class="mt-4" data-checklist-progress>
+            <div class="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $done }}" aria-label="{{ __('Fortschritt') }}">
+                <div class="h-full bg-lime" style="width: {{ $percent }}%" data-progress-bar></div>
+            </div>
+            <p class="mt-1 text-[14px] text-muted" data-progress-text data-total="{{ $total }}">{{ __(':done von :total erledigt', ['done' => $done, 'total' => $total]) }}</p>
+        </div>
+    @endif
+
+    @if ($completed)
+        <p class="notice mt-4 bg-lime-soft">{{ __('Erledigt am :date. Die Wohnung ist bereit für den nächsten Gast.', ['date' => $shift->completed_at->timezone(\App\Models\Shift::TIMEZONE)->format('d.m.Y, H:i')]) }}</p>
+    @endif
+
+    @if ($total === 0)
+        <p class="mt-4 text-muted">{{ __('Für diese Wohnung gibt es noch keine Checkliste. Reinige wie gewohnt und melde dich am Ende fertig.') }}</p>
+    @endif
+
+    @foreach ($sections as $section => $items)
+        @if ($section !== '')
+            <h2 class="mt-8 font-display text-[17px] font-bold leading-snug">{{ $section }}</h2>
+        @endif
+        <ul class="card mt-3 divide-y divide-line p-0">
+            @foreach ($items as $item)
+                @include('app.partials.checklist-item', ['item' => $item, 'shift' => $shift, 'completed' => $completed])
+            @endforeach
+        </ul>
+    @endforeach
+
+    <h2 class="mt-8 font-display text-[17px] font-bold leading-snug">{{ __('Mängel und Hinweise') }}</h2>
+    @if ($completed)
+        <p class="mt-2 whitespace-pre-line {{ $shift->cleaner_report ? '' : 'text-muted' }}">{{ $shift->cleaner_report ?: __('Keine.') }}</p>
+    @else
+        <form method="POST" action="{{ route('app.checklist.report', $shift) }}" class="mt-3 space-y-3">
+            @csrf
+            <label for="report" class="sr-only">{{ __('Mängel und Hinweise') }}</label>
+            <textarea id="report" name="report" rows="3" maxlength="5000" class="field py-3" placeholder="{{ __('z. B. Toaster defekt, nur 4 Gabeln da') }}">{{ old('report', $shift->cleaner_report) }}</textarea>
+            <button type="submit" class="btn-outline">{{ __('Speichern') }}</button>
+        </form>
+    @endif
+
+    @unless ($completed)
+        <form method="POST" action="{{ route('app.checklist.complete', $shift) }}" class="sticky bottom-0 -mx-[18px] mt-8 bg-canvas px-[18px] pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom))">
+            @csrf
+            <button type="submit" class="btn-primary">{{ __('Wohnung ist bereit') }}</button>
+            @if ($missing->isNotEmpty())
+                <p class="mt-2 text-center text-[14px] text-muted" data-missing>{{ trans_choice('Noch :count Punkt offen|Noch :count Punkte offen', $missing->count(), ['count' => $missing->count()]) }}</p>
+            @endif
+        </form>
+    @endunless
+</x-layouts.mobile>

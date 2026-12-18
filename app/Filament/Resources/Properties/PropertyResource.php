@@ -7,6 +7,7 @@ use App\Filament\Concerns\ResolvesActor;
 use App\Filament\Resources\Properties\Pages\CreateProperty;
 use App\Filament\Resources\Properties\Pages\EditProperty;
 use App\Filament\Resources\Properties\Pages\ListProperties;
+use App\Filament\Resources\Properties\RelationManagers\ChecklistItemsRelationManager;
 use App\Models\Company;
 use App\Models\Property;
 use BackedEnum;
@@ -131,6 +132,13 @@ class PropertyResource extends Resource
                 EditAction::make(),
                 DeleteAction::make(),
             ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            ChecklistItemsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

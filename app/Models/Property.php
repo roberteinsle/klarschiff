@@ -41,6 +41,16 @@ class Property extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /**
+     * The checklist template in working order.
+     *
+     * @return HasMany<ChecklistItem, $this>
+     */
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(ChecklistItem::class)->orderBy('position')->orderBy('id');
+    }
+
     /** @return HasMany<Shift, $this> */
     public function shifts(): HasMany
     {

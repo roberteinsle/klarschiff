@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Responses\PasskeyLoginResponse;
+use App\Models\ChecklistItem;
 use App\Models\Company;
 use App\Models\LegalSetting;
 use App\Models\MailSetting;
@@ -30,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class] as $model) {
+        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class, ChecklistItem::class] as $model) {
             $model::observe(ActivityObserver::class);
         }
 
@@ -63,6 +64,15 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('shift-claim', function (Request $request) {
+            return Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+
+        // Ticking checklist points: generous, a cleaner taps a lot in a short time.
+        RateLimiter::for('checklist', function (Request $request) {
+            return Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+
+        RateLimiter::for('checklist-photo', function (Request $request) {
             return Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
         });
 

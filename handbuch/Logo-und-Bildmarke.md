@@ -11,6 +11,7 @@ Die Bildmarke zeigt einen weißen Schiffsrumpf, über dem ein Haken in Lime als 
 | `public/icons/icon-192.png`, `icon-512.png` | PWA-Icons (volle Fläche, die Plattform rundet selbst) |
 | `public/icons/icon-maskable-512.png` | Maskierbares PWA-Icon (Zeichen auf 80 %) |
 | `public/icons/apple-touch-icon.png` | Icon für den iPhone-Homescreen (180 px) |
+| `public/manifest.webmanifest` | Name, Farben und Icons, wenn die App auf den Homescreen gelegt wird |
 | `resources/brand/logo-mark.svg` | Bildmarke allein |
 | `resources/brand/logo.svg` | Bildmarke mit Schriftzug, für hellen Grund |
 | `resources/brand/logo-white.svg` | Bildmarke mit Schriftzug, für Marineblau |
@@ -35,10 +36,27 @@ GitHub übernimmt das Bild nicht aus dem Repository. Nach jeder Änderung `publi
 
 ## Einbinden in die App
 
+Alle Seiten binden die Icons über `resources/views/partials/app-icons.blade.php` ein: die öffentlichen Seiten, die Handy-Ansicht und der Admin-Bereich (Render-Hook im `AdminPanelProvider`). Fehlt das Apple-Icon auf einer Seite, malt das iPhone beim „Zum Home-Bildschirm“ stattdessen den ersten Buchstaben des Seitentitels, im Admin-Bereich ein „Ü“ für „Übersicht“. Neue Layouts binden das Partial deshalb ebenfalls ein.
+
+```blade
+@include('partials.app-icons')
+```
+
+Das Partial erzeugt:
+
 ```html
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Klarschiff">
+```
+
+Theme-Farbe und Social-Bild stehen weiter in den Layouts:
+
+```html
 <meta name="theme-color" content="#102c40">
 <meta property="og:image" content="{{ url('/images/social-preview.png') }}">
 ```
+
+Ein schon abgelegtes Homescreen-Icon aktualisiert das iPhone nicht von selbst: Icon löschen und die Seite neu über *Teilen → Zum Home-Bildschirm* ablegen.

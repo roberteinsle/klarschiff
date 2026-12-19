@@ -43,6 +43,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn (): Htmlable => new HtmlString(view('filament.brand-logo')->render()))
             ->brandLogoHeight('2rem')
             ->favicon(asset('favicon.svg'))
+            // Home screen icon and manifest; without them iOS shows a letter of the page title.
+            ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => view('partials.app-icons')->render())
             ->maxContentWidth(Width::Full)
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => Blade::render('<x-impersonation-banner />'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.brand-styles')->render())

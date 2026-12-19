@@ -24,7 +24,9 @@ use Illuminate\Validation\ValidationException;
  */
 class ChecklistService
 {
-    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo'];
+    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes'];
+
+    public const MAX_MINUTES = 600;
 
     public const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -106,6 +108,27 @@ class ChecklistService
     }
 
     /**
+     * Moves a point one place up (-1) or down (+1). Positions are renumbered 1..n.
+     */
+    public function move(User $actor, ChecklistItem $item, int $direction): void
+    {
+        if (! $actor->can('update', $item)) {
+            throw new AuthorizationException;
+        }
+
+        $ids = $item->property->checklistItems()->pluck('id')->all();
+        $index = array_search($item->getKey(), $ids, true);
+        $target = $index === false ? false : $index + ($direction < 0 ? -1 : 1);
+
+        if ($target === false || $target < 0 || $target >= count($ids)) {
+            return;
+        }
+
+        [$ids[$index], $ids[$target]] = [$ids[$target], $ids[$index]];
+        $this->reorder($actor, $item->property, $ids);
+    }
+
+    /**
      * Copies the checklist of another property of the same company, photos included.
      * Returns the number of copied points.
      */
@@ -123,6 +146,7 @@ class ChecklistService
             'title' => $item->title,
             'hint' => $item->hint,
             'requires_photo' => $item->requires_photo,
+            'target_minutes' => $item->target_minutes,
             'photo' => $item->reference_photo_path !== null && $this->disk()->exists($item->reference_photo_path)
                 ? $this->disk()->get($item->reference_photo_path)
                 : null,
@@ -134,7 +158,7 @@ class ChecklistService
     /**
      * Imports points read by ChecklistImporter. Returns the number of imported points.
      *
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, photo: ?string}>  $rows
      */
     public function import(User $actor, Property $property, array $rows, bool $replace): int
     {
@@ -191,6 +215,7 @@ class ChecklistService
                     'title' => $item->title,
                     'hint' => $item->hint,
                     'requires_photo' => $item->requires_photo,
+                    'target_minutes' => $item->target_minutes,
                     'position' => ++$position,
                 ])->save();
             }
@@ -224,6 +249,7 @@ class ChecklistService
             $item->title,
             $item->hint,
             $item->requires_photo,
+            $item->target_minutes,
         ])->values()->all()));
     }
 
@@ -345,12 +371,14 @@ class ChecklistService
             // Only paths in the reference folder, as written by the upload field.
             'reference_photo_path' => ['nullable', 'string', 'max:255', 'not_regex:/\.\./', 'regex:/^'.$directory.'\/[A-Za-z0-9._\/-]+$/'],
             'requires_photo' => ['nullable', 'boolean'],
+            'target_minutes' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_MINUTES],
         ], [], [
             'section' => $prefix.__('Abschnitt'),
             'title' => $prefix.__('Punkt'),
             'hint' => $prefix.__('Hinweis'),
             'reference_photo_path' => $prefix.__('Referenzfoto'),
             'requires_photo' => $prefix.__('Foto nötig'),
+            'target_minutes' => $prefix.__('Sollzeit'),
         ])->validate();
 
         return [
@@ -359,11 +387,12 @@ class ChecklistService
             'hint' => filled($valid['hint'] ?? null) ? trim($valid['hint']) : null,
             'reference_photo_path' => $valid['reference_photo_path'] ?? null,
             'requires_photo' => (bool) ($valid['requires_photo'] ?? false),
+            'target_minutes' => isset($valid['target_minutes']) ? (int) $valid['target_minutes'] : null,
         ];
     }
 
     /**
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, photo: ?string}>  $rows
      */
     private function storeRows(Property $property, array $rows, bool $replace): int
     {
@@ -396,6 +425,7 @@ class ChecklistService
                         'hint' => filled($row['hint']) ? trim((string) $row['hint']) : null,
                         'reference_photo_path' => $path,
                         'requires_photo' => $row['requires_photo'],
+                        'target_minutes' => $row['target_minutes'] ?? null,
                     ]);
                     $item->forceFill([
                         'company_id' => $property->company_id,

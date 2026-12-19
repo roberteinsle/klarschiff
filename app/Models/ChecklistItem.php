@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $hint
  * @property string|null $reference_photo_path
  * @property bool $requires_photo
+ * @property int|null $target_minutes
  * @property int $position
  * @property Carbon|null $created_at
  * @property-read Property $property
@@ -35,6 +36,7 @@ class ChecklistItem extends Model
         'hint',
         'reference_photo_path',
         'requires_photo',
+        'target_minutes',
         'position',
     ];
 
@@ -42,6 +44,7 @@ class ChecklistItem extends Model
     {
         return [
             'requires_photo' => 'boolean',
+            'target_minutes' => 'integer',
             'position' => 'integer',
         ];
     }

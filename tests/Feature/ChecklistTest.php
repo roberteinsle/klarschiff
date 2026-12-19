@@ -70,6 +70,50 @@ describe('template', function () {
             ->and($foreign->fresh()->position)->toBe(7);
     });
 
+    it('moves points one place up and down', function () {
+        $a = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'A']));
+        $b = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'B']));
+        $c = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'C']));
+
+        $this->service->move($this->companyAdmin, $c, -1);
+        expect($this->property->checklistItems()->pluck('title')->all())->toBe(['A', 'C', 'B']);
+
+        $this->service->move($this->companyAdmin, $a->fresh(), 1);
+        expect($this->property->checklistItems()->pluck('title')->all())->toBe(['C', 'A', 'B'])
+            ->and($this->property->checklistItems()->pluck('position')->all())->toBe([1, 2, 3]);
+
+        // Edges stay put.
+        $this->service->move($this->companyAdmin, $b->fresh(), 1);
+        expect($this->property->checklistItems()->pluck('title')->all())->toBe(['C', 'A', 'B']);
+    });
+
+    it('keeps admins of other companies from moving points', function () {
+        $a = $this->service->create($this->companyAdmin, $this->property, itemData());
+        $this->service->move($this->foreignAdmin, $a, 1);
+    })->throws(AuthorizationException::class);
+
+    it('moves points with the arrow buttons in the admin', function () {
+        $a = $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'A']));
+        $this->service->create($this->companyAdmin, $this->property, itemData(['title' => 'B']));
+
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ChecklistItemsRelationManager::class, ['ownerRecord' => $this->property, 'pageClass' => EditProperty::class])
+            ->assertTableActionDisabled('up', $a)
+            ->callTableAction('down', $a);
+
+        expect($this->property->checklistItems()->pluck('title')->all())->toBe(['B', 'A']);
+    });
+
+    it('stores a guide time in minutes', function () {
+        $item = $this->service->create($this->companyAdmin, $this->property, itemData(['target_minutes' => 15]));
+
+        expect($item->target_minutes)->toBe(15);
+    });
+
+    it('rejects guide times over ten hours', function () {
+        $this->service->create($this->companyAdmin, $this->property, itemData(['target_minutes' => 601]));
+    })->throws(ValidationException::class);
+
     it('validates input', function () {
         $this->service->create($this->companyAdmin, $this->property, itemData(['title' => str_repeat('x', 501)]));
     })->throws(ValidationException::class);
@@ -126,11 +170,12 @@ describe('template', function () {
 
 describe('import', function () {
     it('parses sections, hints and photo flags', function () {
-        $rows = app(ChecklistImporter::class)->parse("# Küche\nArbeitsflächen abwischen\n- Besteck zählen | Soll: 5 | foto nötig\n// Kommentar\n\n# Bad\nSpiegel putzen", []);
+        $rows = app(ChecklistImporter::class)->parse("# Küche\nArbeitsflächen abwischen\n- Besteck zählen | Soll: 5 | foto nötig | 5 min\n// Kommentar\n\n# Bad\nSpiegel putzen", []);
 
         expect($rows)->toHaveCount(3)
             ->and($rows[0])->toMatchArray(['section' => 'Küche', 'title' => 'Arbeitsflächen abwischen', 'hint' => null, 'requires_photo' => false])
-            ->and($rows[1])->toMatchArray(['title' => 'Besteck zählen', 'hint' => 'Soll: 5', 'requires_photo' => true])
+            ->and($rows[1])->toMatchArray(['title' => 'Besteck zählen', 'hint' => 'Soll: 5', 'requires_photo' => true, 'target_minutes' => 5])
+            ->and($rows[0]['target_minutes'])->toBeNull()
             ->and($rows[2]['section'])->toBe('Bad');
     });
 
@@ -186,6 +231,17 @@ describe('working through a shift', function () {
 
         expect($this->shift->checklistItems()->pluck('title')->all())->toBe(['Arbeitsflächen abwischen', 'Bad fotografieren'])
             ->and($first->fresh()->isChecked())->toBeTrue();
+    });
+
+    it('shows guide times to the cleaner', function () {
+        $this->service->update($this->companyAdmin, $this->kitchen, itemData(['target_minutes' => 50]));
+        $this->service->update($this->companyAdmin, $this->bath, itemData(['section' => 'Bad', 'title' => 'Bad fotografieren', 'requires_photo' => true, 'target_minutes' => 25]));
+
+        $this->actingAs($this->cleaner)
+            ->get(route('app.checklist.show', $this->shift))
+            ->assertOk()
+            ->assertSee('ca. 50 Min.')
+            ->assertSee('Richtwert 1 Std. 15 Min.');
     });
 
     it('follows the template until the first point is ticked', function () {

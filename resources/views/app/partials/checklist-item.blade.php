@@ -3,6 +3,7 @@
     $needsPhoto = $item->requires_photo && $item->photo_path === null;
     $reference = $item->templateItem?->reference_photo_path ? route('checklist-items.photo', $item->templateItem) : null;
     $photo = $item->photo_path ? route('app.checklist.photo', [$shift, $item]) : null;
+    $minutes = \App\Support\Duration::format($item->target_minutes);
 @endphp
 <li id="punkt-{{ $item->id }}" class="checklist-row" data-checklist-item>
     <div class="flex items-start gap-3 px-4 py-3">
@@ -31,11 +32,15 @@
             </form>
         @endif
     </div>
-    @if ($item->hint || $reference || $photo)
+    @if ($item->hint || $reference || $photo || $minutes)
         <div class="space-y-2 pb-3 pl-[56px] pr-4">
+            @if ($minutes)
+                <p class="text-[14px] tabular-nums text-muted">{{ __('ca. :time', ['time' => $minutes]) }}</p>
+            @endif
             @if ($item->hint)
                 <p class="whitespace-pre-line text-[14px] text-muted">{{ $item->hint }}</p>
             @endif
+            @if ($reference || $photo)
             <div class="flex flex-wrap gap-2">
                 @if ($reference)
                     <a href="{{ $reference }}" target="_blank" rel="noopener" class="block">
@@ -49,6 +54,7 @@
                     </a>
                 @endif
             </div>
+            @endif
         </div>
     @endif
 </li>

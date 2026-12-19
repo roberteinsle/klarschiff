@@ -18,7 +18,7 @@ Jeder Punkt hat:
 
 - **Reihenfolge:** Über das Pfeilsymbol über der Tabelle lassen sich die Punkte per Ziehen umsortieren. Neue Punkte stehen am Ende.
 - **Von Mietobjekt übernehmen:** kopiert die Checkliste eines anderen Mietobjekts derselben Firma samt Fotos. So reicht eine gemeinsame Grundliste, die je Wohnung ergänzt wird. Mit „Bisherige Punkte ersetzen“ wird die vorhandene Liste vorher gelöscht.
-- **Änderungen** an der Checkliste gelten für Schichten, deren Checkliste noch nicht geöffnet wurde. Eine begonnene Reinigung behält ihre Punkte.
+- **Änderungen** an der Checkliste gelten für alle Schichten, in denen noch nichts abgehakt ist, auch für schon geöffnete. Sobald die Reinigungskraft den ersten Punkt abhakt, behält die Schicht ihre Punkte.
 
 ## Checkliste importieren
 
@@ -49,7 +49,7 @@ Eine erfundene Beispiel-Liste liegt in `database/seeders/data/beispiel-checklist
 
 ## Abhaken (Reinigungskraft)
 
-Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Beim ersten Öffnen übernimmt Klarschiff die aktuelle Checkliste des Mietobjekts in die Schicht.
+Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Klarschiff übernimmt dabei die aktuelle Checkliste des Mietobjekts in die Schicht; bis zum ersten Häkchen wird sie bei jedem Öffnen aktualisiert.
 
 - **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“.
 - **Punkte mit Foto:** Tippen öffnet die Kamera. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.

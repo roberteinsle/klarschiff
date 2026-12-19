@@ -44,6 +44,19 @@ Tippen zwei Reinigungskräfte gleichzeitig, bekommt die Schicht nur die erste; d
 
 Zeiten stehen im 24-Stunden-Format; innerhalb der nächsten Woche mit „Heute“, „Morgen“ oder dem Wochentag, sonst mit Datum.
 
+## Übersicht (Kennzahlen)
+
+Die Startseite des Admin-Bereichs (**Übersicht**) zeigt Vermietern die wichtigsten Zahlen zu ihren Schichten. Plattform-Admins sehen die Zahlen aller Firmen, Reinigungskräfte sehen den Admin-Bereich nicht. Die Zahlen aktualisieren sich jede Minute.
+
+| Kennzahl | Bedeutung |
+|---|---|
+| Schichten heute | Heute beginnende Schichten (ohne abgesagte), darunter wie viele gerade laufen und wie viele erledigt sind. |
+| Unbesetzt | Kommende offene Schichten ohne Reinigungskraft. Rot, wenn eine davon in den nächsten 48 Stunden beginnt. Ein Klick öffnet die offenen Schichten. |
+| Ohne Abschluss | Vorbeigegangene Schichten, deren Checkliste nicht abgeschlossen wurde. Ein Klick öffnet sie in der Schichtliste (Filter „Nur vorbei ohne Abschluss“). |
+| Erledigt im Monat | Im laufenden Kalendermonat abgeschlossene Schichten, darunter die Zahl der Schichten in den nächsten 7 Tagen. |
+
+Darunter steht die Liste **Nächste Schichten**: alle nicht abgesagten Schichten bis einschließlich in 7 Tagen, mit Tag, Zeit, Mietobjekt, Reinigungskraft, Status und Stand der Checkliste. Ein Klick auf eine Zeile öffnet die Schicht. Tage und Monate zählen in deutscher Zeit.
+
 ## Rechte
 
 | Wer | Darf |
@@ -58,4 +71,4 @@ Die Prüfung läuft auf dem Server (`ShiftPolicy`, `ShiftService`), nicht nur ü
 
 Anlegen, Ändern, Absagen, Zurückholen und Löschen landen im **Protokoll**, ebenso jedes Übernehmen durch eine Reinigungskraft.
 
-Die Tests stehen in `tests/Feature/ShiftTest.php`.
+Die Tests stehen in `tests/Feature/ShiftTest.php` und für die Übersicht in `tests/Feature/DashboardTest.php`.

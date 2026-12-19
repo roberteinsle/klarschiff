@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Shifts\RelationManagers;
 use App\Filament\Tables\MobileSummary;
 use App\Models\Shift;
 use App\Models\ShiftChecklistItem;
+use App\Support\Duration;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -43,6 +44,11 @@ class ChecklistItemsRelationManager extends RelationManager
                 ),
                 TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('title')->label(__('Punkt'))->wrap()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('target_minutes')
+                    ->label(__('Sollzeit'))
+                    ->formatStateUsing(fn (?int $state): ?string => Duration::format($state))
+                    ->placeholder('–')
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('checked_at')
                     ->label(__('Erledigt'))
                     ->dateTime('d.m.Y, H:i', timezone: Shift::TIMEZONE)

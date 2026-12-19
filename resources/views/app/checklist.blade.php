@@ -1,6 +1,7 @@
 @php
     $completed = $shift->isCompleted();
     $percent = $total > 0 ? (int) round($done / $total * 100) : 100;
+    $guide = \App\Support\Duration::format((int) $shift->checklistItems->sum('target_minutes'));
 @endphp
 <x-layouts.mobile :title="__('Checkliste').' · '.$shift->property->name" :scripts="['resources/js/checklist.js']">
     <p><a href="{{ route('app.home') }}" class="link">{{ __('Zurück zu den Schichten') }}</a></p>
@@ -13,7 +14,7 @@
     @endif
 
     <h1 class="mt-4 font-display text-[24px] font-bold leading-tight tracking-[-0.02em]">{{ $shift->property->name }}</h1>
-    <p class="text-[14px] tabular-nums text-muted">{{ $shift->dayLabel() }} · {{ $shift->timeLabel() }}</p>
+    <p class="text-[14px] tabular-nums text-muted">{{ $shift->dayLabel() }} · {{ $shift->timeLabel() }}@if ($guide) · {{ __('Richtwert :time', ['time' => $guide]) }}@endif</p>
 
     @if ($total > 0)
         <div class="mt-4" data-checklist-progress>

@@ -13,6 +13,7 @@ use ZipArchive;
  *   Arbeitsflächen abwischen                 a point
  *   Besteck einräumen | Wie auf dem Foto | foto: besteck.jpg
  *   Bad fotografieren | foto nötig           the cleaner has to take a photo
+ *   Böden wischen | 15 min                   guide time in minutes
  *   // comment                               ignored
  *
  * Only reads, never writes: storing happens in ChecklistService::import().
@@ -20,7 +21,7 @@ use ZipArchive;
 class ChecklistImporter
 {
     /**
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, photo: ?string}>
      */
     public function fromFile(string $path, string $originalName): array
     {
@@ -36,7 +37,7 @@ class ChecklistImporter
     }
 
     /**
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, photo: ?string}>
      */
     public function fromZip(string $path): array
     {
@@ -101,7 +102,7 @@ class ChecklistImporter
 
     /**
      * @param  array<string, string>  $photos  lower-case file name => bytes
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, photo: ?string}>
      */
     public function parse(string $text, array $photos): array
     {
@@ -133,6 +134,7 @@ class ChecklistImporter
             $hints = [];
             $photo = null;
             $requiresPhoto = false;
+            $minutes = null;
 
             foreach ($parts as $part) {
                 if (preg_match('/^foto\s*:\s*(.+)$/iu', $part, $match)) {
@@ -141,6 +143,8 @@ class ChecklistImporter
                         throw $this->error(__('Zeile :line: Das Foto :name fehlt in der ZIP-Datei.', ['line' => $number + 1, 'name' => trim($match[1])]));
                     }
                     $photo = $photos[$name];
+                } elseif (preg_match('/^(\d{1,3})\s*(min|min\.|minuten)$/iu', $part, $match)) {
+                    $minutes = (int) $match[1];
                 } elseif (preg_match('/^(foto\s*nötig|foto\s*pflicht|fotopflicht)$/iu', $part)) {
                     $requiresPhoto = true;
                 } elseif ($part !== '') {
@@ -157,6 +161,7 @@ class ChecklistImporter
                 'title' => $title,
                 'hint' => $hints === [] ? null : implode("\n", $hints),
                 'requires_photo' => $requiresPhoto,
+                'target_minutes' => $minutes,
                 'photo' => $photo,
             ];
         }

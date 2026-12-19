@@ -8,6 +8,7 @@ use App\Models\ChecklistItem;
 use App\Models\Property;
 use App\Services\ChecklistImporter;
 use App\Services\ChecklistService;
+use App\Support\Duration;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
@@ -24,6 +25,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\Summarizers\Summarizer;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +42,9 @@ class ChecklistItemsRelationManager extends RelationManager
     use ResolvesActor;
 
     protected static string $relationship = 'checklistItems';
+
+    /** @var array{first: mixed, last: mixed}|null First and last point, cached per request. */
+    private ?array $edges = null;
 
     protected static ?string $title = 'Checkliste';
 
@@ -81,7 +86,15 @@ class ChecklistItemsRelationManager extends RelationManager
                 ->maxSize((int) config('klarschiff.checklists.max_kb')),
             Toggle::make('requires_photo')
                 ->label(__('Foto nötig'))
-                ->helperText(__('Die Reinigungskraft macht beim Abhaken ein Foto.')),
+                ->helperText(__('Abhaken geht nur mit einem Foto vom Ergebnis. Das Foto steht danach an der Schicht.')),
+            TextInput::make('target_minutes')
+                ->label(__('Sollzeit'))
+                ->helperText(__('Richtwert, wie lange der Punkt dauern soll.'))
+                ->numeric()
+                ->integer()
+                ->minValue(1)
+                ->maxValue(ChecklistService::MAX_MINUTES)
+                ->suffix(__('Min.')),
         ]);
     }
 
@@ -103,6 +116,7 @@ class ChecklistItemsRelationManager extends RelationManager
                         $record->hint,
                         $record->reference_photo_path ? __('mit Referenzfoto') : null,
                         $record->requires_photo ? __('Foto nötig') : null,
+                        Duration::format($record->target_minutes),
                     ],
                 ),
                 TextColumn::make('position')->label('#')->width('3rem')->visibleFrom(MobileSummary::BREAKPOINT),
@@ -116,6 +130,14 @@ class ChecklistItemsRelationManager extends RelationManager
                     ->imageHeight(40)
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 IconColumn::make('requires_photo')->label(__('Foto nötig'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('target_minutes')
+                    ->label(__('Sollzeit'))
+                    ->formatStateUsing(fn (?int $state): ?string => Duration::format($state))
+                    ->placeholder('–')
+                    ->summarize(Summarizer::make()
+                        ->label(__('Gesamt'))
+                        ->using(fn ($query): ?string => Duration::format((int) $query->sum('target_minutes'))))
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->headerActions([
                 CreateAction::make()
@@ -125,6 +147,8 @@ class ChecklistItemsRelationManager extends RelationManager
                 $this->importAction(),
             ])
             ->recordActions([
+                $this->moveAction('up', -1, Heroicon::OutlinedArrowUp, __('Nach oben')),
+                $this->moveAction('down', 1, Heroicon::OutlinedArrowDown, __('Nach unten')),
                 ActionGroup::make([
                     EditAction::make()
                         ->using(fn (ChecklistItem $record, array $data): ChecklistItem => app(ChecklistService::class)->update(static::actor(), $record, $data)),
@@ -136,6 +160,37 @@ class ChecklistItemsRelationManager extends RelationManager
                         }),
                 ]),
             ]);
+    }
+
+    /**
+     * Moves a point one place up or down, for those who prefer a click to dragging.
+     */
+    private function moveAction(string $name, int $direction, Heroicon $icon, string $label): Action
+    {
+        return Action::make($name)
+            ->label($label)
+            ->tooltip($label)
+            ->icon($icon)
+            ->iconButton()
+            ->color('gray')
+            ->disabled(fn (ChecklistItem $record): bool => $this->isEdge($record, $direction))
+            ->action(function (ChecklistItem $record) use ($direction): void {
+                app(ChecklistService::class)->move(static::actor(), $record, $direction);
+                $this->edges = null;
+            });
+    }
+
+    /**
+     * Whether a point is already first (moving up) or last (moving down).
+     */
+    private function isEdge(ChecklistItem $record, int $direction): bool
+    {
+        $this->edges ??= [
+            'first' => $this->property()->checklistItems()->value('id'),
+            'last' => $this->property()->checklistItems()->reorder()->orderByDesc('position')->orderByDesc('id')->value('id'),
+        ];
+
+        return $record->getKey() === ($direction < 0 ? $this->edges['first'] : $this->edges['last']);
     }
 
     private function copyAction(): Action

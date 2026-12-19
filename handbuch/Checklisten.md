@@ -14,9 +14,10 @@ Jeder Punkt hat:
 | Punkt | Was zu tun ist, bis 500 Zeichen. |
 | Hinweis | Optional, bis 2000 Zeichen, z. B. „Soll: 5 Gabeln“ oder „gemäß Foto einräumen“. Steht klein unter dem Punkt. |
 | Referenzfoto | Optional. Zeigt, wie es nachher aussehen soll (JPEG, PNG oder WebP, bis 8 MB). Die Reinigungskraft sieht es als Kachel und kann es vergrößern. |
-| Foto nötig | Die Reinigungskraft muss beim Abhaken ein Foto machen, z. B. vom fertigen Bad. |
+| Foto nötig | Der Punkt lässt sich nur mit einem Foto vom Ergebnis abhaken, z. B. vom fertigen Bad. Das Foto steht mit Uhrzeit an der Schicht (Protokoll). |
+| Sollzeit | Optional, 1 bis 600 Minuten: Richtwert, wie lange der Punkt dauern soll. Die Tabelle zeigt die Summe für die ganze Liste. |
 
-- **Reihenfolge:** Über das Pfeilsymbol über der Tabelle lassen sich die Punkte per Ziehen umsortieren. Neue Punkte stehen am Ende.
+- **Reihenfolge:** Die Pfeile **Nach oben** und **Nach unten** in jeder Zeile verschieben einen Punkt um einen Platz. Für größere Umbauten das Symbol über der Tabelle antippen und die Punkte mit der Maus an ihren Platz ziehen. Neue Punkte stehen am Ende.
 - **Von Mietobjekt übernehmen:** kopiert die Checkliste eines anderen Mietobjekts derselben Firma samt Fotos. So reicht eine gemeinsame Grundliste, die je Wohnung ergänzt wird. Mit „Bisherige Punkte ersetzen“ wird die vorhandene Liste vorher gelöscht.
 - **Änderungen** an der Checkliste gelten für alle Schichten, in denen noch nichts abgehakt ist, auch für schon geöffnete. Sobald die Reinigungskraft den ersten Punkt abhakt, behält die Schicht ihre Punkte.
 
@@ -29,7 +30,7 @@ Statt jeden Punkt einzeln anzulegen, lässt sich eine Liste aus einer Datei einl
 ```text
 # Küche
 Arbeitsflächen und Spüle reinigen
-Besteck zählen | Soll: je 4 Messer, Gabeln, Löffel
+Besteck zählen | Soll: je 4 Messer, Gabeln, Löffel | 5 min
 Besteckschublade einräumen | wie auf dem Foto | foto: besteck.jpg
 
 # Bad
@@ -38,7 +39,7 @@ Bad nach der Reinigung fotografieren | foto nötig
 ```
 
 - `# Name` beginnt einen Abschnitt.
-- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, alles andere wird zum Hinweis.
+- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, `15 min` setzt die Sollzeit, alles andere wird zum Hinweis.
 - Leere Zeilen werden übersprungen, ein `-` am Zeilenanfang ist erlaubt.
 
 **ZIP-Datei (.zip):** genau eine Textdatei wie oben plus die Fotos (JPEG, PNG, WebP). Der Dateiname im Punkt muss zum Foto passen, Groß- und Kleinschreibung egal, Ordner im ZIP spielen keine Rolle.
@@ -52,7 +53,8 @@ Eine erfundene Beispiel-Liste liegt in `database/seeders/data/beispiel-checklist
 Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Klarschiff übernimmt dabei die aktuelle Checkliste des Mietobjekts in die Schicht; bis zum ersten Häkchen wird sie bei jedem Öffnen aktualisiert.
 
 - **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“.
-- **Punkte mit Foto:** Tippen öffnet die Kamera. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
+- **Sollzeiten** stehen klein unter dem Punkt („ca. 5 Min.“), die Summe oben neben der Uhrzeit („Richtwert 2 Std.“). Die tatsächliche Dauer erfasst Klarschiff noch nicht.
+- **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
 - **Referenzfotos** stehen als Kachel unter dem Punkt; Tippen zeigt sie groß.
 - **Mängel und Hinweise:** Freitextfeld unten, z. B. „Toaster defekt, nur 4 Gabeln da“. Der Vermieter sieht es an der Schicht.
 - **Wohnung ist bereit:** meldet die Reinigung ab. Fehlt noch etwas, sagt Klarschiff, welche Punkte offen sind, und meldet nichts. Danach lässt sich die Checkliste nur noch ansehen.
@@ -62,7 +64,7 @@ Nur die eingetragene Reinigungskraft sieht und bearbeitet die Checkliste ihrer S
 ## Erledigte Reinigung ansehen (Vermieter)
 
 - **Schichten**-Liste: Spalte **Checkliste** mit „12 von 40“ oder „Bereit“.
-- **Schicht bearbeiten:** Bereich **Checkliste** mit jedem Punkt, Uhrzeit des Häkchens (deutsche Zeit), wer abgehakt hat, und den Fotos. Darüber stehen Zeitpunkt der Fertigmeldung und die Mängel und Hinweise.
+- **Schicht bearbeiten:** Bereich **Checkliste** mit jedem Punkt, Sollzeit, Uhrzeit des Häkchens (deutsche Zeit), wer abgehakt hat, und den Fotos. Darüber stehen Zeitpunkt der Fertigmeldung und die Mängel und Hinweise.
 - Die Fertigmeldung steht außerdem im **Protokoll**.
 
 Eine Benachrichtigung per Push oder WhatsApp bei der Fertigmeldung folgt mit dem Modul Benachrichtigungen.

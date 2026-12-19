@@ -7,6 +7,7 @@ use App\Filament\Concerns\ResolvesActor;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Tables\MobileSummary;
 use App\Models\Company;
 use App\Models\User;
 use App\Policies\UserPolicy;
@@ -14,6 +15,7 @@ use App\Rules\UniqueUserEmail;
 use App\Services\Auth\ImpersonationService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -166,20 +168,33 @@ class UserResource extends Resource
                 ImageColumn::make('avatar')
                     ->label('')
                     ->circular()
-                    ->state(fn (User $record): string => filament()->getUserAvatarUrl($record)),
-                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
-                TextColumn::make('email')->label(__('E-Mail'))->searchable(),
-                TextColumn::make('phone')->label(__('Telefon'))->toggleable(),
-                TextColumn::make('role')->label(__('Rolle'))->badge(),
+                    ->state(fn (User $record): string => filament()->getUserAvatarUrl($record))
+                    ->grow(false),
+                MobileSummary::make(
+                    __('Benutzer'),
+                    fn (User $record): string => $record->name,
+                    fn (User $record): array => [
+                        $record->role->getLabel(),
+                        static::actor()->isSuperAdmin() ? $record->company?->name : null,
+                        $record->email,
+                        $record->is_active ? null : __('inaktiv'),
+                    ],
+                ),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('email')->label(__('E-Mail'))->searchable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('phone')->label(__('Telefon'))->toggleable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('role')->label(__('Rolle'))->badge()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('company.name')
                     ->label(__('Firma'))
                     ->sortable()
-                    ->visible(fn (): bool => static::actor()->isSuperAdmin()),
-                IconColumn::make('is_active')->label(__('Aktiv'))->boolean(),
+                    ->visible(fn (): bool => static::actor()->isSuperAdmin())
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('is_active')->label(__('Aktiv'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('last_login_at')
                     ->label(__('Zuletzt angemeldet'))
                     ->dateTime('d.m.Y H:i', timezone: 'Europe/Berlin')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->defaultSort('name')
             ->filters([
@@ -192,17 +207,19 @@ class UserResource extends Resource
                     ->visible(fn (): bool => static::actor()->isSuperAdmin()),
             ])
             ->recordActions([
-                Action::make('impersonate')
-                    ->label(__('Anmelden als'))
-                    ->icon(Heroicon::OutlinedArrowRightEndOnRectangle)
-                    ->visible(fn (User $record): bool => app(ImpersonationService::class)->canImpersonate(static::actor(), $record))
-                    ->action(function (User $record) {
-                        app(ImpersonationService::class)->start(static::actor(), $record);
+                ActionGroup::make([
+                    Action::make('impersonate')
+                        ->label(__('Anmelden als'))
+                        ->icon(Heroicon::OutlinedArrowRightEndOnRectangle)
+                        ->visible(fn (User $record): bool => app(ImpersonationService::class)->canImpersonate(static::actor(), $record))
+                        ->action(function (User $record) {
+                            app(ImpersonationService::class)->start(static::actor(), $record);
 
-                        return redirect()->to($record->homeUrl());
-                    }),
-                EditAction::make(),
-                DeleteAction::make(),
+                            return redirect()->to($record->homeUrl());
+                        }),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ]);
     }
 

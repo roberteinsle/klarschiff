@@ -6,6 +6,7 @@ use App\Filament\Concerns\ResolvesActor;
 use App\Filament\Resources\Companies\Pages\CreateCompany;
 use App\Filament\Resources\Companies\Pages\EditCompany;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
+use App\Filament\Tables\MobileSummary;
 use App\Models\Company;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -86,11 +87,21 @@ class CompanyResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
-                TextColumn::make('city')->label(__('Ort'))->searchable(),
-                TextColumn::make('properties_count')->label(__('Mietobjekte'))->numeric()->sortable(),
-                TextColumn::make('users_count')->label(__('Benutzer'))->numeric()->sortable(),
-                IconColumn::make('is_active')->label(__('Aktiv'))->boolean(),
+                MobileSummary::make(
+                    __('Firma'),
+                    fn (Company $record): string => $record->name,
+                    fn (Company $record): array => [
+                        $record->city,
+                        trans_choice(':count Mietobjekt|:count Mietobjekte', (int) $record->getAttribute('properties_count')),
+                        trans_choice(':count Benutzer|:count Benutzer', (int) $record->getAttribute('users_count')),
+                        $record->is_active ? null : __('inaktiv'),
+                    ],
+                ),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('city')->label(__('Ort'))->searchable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('properties_count')->label(__('Mietobjekte'))->numeric()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('users_count')->label(__('Benutzer'))->numeric()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('is_active')->label(__('Aktiv'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->defaultSort('name')
             ->recordActions([

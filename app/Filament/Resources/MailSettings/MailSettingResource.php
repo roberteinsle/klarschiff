@@ -6,10 +6,12 @@ use App\Filament\Concerns\ResolvesActor;
 use App\Filament\Resources\MailSettings\Pages\CreateMailSetting;
 use App\Filament\Resources\MailSettings\Pages\EditMailSetting;
 use App\Filament\Resources\MailSettings\Pages\ListMailSettings;
+use App\Filament\Tables\MobileSummary;
 use App\Models\Company;
 use App\Models\MailSetting;
 use BackedEnum;
 use Closure;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -105,16 +107,28 @@ class MailSettingResource extends Resource
     {
         return $table
             ->columns([
+                MobileSummary::make(
+                    __('E-Mail-Versand'),
+                    fn (MailSetting $record): string => $record->company->name ?? __('Plattform (global)'),
+                    fn (MailSetting $record): array => [
+                        $record->host,
+                        $record->from_address,
+                        $record->is_active ? null : __('inaktiv'),
+                    ],
+                ),
                 TextColumn::make('company.name')
                     ->label(__('Firma'))
-                    ->placeholder(__('Plattform (global)')),
-                TextColumn::make('host')->label(__('Server')),
-                TextColumn::make('from_address')->label(__('Absender')),
-                IconColumn::make('is_active')->label(__('Aktiv'))->boolean(),
+                    ->placeholder(__('Plattform (global)'))
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('host')->label(__('Server'))->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('from_address')->label(__('Absender'))->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('is_active')->label(__('Aktiv'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ]);
     }
 

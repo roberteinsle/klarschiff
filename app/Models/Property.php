@@ -86,4 +86,38 @@ class Property extends Model
                     ->orWhereHas('properties', fn (Builder $q) => $q->whereKey($this->getKey()));
             });
     }
+
+    /**
+     * Adds "cleaners_count": active cleaners who may work in the property,
+     * counted like cleaners() (individually assigned plus those assigned to
+     * every property of the company).
+     *
+     * @template TQuery of Builder<covariant Model>
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    public static function addCleanersCount(Builder $query): Builder
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select('properties.*');
+        }
+
+        return $query->selectSub(
+            User::query()
+                ->selectRaw('count(*)')
+                ->whereColumn('users.company_id', 'properties.company_id')
+                ->where('users.role', UserRole::Cleaner->value)
+                ->where('users.is_active', true)
+                ->where(function (Builder $q): void {
+                    $q->where('users.assigned_to_all_properties', true)
+                        ->orWhereExists(fn ($pivot) => $pivot
+                            ->selectRaw('1')
+                            ->from('property_user')
+                            ->whereColumn('property_user.user_id', 'users.id')
+                            ->whereColumn('property_user.property_id', 'properties.id'));
+                }),
+            'cleaners_count',
+        );
+    }
 }

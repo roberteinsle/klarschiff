@@ -8,9 +8,11 @@ use App\Filament\Resources\Properties\Pages\CreateProperty;
 use App\Filament\Resources\Properties\Pages\EditProperty;
 use App\Filament\Resources\Properties\Pages\ListProperties;
 use App\Filament\Resources\Properties\RelationManagers\ChecklistItemsRelationManager;
+use App\Filament\Tables\MobileSummary;
 use App\Models\Company;
 use App\Models\Property;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -48,7 +50,7 @@ class PropertyResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with('company')->withCount('assignedCleaners');
+        $query = Property::addCleanersCount(parent::getEloquentQuery()->with('company'));
         $actor = static::actor();
 
         return $actor->isSuperAdmin() ? $query : $query->where('company_id', $actor->company_id);
@@ -112,14 +114,25 @@ class PropertyResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('Name'))->searchable()->sortable(),
+                MobileSummary::make(
+                    __('Mietobjekt'),
+                    fn (Property $record): string => $record->name,
+                    fn (Property $record): array => [
+                        static::actor()->isSuperAdmin() ? $record->company?->name : null,
+                        $record->city,
+                        trans_choice(':count Reinigungskraft|:count Reinigungskräfte', (int) $record->getAttribute('cleaners_count')),
+                        $record->is_active ? null : __('inaktiv'),
+                    ],
+                ),
+                TextColumn::make('name')->label(__('Name'))->searchable()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('company.name')
                     ->label(__('Firma'))
                     ->sortable()
-                    ->visible(fn (): bool => static::actor()->isSuperAdmin()),
-                TextColumn::make('city')->label(__('Ort'))->searchable(),
-                TextColumn::make('assigned_cleaners_count')->label(__('Reinigungskräfte'))->numeric(),
-                IconColumn::make('is_active')->label(__('Aktiv'))->boolean(),
+                    ->visible(fn (): bool => static::actor()->isSuperAdmin())
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('city')->label(__('Ort'))->searchable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('cleaners_count')->label(__('Reinigungskräfte'))->numeric()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('is_active')->label(__('Aktiv'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->defaultSort('name')
             ->filters([
@@ -129,8 +142,10 @@ class PropertyResource extends Resource
                     ->visible(fn (): bool => static::actor()->isSuperAdmin()),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ]);
     }
 

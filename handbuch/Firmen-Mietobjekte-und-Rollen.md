@@ -12,6 +12,8 @@ Klarschiff ist mandantenfähig: Eine Installation betreut mehrere Vermieter (**F
 
 Plattform- und Firmen-Admins arbeiten im Admin-Bereich unter `/admin`. Reinigungskräfte haben dort keinen Zutritt, sie nutzen die Handy-Oberfläche unter `/app`.
 
+Der Admin-Bereich funktioniert auch am Handy: Auf schmalen Bildschirmen zeigen die Listen (Mietobjekte, Schichten, Benutzer, Firmen, E-Mail-Versand, Protokoll, Checklisten) jeden Eintrag als Karte mit dem Namen fett und den wichtigsten Angaben darunter statt einer breiten Tabelle. Ein Tipp auf die Zeile öffnet den Eintrag, weitere Aktionen (Löschen, Absagen, Anmelden als …) liegen hinter den drei Punkten rechts. Suche und Filter funktionieren wie am Computer.
+
 Niemand kann die eigene Rolle ändern, sich selbst deaktivieren oder sich selbst löschen. Firmen-Admins können keine anderen Firmen-Admins bearbeiten und keine Admin-Rollen vergeben.
 
 ## Firmen
@@ -41,9 +43,11 @@ Zwei Wege, beide im Benutzerprofil der Reinigungskraft unter **Mietobjekte** ode
 
 Zuweisungen über Firmengrenzen hinweg sind nicht möglich.
 
+Die Spalte **Reinigungskräfte** in der Liste der Mietobjekte zählt alle aktiven Reinigungskräfte, die in der Wohnung arbeiten dürfen: die einzeln zugewiesenen und die mit „Alle Mietobjekte der Firma“. Deaktivierte Reinigungskräfte zählen nicht mit.
+
 ## Als Benutzer anmelden
 
-Admins können sich zum Testen als ein anderer Benutzer anmelden, ohne sich ab- und wieder anzumelden: in **Benutzer** bei der Zeile auf **Anmelden als** klicken. Danach sieht man die App genau so wie diese Person, als Reinigungskraft also die Handy-Ansicht, als Firmen-Admin den Admin-Bereich mit den Daten dieser Firma.
+Admins können sich zum Testen als ein anderer Benutzer anmelden, ohne sich ab- und wieder anzumelden: in **Benutzer** bei der Zeile über die drei Punkte **Anmelden als** wählen. Danach sieht man die App genau so wie diese Person, als Reinigungskraft also die Handy-Ansicht, als Firmen-Admin den Admin-Bereich mit den Daten dieser Firma.
 
 Solange man als jemand anderes unterwegs ist, steht oben eine gelbgrüne Leiste „Du bist als … angemeldet“ mit dem Knopf **Zurück zu meinem Konto**. Er führt zurück in die eigene Benutzerliste.
 

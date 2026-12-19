@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Properties\RelationManagers;
 
 use App\Filament\Concerns\ResolvesActor;
+use App\Filament\Tables\MobileSummary;
 use App\Models\ChecklistItem;
 use App\Models\Property;
 use App\Services\ChecklistImporter;
 use App\Services\ChecklistService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -93,15 +95,27 @@ class ChecklistItemsRelationManager extends RelationManager
             ->emptyStateHeading(__('Noch keine Checkliste'))
             ->emptyStateDescription(__('Lege Punkte an, übernimm die Liste eines anderen Mietobjekts oder importiere eine Datei.'))
             ->columns([
-                TextColumn::make('position')->label('#')->width('3rem'),
-                TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–'),
+                MobileSummary::make(
+                    __('Punkt'),
+                    fn (ChecklistItem $record): string => $record->position.'. '.$record->title,
+                    fn (ChecklistItem $record): array => [
+                        $record->section,
+                        $record->hint,
+                        $record->reference_photo_path ? __('mit Referenzfoto') : null,
+                        $record->requires_photo ? __('Foto nötig') : null,
+                    ],
+                ),
+                TextColumn::make('position')->label('#')->width('3rem')->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('title')->label(__('Punkt'))->wrap()
-                    ->description(fn (ChecklistItem $record): ?string => $record->hint),
+                    ->description(fn (ChecklistItem $record): ?string => $record->hint)
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 ImageColumn::make('reference_photo_path')
                     ->label(__('Foto'))
                     ->state(fn (ChecklistItem $record): ?string => $record->reference_photo_path ? route('checklist-items.photo', $record) : null)
-                    ->imageHeight(40),
-                IconColumn::make('requires_photo')->label(__('Foto nötig'))->boolean(),
+                    ->imageHeight(40)
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('requires_photo')->label(__('Foto nötig'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->headerActions([
                 CreateAction::make()
@@ -111,14 +125,16 @@ class ChecklistItemsRelationManager extends RelationManager
                 $this->importAction(),
             ])
             ->recordActions([
-                EditAction::make()
-                    ->using(fn (ChecklistItem $record, array $data): ChecklistItem => app(ChecklistService::class)->update(static::actor(), $record, $data)),
-                DeleteAction::make()
-                    ->using(function (ChecklistItem $record): bool {
-                        app(ChecklistService::class)->delete(static::actor(), $record);
+                ActionGroup::make([
+                    EditAction::make()
+                        ->using(fn (ChecklistItem $record, array $data): ChecklistItem => app(ChecklistService::class)->update(static::actor(), $record, $data)),
+                    DeleteAction::make()
+                        ->using(function (ChecklistItem $record): bool {
+                            app(ChecklistService::class)->delete(static::actor(), $record);
 
-                        return true;
-                    }),
+                            return true;
+                        }),
+                ]),
             ]);
     }
 

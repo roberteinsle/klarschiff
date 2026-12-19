@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shifts\RelationManagers;
 
+use App\Filament\Tables\MobileSummary;
 use App\Models\Shift;
 use App\Models\ShiftChecklistItem;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -30,13 +31,24 @@ class ChecklistItemsRelationManager extends RelationManager
             ->emptyStateDescription(__('Die Checkliste wird angelegt, sobald die Reinigungskraft sie öffnet.'))
             ->modifyQueryUsing(fn ($query) => $query->with('checker'))
             ->columns([
-                TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–'),
-                TextColumn::make('title')->label(__('Punkt'))->wrap(),
+                MobileSummary::make(
+                    __('Punkt'),
+                    fn (ShiftChecklistItem $record): string => $record->title,
+                    fn (ShiftChecklistItem $record): array => [
+                        $record->section,
+                        $record->checked_at === null
+                            ? __('offen')
+                            : __('erledigt :date', ['date' => $record->checked_at->timezone(Shift::TIMEZONE)->format('d.m., H:i')]).($record->checker ? ' '.__('von :name', ['name' => $record->checker->name]) : ''),
+                    ],
+                ),
+                TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('title')->label(__('Punkt'))->wrap()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('checked_at')
                     ->label(__('Erledigt'))
                     ->dateTime('d.m.Y, H:i', timezone: Shift::TIMEZONE)
-                    ->placeholder(__('offen')),
-                TextColumn::make('checker.name')->label(__('Von'))->placeholder('–'),
+                    ->placeholder(__('offen'))
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('checker.name')->label(__('Von'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
                 ImageColumn::make('photo_path')
                     ->label(__('Foto'))
                     ->state(fn (ShiftChecklistItem $record): ?string => $record->photo_path ? route('app.checklist.photo', [$record->shift_id, $record]) : null)

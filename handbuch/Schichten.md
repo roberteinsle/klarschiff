@@ -57,7 +57,7 @@ Die Startseite des Admin-Bereichs (**Übersicht**) zeigt Vermietern die wichtigs
 | Ohne Abschluss | Vorbeigegangene Schichten, deren Checkliste nicht abgeschlossen wurde. Ein Klick öffnet sie in der Schichtliste (Filter „Nur vorbei ohne Abschluss“). |
 | Erledigt im Monat | Im laufenden Kalendermonat abgeschlossene Schichten, darunter die Zahl der Schichten in den nächsten 7 Tagen. |
 
-Darunter steht die Liste **Nächste Schichten**: alle nicht abgesagten Schichten bis einschließlich in 7 Tagen, mit Tag, Zeit, Mietobjekt, Reinigungskraft, Status und Stand der Checkliste. Ein Klick auf eine Zeile öffnet die Schicht. Tage und Monate zählen in deutscher Zeit.
+Darunter steht die Liste **Nächste Schichten**: alle nicht abgesagten Schichten bis einschließlich in 7 Tagen, mit Tag, Zeit, Mietobjekt, Reinigungskraft, Status und Stand der Checkliste. Ein Klick auf eine Zeile öffnet die Schicht. Solange in einer Schicht noch nichts abgehakt oder fotografiert ist, zählt die Spalte **Checkliste** die aktuelle Checkliste des Mietobjekts (z. B. „0 von 105“), auch wenn die Reinigungskraft die Schicht schon geöffnet hat. Danach zählt die Kopie der Schicht. Tage und Monate zählen in deutscher Zeit.
 
 ## Rechte
 

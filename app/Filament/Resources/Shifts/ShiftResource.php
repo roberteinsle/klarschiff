@@ -218,6 +218,13 @@ class ShiftResource extends Resource
                     ->toggle()
                     ->default()
                     ->query(fn (Builder $query) => $query->where('ends_at', '>', now())),
+                Filter::make('unfinished')
+                    ->label(__('Nur vorbei ohne Abschluss'))
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query
+                        ->where('status', '!=', ShiftStatus::Cancelled)
+                        ->where('ends_at', '<=', now())
+                        ->whereNull('completed_at')),
                 SelectFilter::make('status')
                     ->label(__('Status'))
                     ->options(ShiftStatus::class),

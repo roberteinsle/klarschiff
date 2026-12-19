@@ -17,7 +17,7 @@ Schichten werden zunächst von Hand angelegt. Eine Anbindung an Buchungskalender
 Admin-Bereich → **Schichten** → **Neu**.
 
 - **Mietobjekt:** nur aktive Mietobjekte der eigenen Firma. Plattform-Admins sehen alle Mietobjekte mit Firmennamen davor; die Firma der Schicht ergibt sich aus dem Mietobjekt.
-- **Datum, Beginn, Ende:** in deutscher Zeit (Europe/Berlin). Das Ende muss am selben Tag nach dem Beginn liegen.
+- **Datum, Beginn, Ende:** in deutscher Zeit (Europe/Berlin). Das Ende muss am selben Tag nach dem Beginn liegen. Im Kalender ist der heutige Tag umrandet, der gewählte Tag dunkel hinterlegt.
 - **Reinigungskraft:** leer lassen, damit die Schicht offen ist und auf dem Handy übernommen werden kann. Zur Auswahl stehen nur aktive Reinigungskräfte, die für das Mietobjekt zuständig sind (einzeln zugewiesen oder „Alle Mietobjekte“).
 - **Hinweise:** optional, bis 2000 Zeichen, z. B. „Gästewechsel, Anreise 16:00“. Die Reinigungskraft sieht sie auf der Schicht-Karte.
 

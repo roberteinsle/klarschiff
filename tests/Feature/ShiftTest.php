@@ -418,3 +418,9 @@ it('labels days the way people talk', function () {
 
     Carbon::setTestNow();
 });
+
+it('highlights today in the date picker', function () {
+    $this->actingAs($this->companyAdmin)->get('/admin/schichten/neu')
+        ->assertOk()
+        ->assertSee('fi-fo-date-time-picker-calendar-day-today {', false);
+});

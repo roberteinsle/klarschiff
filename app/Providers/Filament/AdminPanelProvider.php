@@ -41,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Klarschiff')
             ->maxContentWidth(Width::Full)
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => Blade::render('<x-impersonation-banner />'))
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): string => view('filament.date-picker-styles')->render())
             ->colors([
                 // Navy from docs/design.md on the shades Filament uses for buttons and links.
                 'primary' => array_replace(Color::hex('#102c40'), [

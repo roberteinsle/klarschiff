@@ -203,7 +203,7 @@ class ShiftResource extends Resource
                     ->label(__('Checkliste'))
                     ->state(fn (Shift $record): string => static::checklistLabel($record))
                     ->badge()
-                    ->color(fn (Shift $record): string => $record->isCompleted() ? 'success' : 'gray')
+                    ->color(fn (Shift $record): string => $record->isCompleted() ? 'ready' : 'gray')
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('notes')
                     ->label(__('Hinweise'))

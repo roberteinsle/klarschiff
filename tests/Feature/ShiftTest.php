@@ -283,6 +283,18 @@ describe('admin area', function () {
         expect($shift->fresh()->status)->toBe(ShiftStatus::Cancelled);
     });
 
+    it('paints taken shifts in the brand lime like the app', function () {
+        Shift::factory()->forProperty($this->property)->create()
+            ->forceFill(['status' => ShiftStatus::Assigned, 'cleaner_id' => $this->cleaner->id])->save();
+
+        expect(ShiftStatus::Assigned->getColor())->toBe('success');
+
+        $this->actingAs($this->companyAdmin)->get('/admin/schichten')
+            ->assertOk()
+            ->assertSee('.fi-badge.fi-color-success', false)
+            ->assertSee('fi-color-success', false);
+    });
+
     it('keeps foreign shifts and cleaners out of the admin area', function () {
         $foreign = Shift::factory()->forProperty($this->foreignProperty)->create();
 
@@ -333,7 +345,11 @@ describe('claiming shifts on the phone', function () {
             ->claimed_at->not->toBeNull();
         expect(ActivityLog::query()->where('event', 'claimed')->where('subject_id', $shift->id)->exists())->toBeTrue();
 
-        $this->actingAs($this->cleaner)->get('/app')->assertSee('Übernommen')->assertDontSee('Schicht übernehmen');
+        $this->actingAs($this->cleaner)->get('/app')
+            ->assertSee('Übernommen')
+            ->assertSee('badge-assigned', false)
+            ->assertSee('notice-success', false)
+            ->assertDontSee('Schicht übernehmen');
     });
 
     it('gives a shift to the first cleaner only', function () {

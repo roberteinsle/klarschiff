@@ -12,6 +12,8 @@ Schichten werden zunächst von Hand angelegt. Eine Anbindung an Buchungskalender
 | Übernommen | Eine Reinigungskraft ist eingetragen, vom Vermieter zugeteilt oder selbst übernommen. |
 | Abgesagt | Die Schicht fällt aus, z. B. nach einer Stornierung oder wenn der Gast nicht anreist. |
 
+Farben, gleich in der Handy-App und im Admin-Bereich: **Übernommen** steht in Lime (gelbgrün), eine fertige Checkliste als **Bereit** in Marineblau mit Lime-Schrift. Offene Schichten sind in der App weiß umrandet und im Admin-Bereich orange, abgesagte rot bzw. grau. Der Status steht immer auch als Wort da.
+
 ## Schicht anlegen (Vermieter)
 
 Admin-Bereich → **Schichten** → **Neu**.

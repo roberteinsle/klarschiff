@@ -49,12 +49,22 @@
         @apply border-[1.5px] border-navy bg-surface text-navy;
     }
 
+    /* A shift the cleaner can still claim: neutral, the outline button below is the action. */
     .badge-new {
+        @apply border-[1.5px] border-navy bg-surface text-navy;
+    }
+
+    /* Lime marks what is settled: the shift is yours, or the flat is ready. */
+    .badge-assigned {
         @apply border-[1.5px] border-navy bg-lime text-on-lime;
     }
 
-    .badge-assigned {
-        @apply bg-navy text-on-navy;
+    .badge-done {
+        @apply border-[1.5px] border-navy bg-navy text-lime;
+    }
+
+    .card-done {
+        @apply bg-lime-soft;
     }
 
     .badge-cancelled {
@@ -81,6 +91,10 @@
 
     .notice {
         @apply rounded-card border border-line bg-surface p-4;
+    }
+
+    .notice-success {
+        @apply border-[1.5px] border-navy bg-lime-soft;
     }
 
     .link {

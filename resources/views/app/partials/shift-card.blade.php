@@ -1,5 +1,5 @@
 @php($cancelled = $shift->isCancelled())
-<li class="card">
+<li class="card {{ $shift->isCompleted() ? 'card-done' : '' }}">
     <div class="flex items-start justify-between gap-3">
         <p class="font-display text-[19px] font-bold leading-tight tracking-[-0.01em] {{ $cancelled ? 'text-muted line-through' : '' }}">{{ $shift->property->name }}</p>
         @if ($claimable)
@@ -7,7 +7,7 @@
         @elseif ($cancelled)
             <span class="badge badge-cancelled shrink-0">{{ __('Abgesagt') }}</span>
         @elseif ($shift->isCompleted())
-            <span class="badge badge-new shrink-0">{{ __('Bereit') }}</span>
+            <span class="badge badge-done shrink-0"><span aria-hidden="true">✓&nbsp;</span>{{ __('Bereit') }}</span>
         @else
             <span class="badge badge-assigned shrink-0">{{ __('Übernommen') }}</span>
         @endif

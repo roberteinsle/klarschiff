@@ -9,7 +9,7 @@
 @endphp
 <x-layouts.mobile :title="config('app.name')" :greeting="$greeting">
     @if (session('status'))
-        <p class="notice mb-6" role="status">{{ session('status') }}</p>
+        <p class="notice notice-success mb-6" role="status">{{ session('status') }}</p>
     @endif
     @if (session('notice'))
         <p class="notice mb-6 text-danger" role="alert">{{ session('notice') }}</p>

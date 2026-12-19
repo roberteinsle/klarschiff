@@ -14,7 +14,10 @@
     <x-impersonation-banner />
     <header class="bg-navy px-6 pb-6 text-on-navy" style="padding-top: calc(14px + env(safe-area-inset-top))">
         <div class="mx-auto flex max-w-md items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">{{ config('app.name') }}</a>
+            <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-display text-[26px] font-bold leading-tight tracking-[-0.02em]">
+                <img src="{{ asset('favicon.svg') }}" alt="" class="size-9 rounded-[8px] ring-1 ring-on-navy/25" width="36" height="36">
+                {{ config('app.name') }}
+            </a>
             @auth
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

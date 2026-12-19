@@ -1,6 +1,6 @@
 # Klarschiff – Design-Vorgaben
 
-Dieses Dokument gibt dem Coding-Agent alles vor, was er für Aussehen, Bedienung und Ton der App braucht. Grundlage ist die Palette „Padel Club“, umgestellt auf „viel Weiß, Marineblau als Hauptfarbe, Lime nur für erledigt“.
+Dieses Dokument gibt dem Coding-Agent alles vor, was er für Aussehen, Bedienung und Ton der App braucht. Grundlage ist die Palette „Padel Club“, umgestellt auf „viel Weiß, Marineblau als Hauptfarbe, Lime für alles, was geklärt ist“.
 
 ## 1. Produkt in einem Satz
 
@@ -14,7 +14,7 @@ Versprechen: keine WhatsApp-Zettelwirtschaft mehr, klare Zuständigkeiten, nachv
 2. **Daumen-Bedienung.** Die wichtigste Aktion eines Bildschirms liegt unten, voll breit, mindestens 56 px hoch. Jede tippbare Fläche ist mindestens 48 × 48 px groß.
 3. **Eine Hauptaktion pro Bildschirm.** Genau ein gefüllter Navy-Button. Alles andere ist ein umrandeter Button oder ein Link.
 4. **Viel Weiß und Luft.** Lieber weniger Inhalt pro Bildschirm als enge Listen.
-5. **Lime bedeutet „erledigt“.** Nichts anderes bekommt Lime.
+5. **Lime bedeutet „geklärt“.** Eine übernommene Schicht, ein erledigter Punkt, eine fertige Wohnung, eine Erfolgsmeldung. Offenes, Warnungen und Fehler bekommen nie Lime.
 6. **Ruhig.** Keine Schatten, keine Verläufe, keine Animationen außer kurzen Übergängen (150 ms).
 
 ## 3. Farben
@@ -31,25 +31,25 @@ Verteilung: 60 % Weiß, 30 % Marineblau, 10 % Lime.
 | `on-navy` | `#FFFFFF` | Schrift auf Navy | 14,4:1 |
 | `muted` | `#5A6B78` | Nebentext, Uhrzeiten, Rahmen offener Checkboxen | 5,3:1 auf canvas |
 | `line` | `#E1E7EC` | Kartenrahmen, Trennlinien in Listen | dekorativ |
-| `lime` | `#DBFF00` | Erledigt: Häkchen-Fläche, Fortschritt, „Bereit“-Badge | – |
+| `lime` | `#DBFF00` | Geklärt: „Übernommen“-Badge, Häkchen-Fläche, Fortschritt, Haken im Logo, Text im „Bereit“-Badge (auf Navy) | – |
 | `on-lime` | `#102C40` | Schrift und Häkchen auf Lime | 12,6:1 |
-| `lime-soft` | `#F6FFBF` | Hintergrund einer fertigen Wohnung in Listen | – |
+| `lime-soft` | `#F6FFBF` | Hintergrund einer fertigen Wohnung in Listen, Erfolgsmeldungen (mit Navy-Rand) | – |
 | `danger` | `#B91C1C` | Fehler, Löschen, „Problem melden“ | 6,5:1 auf Weiß |
 
 Pflichtregeln für Lime:
 
 - Lime hebt sich auf Weiß kaum ab (1,15:1). Jede Lime-Fläche auf hellem Grund bekommt deshalb einen 1,5-px-Rand in `navy` oder steht auf einer Navy-Fläche.
 - Der Fortschrittsbalken hat eine Spur in `navy` mit 12 % Deckkraft und eine Füllung in Lime mit Navy-Rand, oder er steht in der Navy-Kopfzeile.
-- Lime nie als Textfarbe auf hellem Grund, nie für Buttons, nie für Warnungen.
+- Lime nie als Textfarbe auf hellem Grund (auf Navy ist es erlaubt), nie für Buttons, nie für Warnungen.
 
 Status-Farben für Schichten:
 
 | Status | Hintergrund | Schrift | Rand |
 | --- | --- | --- | --- |
 | Offen | `#FFFFFF` | `navy` | 1,5 px `navy` |
-| Übernommen | `navy` | `#FFFFFF` | – |
+| Übernommen | `lime` | `navy` | 1,5 px `navy` |
 | In Arbeit | `#E8EEF2` | `navy` | – |
-| Bereit (fertig) | `lime` | `navy` | 1,5 px `navy` |
+| Bereit (fertig) | `navy` | `lime`, mit ✓ | –; die Karte bekommt `lime-soft` |
 | Problem | `#FDECEC` | `danger` | – |
 
 Der Status steht immer als Wort im Badge, nie nur als Farbe.
@@ -93,9 +93,9 @@ Raster 4 px.
 
 ## 6. Komponenten
 
-**Kopfzeile:** Navy-Fläche, App-Name „Klarschiff“ in Weiß, darunter eine Begrüßung in Weiß mit 85 % Deckkraft („Moin, Erika. Heute zwei Wohnungen.“).
+**Kopfzeile:** Navy-Fläche, Bildmarke (36 px) und App-Name „Klarschiff“ in Weiß, darunter eine Begrüßung in Weiß mit 85 % Deckkraft („Moin, Erika. Heute zwei Wohnungen.“).
 
-**Schicht-Karte (Reinigungskraft):** Badge „Neue Schicht“ (Lime mit Navy-Rand), Wohnungsname, Zeile „Samstag · 10:00–14:00 · Gästewechsel“ in `muted`, darunter der umrandete Button „Schicht übernehmen“. Nach dem Tippen: kurze Bestätigung „Übernommen. Die Schicht steht in deinem Plan.“
+**Schicht-Karte (Reinigungskraft):** Badge „Neue Schicht“ (wie „Offen“: Weiß mit Navy-Rand), Wohnungsname, Zeile „Samstag · 10:00–14:00 · Gästewechsel“ in `muted`, darunter der umrandete Button „Schicht übernehmen“. Nach dem Tippen: kurze Bestätigung „Übernommen. Die Schicht steht in deinem Plan.“
 
 **Checkliste:** Abschnittstitel mit Wohnungsname, Fortschrittsbalken, „3 von 5 erledigt“ in `muted`. Jede Zeile: Checkbox links, Text, rechts optional ein Kamera-Symbol für Punkte mit Foto. Erledigt: Checkbox in Lime mit Navy-Rand und Navy-Häkchen, Text in `muted` durchgestrichen. Die ganze Zeile ist tippbar.
 
@@ -176,7 +176,7 @@ Annahme: Laravel mit Blade und Tailwind 4 (wie in den anderen Projekten). In `re
 }
 ```
 
-PWA: `theme_color` und `<meta name="theme-color">` auf `#102c40`, `background_color` auf `#f7fafc`. Filament (falls Admin): `Color::hex('#102c40')`.
+PWA: `theme_color` und `<meta name="theme-color">` auf `#102c40`, `background_color` auf `#f7fafc`. Filament: `primary` ist Navy, `success` ist Lime (Badge wie in der App: Lime-Fläche, Navy-Schrift und -Rand), `ready` ist Navy mit Lime-Schrift für fertige Checklisten. Die Badge-Regeln stehen in `resources/views/filament/brand-styles.blade.php`, die Bildmarke steht oben links.
 
 ## 10. Abnahme
 

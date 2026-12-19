@@ -17,12 +17,14 @@ use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -39,8 +41,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('Klarschiff')
+            ->brandLogo(fn (): Htmlable => new HtmlString(view('filament.brand-logo')->render()))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('favicon.svg'))
             ->maxContentWidth(Width::Full)
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => Blade::render('<x-impersonation-banner />'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.brand-styles')->render())
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): string => view('filament.date-picker-styles')->render())
             ->colors([
                 // Navy from docs/design.md on the shades Filament uses for buttons and links.
@@ -48,6 +54,16 @@ class AdminPanelProvider extends PanelProvider
                     500 => '#2d4557',
                     600 => '#102c40',
                     700 => '#0c2130',
+                ]),
+                // Lime marks what is settled, as in the cleaner app: a taken shift, an active record.
+                // brand-styles.blade.php paints the badges like the app (lime fill, navy text and ring).
+                'success' => array_replace(Color::hex('#dbff00'), [
+                    50 => '#f6ffbf',
+                    400 => '#dbff00',
+                ]),
+                // A finished checklist: navy badge with lime text, like "Bereit" in the app.
+                'ready' => array_replace(Color::hex('#102c40'), [
+                    600 => '#102c40',
                 ]),
             ])
             ->profile(EditProfile::class, isSimple: false)

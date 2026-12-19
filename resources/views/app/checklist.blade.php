@@ -6,7 +6,7 @@
     <p><a href="{{ route('app.home') }}" class="link">{{ __('Zurück zu den Schichten') }}</a></p>
 
     @if (session('status'))
-        <p class="notice mt-4" role="status">{{ session('status') }}</p>
+        <p class="notice notice-success mt-4" role="status">{{ session('status') }}</p>
     @endif
     @if (session('notice'))
         <p class="notice mt-4 text-danger" role="alert">{{ session('notice') }}</p>

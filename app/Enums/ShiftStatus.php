@@ -29,7 +29,7 @@ enum ShiftStatus: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::Open => 'warning',
-            self::Assigned => 'primary',
+            self::Assigned => 'success',
             self::Cancelled => 'gray',
         };
     }

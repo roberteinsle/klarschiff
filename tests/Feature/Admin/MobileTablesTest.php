@@ -7,6 +7,7 @@ use App\Filament\Resources\Properties\Pages\ListProperties;
 use App\Filament\Resources\Shifts\Pages\ListShifts;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Tables\MobileSummary;
+use App\Models\ChecklistItem;
 use App\Models\Company;
 use App\Models\Property;
 use App\Models\Shift;
@@ -47,7 +48,7 @@ it('shows the key facts of a property in the mobile summary', function () {
 
     Livewire::test(ListProperties::class)
         ->assertTableColumnStateSet('mobile_summary', 'Seeblick', $property)
-        ->assertSee('Musterstadt · 0 Reinigungskräfte');
+        ->assertSee('Musterstadt · 0 Reinigungskräfte · 0 Checks');
 });
 
 describe('cleaner count of properties', function () {
@@ -77,4 +78,14 @@ describe('cleaner count of properties', function () {
         Livewire::test(ListProperties::class)
             ->assertTableColumnStateSet('cleaners_count', 1, $property);
     });
+});
+
+it('shows the number of checklist items per property', function () {
+    $property = Property::factory()->for($this->company)->create();
+    ChecklistItem::factory()->forProperty($property)->count(3)->create();
+    $this->actingAs($this->companyAdmin);
+
+    Livewire::test(ListProperties::class)
+        ->assertTableColumnStateSet('checklist_items_count', 3, $property)
+        ->assertSee('3 Checks');
 });

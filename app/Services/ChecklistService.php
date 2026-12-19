@@ -152,26 +152,36 @@ class ChecklistService
     // ---------------------------------------------------------------------
 
     /**
-     * Copies the property's checklist into the shift the first time the
-     * cleaner opens it. Later edits of the template do not change it.
+     * Copies the property's checklist into the shift when the cleaner opens it.
+     * Until the first point is ticked, the copy follows the template (e.g. a
+     * checklist imported after the cleaner first looked). From then on later
+     * edits of the template no longer change this cleaning.
      */
     public function start(User $cleaner, Shift $shift): Shift
     {
         $this->authorizeWork($cleaner, $shift);
 
-        if ($shift->checklist_started_at !== null) {
+        if ($shift->isCompleted() || ($shift->checklist_started_at !== null && $this->hasProgress($shift))) {
             return $shift;
         }
 
         DB::transaction(function () use ($shift): void {
             $locked = Shift::query()->whereKey($shift->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($locked->checklist_started_at !== null) {
+            if ($locked->isCompleted() || ($locked->checklist_started_at !== null && $this->hasProgress($locked))) {
                 return;
             }
 
+            $template = $locked->property->checklistItems()->get();
+
+            if ($locked->checklist_started_at !== null && $this->signature($template) === $this->signature($locked->checklistItems()->get())) {
+                return;
+            }
+
+            $locked->checklistItems()->delete();
+
             $position = 0;
-            foreach ($locked->property->checklistItems()->get() as $item) {
+            foreach ($template as $item) {
                 $copy = new ShiftChecklistItem;
                 $copy->forceFill([
                     'shift_id' => $locked->getKey(),
@@ -185,10 +195,36 @@ class ChecklistService
                 ])->save();
             }
 
-            $locked->forceFill(['checklist_started_at' => now()])->save();
+            $locked->forceFill(['checklist_started_at' => $locked->checklist_started_at ?? now()])->save();
         });
 
         return $shift->refresh();
+    }
+
+    /**
+     * Whether the cleaner has ticked anything or taken a photo in this shift.
+     */
+    private function hasProgress(Shift $shift): bool
+    {
+        return $shift->checklistItems()
+            ->where(fn ($q) => $q->whereNotNull('checked_at')->orWhereNotNull('photo_path'))
+            ->exists();
+    }
+
+    /**
+     * Compares template and shift copy by content, so an unchanged list is not copied again.
+     *
+     * @param  Collection<int, ChecklistItem>|Collection<int, ShiftChecklistItem>  $items
+     */
+    private function signature(Collection $items): string
+    {
+        return hash('sha256', (string) json_encode($items->map(fn (ChecklistItem|ShiftChecklistItem $item): array => [
+            $item instanceof ChecklistItem ? $item->getKey() : $item->checklist_item_id,
+            $item->section,
+            $item->title,
+            $item->hint,
+            $item->requires_photo,
+        ])->values()->all()));
     }
 
     public function check(User $cleaner, ShiftChecklistItem $item, bool $checked): ShiftChecklistItem

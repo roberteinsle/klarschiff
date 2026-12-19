@@ -45,6 +45,8 @@ Zuweisungen über Firmengrenzen hinweg sind nicht möglich.
 
 Die Spalte **Reinigungskräfte** in der Liste der Mietobjekte zählt alle aktiven Reinigungskräfte, die in der Wohnung arbeiten dürfen: die einzeln zugewiesenen und die mit „Alle Mietobjekte der Firma“. Deaktivierte Reinigungskräfte zählen nicht mit.
 
+Die Spalte **Checks** daneben zeigt, wie viele Punkte die [Checkliste](Checklisten.md) des Mietobjekts hat. So fällt sofort auf, wo noch keine Liste angelegt ist.
+
 ## Als Benutzer anmelden
 
 Admins können sich zum Testen als ein anderer Benutzer anmelden, ohne sich ab- und wieder anzumelden: in **Benutzer** bei der Zeile über die drei Punkte **Anmelden als** wählen. Danach sieht man die App genau so wie diese Person, als Reinigungskraft also die Handy-Ansicht, als Firmen-Admin den Admin-Bereich mit den Daten dieser Firma.

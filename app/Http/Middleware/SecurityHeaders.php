@@ -35,6 +35,10 @@ class SecurityHeaders
                 "img-src 'self' data: blob:",
                 "font-src 'self' data:",
                 "connect-src 'self'",
+                // FilePond (Filament file upload) renders image previews in a web
+                // worker created from a blob: URL; without this the avatar and
+                // photo previews stay empty.
+                "worker-src 'self' blob:",
                 "frame-ancestors 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",

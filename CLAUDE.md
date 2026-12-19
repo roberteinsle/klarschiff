@@ -39,6 +39,7 @@ Slash-Commands: `/login-audit` prüft und härtet den Login-Flow.
 - Mail: `MailerResolver` wählt SMTP der Firma → global (DB) → Env. Passwörter mit `encrypted`-Cast.
 - Protokoll: `ActivityObserver` + `ActivityLogger` für Company, Property, User, MailSetting, Shift, ChecklistItem; Geheimnisse maskiert.
 - Avatare auf der privaten Disk `local`, Auslieferung nur über `AvatarController` mit Policy. Standard-Avatar lokal (`InitialsAvatarProvider`), kein ui-avatars.com.
+- Filament-Tabellen sind mobil bedienbar: erste Spalte `App\Filament\Tables\MobileSummary::make()` (nur unter `md`), alle übrigen Spalten mit `->visibleFrom(MobileSummary::BREAKPOINT)` (Ausnahme: kurze Status-Badges), Zeilenaktionen in einer `ActionGroup`. Neue Tabellen folgen dem Muster.
 - Oberfläche außerhalb von Filament: Blade + Tailwind, Tokens in `resources/css/theme.css`, Layout `x-layouts.mobile`.
 
 ## Dokumentation

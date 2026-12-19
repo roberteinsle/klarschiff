@@ -8,11 +8,13 @@ use App\Filament\Resources\Shifts\Pages\CreateShift;
 use App\Filament\Resources\Shifts\Pages\EditShift;
 use App\Filament\Resources\Shifts\Pages\ListShifts;
 use App\Filament\Resources\Shifts\RelationManagers\ChecklistItemsRelationManager;
+use App\Filament\Tables\MobileSummary;
 use App\Models\Property;
 use App\Models\Shift;
 use App\Services\ShiftService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -163,38 +165,51 @@ class ShiftResource extends Resource
     {
         return $table
             ->columns([
+                MobileSummary::make(
+                    __('Schicht'),
+                    fn (Shift $record): string => $record->localStart()->translatedFormat('D, d.m.').' · '.$record->timeLabel(),
+                    fn (Shift $record): array => [
+                        $record->property->name,
+                        static::actor()->isSuperAdmin() ? $record->company->name : null,
+                        $record->cleaner->name ?? __('noch niemand'),
+                        static::checklistLabel($record) === '–' ? null : __('Checkliste: :state', ['state' => static::checklistLabel($record)]),
+                    ],
+                ),
                 TextColumn::make('starts_at')
                     ->label(__('Datum'))
                     ->dateTime('D, d.m.Y', timezone: Shift::TIMEZONE)
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('time')
                     ->label(__('Zeit'))
-                    ->state(fn (Shift $record): string => $record->timeLabel()),
+                    ->state(fn (Shift $record): string => $record->timeLabel())
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('property.name')
                     ->label(__('Mietobjekt'))
-                    ->searchable(),
+                    ->searchable()
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('company.name')
                     ->label(__('Firma'))
-                    ->visible(fn (): bool => static::actor()->isSuperAdmin()),
+                    ->visible(fn (): bool => static::actor()->isSuperAdmin())
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('cleaner.name')
                     ->label(__('Reinigungskraft'))
-                    ->placeholder(__('noch niemand')),
+                    ->placeholder(__('noch niemand'))
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('status')
                     ->label(__('Status'))
                     ->badge(),
                 TextColumn::make('checklist')
                     ->label(__('Checkliste'))
-                    ->state(fn (Shift $record): string => match (true) {
-                        $record->isCompleted() => __('Bereit'),
-                        $record->checklist_started_at !== null => __(':done von :total', ['done' => $record->getAttribute('checked_items_count'), 'total' => $record->getAttribute('checklist_items_count')]),
-                        default => '–',
-                    })
+                    ->state(fn (Shift $record): string => static::checklistLabel($record))
                     ->badge()
-                    ->color(fn (Shift $record): string => $record->isCompleted() ? 'success' : 'gray'),
+                    ->color(fn (Shift $record): string => $record->isCompleted() ? 'success' : 'gray')
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('notes')
                     ->label(__('Hinweise'))
                     ->limit(40)
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->defaultSort('starts_at')
             ->filters([
@@ -211,12 +226,23 @@ class ShiftResource extends Resource
                     ->options(fn () => static::propertyOptions(null)),
             ])
             ->recordActions([
-                EditAction::make()
-                    ->visible(fn (Shift $record): bool => ! $record->isCancelled()),
-                static::cancelAction(),
-                static::reopenAction(),
-                DeleteAction::make(),
+                ActionGroup::make([
+                    EditAction::make()
+                        ->visible(fn (Shift $record): bool => ! $record->isCancelled()),
+                    static::cancelAction(),
+                    static::reopenAction(),
+                    DeleteAction::make(),
+                ]),
             ]);
+    }
+
+    protected static function checklistLabel(Shift $record): string
+    {
+        return match (true) {
+            $record->isCompleted() => __('Bereit'),
+            $record->checklist_started_at !== null => __(':done von :total', ['done' => $record->getAttribute('checked_items_count'), 'total' => $record->getAttribute('checklist_items_count')]),
+            default => '–',
+        };
     }
 
     public static function cancelAction(): Action

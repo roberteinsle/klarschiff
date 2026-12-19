@@ -23,6 +23,8 @@ Admin-Bereich → **Schichten** → **Neu**.
 
 ## Ändern, absagen, löschen
 
+Ein Klick auf die Schicht öffnet sie zum Bearbeiten; Absagen, Zurückholen und Löschen liegen hinter den drei Punkten rechts in der Zeile.
+
 - **Bearbeiten:** Datum, Zeit, Mietobjekt, Reinigungskraft und Hinweise lassen sich jederzeit ändern. Wird die Reinigungskraft entfernt, ist die Schicht wieder offen.
 - **Absagen:** mit optionalem Grund (bis 500 Zeichen). Die Schicht bleibt sichtbar; die eingetragene Reinigungskraft sieht sie mit „Abgesagt“ und dem Grund in ihrem Plan. Abgesagte Schichten lassen sich nicht bearbeiten.
 - **Zurückholen:** macht eine Absage rückgängig, z. B. wenn der Gast doch kommt. Die Schicht ist dann wieder offen oder übernommen, je nachdem ob jemand eingetragen war.

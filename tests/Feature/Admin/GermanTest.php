@@ -7,7 +7,7 @@ it('shows the admin area in German', function () {
     $this->actingAs(User::factory()->superAdmin()->create())
         ->get('/admin')
         ->assertOk()
-        ->assertSee('Willkommen')
+        ->assertSee('Schichten heute')
         ->assertSee('Abmelden')
         ->assertDontSee('Welcome')
         ->assertDontSee('Sign out');

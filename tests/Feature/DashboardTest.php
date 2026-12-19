@@ -3,9 +3,11 @@
 use App\Filament\Resources\Shifts\Pages\ListShifts;
 use App\Filament\Widgets\ShiftStatsOverview;
 use App\Filament\Widgets\UpcomingShifts;
+use App\Models\ChecklistItem;
 use App\Models\Company;
 use App\Models\Property;
 use App\Models\Shift;
+use App\Models\ShiftChecklistItem;
 use App\Models\User;
 use App\Services\ShiftStatistics;
 use Illuminate\Support\Carbon;
@@ -91,7 +93,8 @@ it('shows the key figures on the dashboard', function () {
         ->assertSee('Unbesetzt')
         ->assertSee('Ohne Abschluss')
         ->assertSee('Erledigt im Dezember')
-        ->assertSee('Nächste Schichten');
+        ->assertSee('Nächste Schichten')
+        ->assertDontSee('Willkommen');
 });
 
 it('lists upcoming shifts of the own company only', function () {
@@ -137,4 +140,37 @@ it('filters the shift list for shifts that ended without completion', function (
         ->set('tableFilters.unfinished.isActive', true)
         ->assertCanSeeTableRecords([$unfinished])
         ->assertCanNotSeeTableRecords([$done, $upcoming]);
+});
+
+it('counts the current checklist of the property until the cleaner makes progress', function () {
+    ChecklistItem::factory()->forProperty($this->property)->count(3)->create();
+    $assigned = ['cleaner_id' => $this->cleaner->id, 'status' => 'assigned'];
+    // Opened while the property had no checklist yet: no copied points.
+    $openedEarly = shiftAt($this->property, '2026-12-17 10:00', 4, [...$assigned, 'checklist_started_at' => now()]);
+    $notOpened = shiftAt($this->property, '2026-12-18 10:00', 4, $assigned);
+    $inProgress = shiftAt($this->property, '2026-12-19 10:00', 4, [...$assigned, 'checklist_started_at' => now()]);
+    foreach ([now(), null] as $position => $checkedAt) {
+        (new ShiftChecklistItem)->forceFill([
+            'shift_id' => $inProgress->id,
+            'company_id' => $inProgress->company_id,
+            'title' => 'Punkt '.$position,
+            'position' => $position,
+            'checked_at' => $checkedAt,
+        ])->save();
+    }
+    $done = shiftAt($this->property, '2026-12-16 07:00', 2, [...$assigned, 'completed_at' => now()]);
+    $empty = shiftAt(Property::factory()->for($this->company)->create(), '2026-12-17 12:00');
+
+    $this->actingAs($this->companyAdmin);
+
+    Livewire::test(UpcomingShifts::class)
+        ->assertTableColumnStateSet('progress', '0 von 3', $openedEarly)
+        ->assertTableColumnStateSet('progress', '0 von 3', $notOpened)
+        ->assertTableColumnStateSet('progress', '1 von 2', $inProgress)
+        ->assertTableColumnStateSet('progress', '–', $empty);
+
+    Livewire::test(ListShifts::class)
+        ->set('tableFilters.upcoming.isActive', false)
+        ->assertTableColumnStateSet('checklist', '0 von 3', $openedEarly)
+        ->assertTableColumnStateSet('checklist', 'Bereit', $done);
 });

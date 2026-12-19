@@ -33,6 +33,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 class ShiftResource extends Resource
@@ -53,9 +54,7 @@ class ShiftResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()
-            ->with(['property', 'cleaner', 'company'])
-            ->withCount(['checklistItems', 'checklistItems as checked_items_count' => fn (Builder $q) => $q->whereNotNull('checked_at')]);
+        $query = static::withChecklistProgress(parent::getEloquentQuery()->with(['cleaner', 'company']));
         $actor = static::actor();
 
         return $actor->isSuperAdmin() ? $query : $query->where('company_id', $actor->company_id);
@@ -243,13 +242,46 @@ class ShiftResource extends Resource
             ]);
     }
 
-    protected static function checklistLabel(Shift $record): string
+    /**
+     * Loads what checklistLabel() needs: the shift's own counts and the size of
+     * the property's current checklist.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    public static function withChecklistProgress(Builder $query): Builder
     {
-        return match (true) {
-            $record->isCompleted() => __('Bereit'),
-            $record->checklist_started_at !== null => __(':done von :total', ['done' => $record->getAttribute('checked_items_count'), 'total' => $record->getAttribute('checklist_items_count')]),
-            default => '–',
-        };
+        return $query
+            ->with(['property' => fn ($q) => $q->withCount('checklistItems')])
+            ->withCount([
+                'checklistItems',
+                'checklistItems as checked_items_count' => fn (Builder $q) => $q->whereNotNull('checked_at'),
+                'checklistItems as progress_items_count' => fn (Builder $q) => $q->where(fn (Builder $q) => $q->whereNotNull('checked_at')->orWhereNotNull('photo_path')),
+            ]);
+    }
+
+    /**
+     * Progress of the checklist. Until the cleaner ticks a point or takes a photo,
+     * the shift's copy still follows the property's checklist (ChecklistService::start),
+     * so the total is the property's current number of points.
+     */
+    public static function checklistLabel(Shift $record): string
+    {
+        if ($record->isCompleted()) {
+            return __('Bereit');
+        }
+
+        $total = (int) ($record->getAttribute('progress_items_count') > 0
+            ? $record->getAttribute('checklist_items_count')
+            : $record->property->getAttribute('checklist_items_count'));
+
+        if ($total === 0) {
+            return '–';
+        }
+
+        return __(':done von :total', ['done' => (int) $record->getAttribute('checked_items_count'), 'total' => $total]);
     }
 
     public static function cancelAction(): Action

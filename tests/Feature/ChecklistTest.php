@@ -178,11 +178,38 @@ describe('working through a shift', function () {
             ->assertSee('Arbeitsflächen abwischen')
             ->assertSee('0 von 2 erledigt');
 
-        // Opening again does not copy twice; later template edits do not change the shift.
+        // Once something is ticked, later template edits do not change the shift.
+        $first = $this->shift->checklistItems()->first();
+        $this->post(route('app.checklist.check', [$this->shift, $first]), ['checked' => true]);
         $this->service->update($this->companyAdmin, $this->kitchen, itemData(['title' => 'Geändert']));
         $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift))->assertOk();
 
-        expect($this->shift->checklistItems()->pluck('title')->all())->toBe(['Arbeitsflächen abwischen', 'Bad fotografieren']);
+        expect($this->shift->checklistItems()->pluck('title')->all())->toBe(['Arbeitsflächen abwischen', 'Bad fotografieren'])
+            ->and($first->fresh()->isChecked())->toBeTrue();
+    });
+
+    it('follows the template until the first point is ticked', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift))->assertOk();
+        $ids = $this->shift->checklistItems()->pluck('id')->all();
+
+        // Opening again without changes keeps the same copy.
+        $this->get(route('app.checklist.show', $this->shift))->assertOk();
+        expect($this->shift->checklistItems()->pluck('id')->all())->toBe($ids);
+
+        $this->service->update($this->companyAdmin, $this->kitchen, itemData(['title' => 'Geändert']));
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift))->assertOk()->assertSee('Geändert');
+    });
+
+    it('picks up a checklist added after the cleaner first opened the shift', function () {
+        $shift = Shift::factory()->forProperty($this->second)->assignedTo($this->cleaner)->create();
+        $this->cleaner->properties()->attach($this->second);
+
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $shift))->assertOk()->assertSee('noch keine Checkliste');
+
+        $rows = app(ChecklistImporter::class)->parse("# Küche\nSpüle reinigen", []);
+        $this->service->import($this->companyAdmin, $this->second, $rows, replace: false);
+
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $shift))->assertOk()->assertSee('Spüle reinigen')->assertSee('0 von 1 erledigt');
     });
 
     it('ticks and unticks a point', function () {

@@ -50,7 +50,7 @@ class PropertyResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = Property::addCleanersCount(parent::getEloquentQuery()->with('company'));
+        $query = Property::addCleanersCount(parent::getEloquentQuery()->with('company'))->withCount('checklistItems');
         $actor = static::actor();
 
         return $actor->isSuperAdmin() ? $query : $query->where('company_id', $actor->company_id);
@@ -121,6 +121,7 @@ class PropertyResource extends Resource
                         static::actor()->isSuperAdmin() ? $record->company?->name : null,
                         $record->city,
                         trans_choice(':count Reinigungskraft|:count Reinigungskräfte', (int) $record->getAttribute('cleaners_count')),
+                        trans_choice(':count Check|:count Checks', (int) $record->getAttribute('checklist_items_count')),
                         $record->is_active ? null : __('inaktiv'),
                     ],
                 ),
@@ -132,6 +133,7 @@ class PropertyResource extends Resource
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('city')->label(__('Ort'))->searchable()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('cleaners_count')->label(__('Reinigungskräfte'))->numeric()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('checklist_items_count')->label(__('Checks'))->numeric()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
                 IconColumn::make('is_active')->label(__('Aktiv'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
             ])
             ->defaultSort('name')

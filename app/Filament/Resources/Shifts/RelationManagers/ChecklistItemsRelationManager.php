@@ -37,6 +37,7 @@ class ChecklistItemsRelationManager extends RelationManager
                     fn (ShiftChecklistItem $record): string => $record->title,
                     fn (ShiftChecklistItem $record): array => [
                         $record->section,
+                        $record->defect_note !== null ? __('Mangel: :note', ['note' => $record->defect_note]) : null,
                         $record->checked_at === null
                             ? __('offen')
                             : __('erledigt :date', ['date' => $record->checked_at->timezone(Shift::TIMEZONE)->format('d.m., H:i')]).($record->checker ? ' '.__('von :name', ['name' => $record->checker->name]) : ''),
@@ -55,6 +56,14 @@ class ChecklistItemsRelationManager extends RelationManager
                     ->label(__('Erledigt'))
                     ->dateTime('d.m.Y, H:i', timezone: Shift::TIMEZONE)
                     ->placeholder(__('offen'))
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('defect_note')
+                    ->label(__('Mangel'))
+                    ->color('danger')
+                    ->wrap()
+                    ->placeholder('–')
+                    ->url(fn (ShiftChecklistItem $record): ?string => $record->defect_photo_path ? route('app.checklist.defect.photo', [$record->shift_id, $record]) : null, shouldOpenInNewTab: true)
+                    ->description(fn (ShiftChecklistItem $record): ?string => $record->defect_photo_path ? __('mit Foto') : null)
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('checker.name')->label(__('Von'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
                 ImageColumn::make('photo_path')
@@ -76,6 +85,10 @@ class ChecklistItemsRelationManager extends RelationManager
                 'date' => $shift->completed_at->timezone(Shift::TIMEZONE)->format('d.m.Y, H:i'),
                 'name' => $shift->completer->name ?? '–',
             ]);
+        }
+        $defects = $shift->checklistItems()->whereNotNull('defect_reported_at')->count();
+        if ($defects > 0) {
+            $parts[] = trans_choice(':count Mangel an Punkten gemeldet.|:count Mängel an Punkten gemeldet.', $defects, ['count' => $defects]);
         }
         if ($shift->cleaner_report !== null) {
             $parts[] = __('Mängel und Hinweise: :report', ['report' => $shift->cleaner_report]);

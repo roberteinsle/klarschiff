@@ -3,19 +3,57 @@
 
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
-function updateProgress(done, total) {
+function firstOpen() {
+    return document.querySelector('[data-checklist-item][data-open="1"]');
+}
+
+function updateProgress(done, total, open) {
     const bar = document.querySelector('[data-progress-bar]');
     const text = document.querySelector('[data-progress-text]');
     const missing = document.querySelector('[data-missing]');
+    const missingText = document.querySelector('[data-missing-text]');
+    const button = document.querySelector('[data-open-count]');
+    const next = document.querySelector('[data-next-open]');
     if (bar) bar.style.width = `${total > 0 ? Math.round((done / total) * 100) : 100}%`;
     if (bar?.parentElement) bar.parentElement.setAttribute('aria-valuenow', String(done));
     if (text) text.textContent = `${done} von ${total} erledigt`;
-    if (missing) {
-        const open = total - done;
-        missing.textContent = open === 1 ? 'Noch 1 Punkt offen' : `Noch ${open} Punkte offen`;
+    if (button) button.dataset.openCount = String(open);
+    if (missing && missingText) {
+        missingText.textContent = `${open === 1 ? 'Noch 1 Punkt offen' : `Noch ${open} Punkte offen`}. Abschließen geht erst, wenn alles erledigt ist.`;
         missing.hidden = open <= 0;
     }
+    if (next) {
+        const row = firstOpen();
+        next.hidden = !row;
+        if (row) next.setAttribute('href', `#${row.id}`);
+    }
 }
+
+// Shows the first open point instead of sending a completion that cannot work.
+function showFirstOpen() {
+    const row = firstOpen();
+    if (!row) return;
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    row.classList.add('checklist-highlight');
+    setTimeout(() => row.classList.remove('checklist-highlight'), 2500);
+}
+
+document.querySelector('[data-complete-form]')?.addEventListener('submit', (event) => {
+    const button = event.currentTarget.querySelector('[data-open-count]');
+    if (Number(button?.dataset.openCount ?? 0) > 0) {
+        event.preventDefault();
+        const missing = document.querySelector('[data-missing]');
+        missing?.classList.remove('animate-pulse');
+        void missing?.offsetWidth;
+        missing?.classList.add('animate-pulse');
+        showFirstOpen();
+    }
+});
+
+document.querySelector('[data-next-open]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    showFirstOpen();
+});
 
 async function send(form, body) {
     const response = await fetch(form.action, {
@@ -36,6 +74,10 @@ document.querySelectorAll('[data-check-form]').forEach((form) => {
         button.disabled = true;
         try {
             const data = await send(form, new FormData(form));
+            if (data.reload) {
+                window.location.reload();
+                return;
+            }
             const box = form.querySelector('.check');
             const title = form.querySelector('[data-title]');
             box.classList.toggle('check-on', data.checked);
@@ -43,7 +85,8 @@ document.querySelectorAll('[data-check-form]').forEach((form) => {
             title.classList.toggle('text-muted', data.checked);
             button.setAttribute('aria-pressed', data.checked ? 'true' : 'false');
             input.value = data.checked ? '0' : '1';
-            updateProgress(data.done, data.total);
+            form.closest('[data-checklist-item]').dataset.open = data.checked ? '0' : '1';
+            updateProgress(data.done, data.total, data.open);
         } catch {
             form.submit();
         } finally {

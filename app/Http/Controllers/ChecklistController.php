@@ -38,6 +38,7 @@ class ChecklistController extends Controller
             'done' => $shift->checklistItems->filter->isChecked()->count(),
             'total' => $shift->checklistItems->count(),
             'missing' => $this->checklists->missing($shift),
+            'locked' => $shift->isCompleted() ? [] : $this->checklists->lockedBy($shift->checklistItems),
         ]);
     }
 
@@ -57,6 +58,24 @@ class ChecklistController extends Controller
         return $this->respond($request, $shift, $item, fn () => $this->checklists->attachPhoto($request->user(), $item, $request->file('photo')));
     }
 
+    public function reportDefect(Request $request, Shift $shift, ShiftChecklistItem $item): RedirectResponse|JsonResponse
+    {
+        $this->authorizeItem($request, $shift, $item);
+        $valid = $request->validate([
+            'note' => ['required', 'string', 'max:2000'],
+            'photo' => ['nullable', 'file'],
+        ]);
+
+        return $this->respond($request, $shift, $item, fn () => $this->checklists->reportDefect($request->user(), $item, $valid['note'], $request->file('photo')));
+    }
+
+    public function clearDefect(Request $request, Shift $shift, ShiftChecklistItem $item): RedirectResponse|JsonResponse
+    {
+        $this->authorizeItem($request, $shift, $item);
+
+        return $this->respond($request, $shift, $item, fn () => $this->checklists->clearDefect($request->user(), $item));
+    }
+
     public function report(Request $request, Shift $shift): RedirectResponse
     {
         $this->authorizeWork($request, $shift);
@@ -74,7 +93,9 @@ class ChecklistController extends Controller
         try {
             $this->checklists->complete($request->user(), $shift);
         } catch (ValidationException $e) {
-            return redirect()->route('app.checklist.show', $shift)->with('notice', collect($e->errors())->flatten()->first());
+            return redirect()->route('app.checklist.show', $shift)
+                ->with('notice', collect($e->errors())->flatten()->first())
+                ->with('incomplete', true);
         }
 
         return redirect()->route('app.checklist.done', $shift);
@@ -100,6 +121,17 @@ class ChecklistController extends Controller
         abort_unless($request->user()->can('work', $shift) || $request->user()->can('update', $shift), 404);
 
         return $this->image($item->photo_path);
+    }
+
+    /**
+     * The photo of a reported defect: same audience as the cleaner's photo.
+     */
+    public function defectPhoto(Request $request, Shift $shift, ShiftChecklistItem $item): StreamedResponse
+    {
+        abort_unless($item->shift_id === $shift->id, 404);
+        abort_unless($request->user()->can('work', $shift) || $request->user()->can('update', $shift), 404);
+
+        return $this->image($item->defect_photo_path);
     }
 
     /**
@@ -149,6 +181,9 @@ class ChecklistController extends Controller
             $shift->load('checklistItems');
 
             return response()->json([
+                // A "zuerst erledigen" point locks or unlocks the following points: the page reloads.
+                'reload' => $item->blocks_following,
+                'open' => $this->checklists->missing($shift)->count(),
                 'checked' => $item->isChecked(),
                 'done' => $shift->checklistItems->filter->isChecked()->count(),
                 'total' => $shift->checklistItems->count(),

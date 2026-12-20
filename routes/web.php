@@ -61,6 +61,11 @@ Route::middleware('auth')->group(function () {
                 ->middleware('throttle:checklist-photo')
                 ->name('upload');
             Route::get('/punkte/{item}/foto', [ChecklistController::class, 'photo'])->name('photo');
+            Route::post('/punkte/{item}/mangel', [ChecklistController::class, 'reportDefect'])
+                ->middleware('throttle:checklist-photo')
+                ->name('defect');
+            Route::post('/punkte/{item}/mangel/zuruecknehmen', [ChecklistController::class, 'clearDefect'])->name('defect.clear');
+            Route::get('/punkte/{item}/mangel-foto', [ChecklistController::class, 'defectPhoto'])->name('defect.photo');
             Route::post('/bemerkung', [ChecklistController::class, 'report'])->name('report');
             Route::post('/fertig', [ChecklistController::class, 'complete'])->name('complete');
             Route::get('/fertig', [ChecklistController::class, 'done'])->name('done');

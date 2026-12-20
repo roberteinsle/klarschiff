@@ -15,6 +15,8 @@ use ZipArchive;
  *   Bad fotografieren | foto nötig           the cleaner has to take a photo
  *   Böden wischen | 15 min                   guide time in minutes
  *   Fußleisten abstauben | alle 5            only every 5th cleaning
+ *   Waschmaschine starten | zuerst           later points stay locked until this one is done
+ *   Ladekabel vorhanden | mangel             the cleaner can report a defect right here
  *   // comment                               ignored
  *
  * Only reads, never writes: storing happens in ChecklistService::import().
@@ -22,7 +24,7 @@ use ZipArchive;
 class ChecklistImporter
 {
     /**
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, blocks_following: bool, allows_defect: bool, photo: ?string}>
      */
     public function fromFile(string $path, string $originalName): array
     {
@@ -38,7 +40,7 @@ class ChecklistImporter
     }
 
     /**
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, blocks_following: bool, allows_defect: bool, photo: ?string}>
      */
     public function fromZip(string $path): array
     {
@@ -103,7 +105,7 @@ class ChecklistImporter
 
     /**
      * @param  array<string, string>  $photos  lower-case file name => bytes
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, blocks_following: bool, allows_defect: bool, photo: ?string}>
      */
     public function parse(string $text, array $photos): array
     {
@@ -137,6 +139,8 @@ class ChecklistImporter
             $requiresPhoto = false;
             $minutes = null;
             $repeat = null;
+            $blocks = false;
+            $defect = false;
 
             foreach ($parts as $part) {
                 if (preg_match('/^foto\s*:\s*(.+)$/iu', $part, $match)) {
@@ -149,6 +153,10 @@ class ChecklistImporter
                     $minutes = (int) $match[1];
                 } elseif (preg_match('/^(?:alle|jede)\s+(\d{1,3})\.?(?:\s*(?:reinigungen|reinigung|mal))?$/iu', $part, $match)) {
                     $repeat = (int) $match[1];
+                } elseif (preg_match('/^(zuerst|zuerst\s+erledigen|stopp|sperrt)$/iu', $part)) {
+                    $blocks = true;
+                } elseif (preg_match('/^(mangel|mängel|mangel\s+melden|mängel\s+möglich|mangel\s+möglich|fehlmenge)$/iu', $part)) {
+                    $defect = true;
                 } elseif (preg_match('/^(foto\s*nötig|foto\s*pflicht|fotopflicht)$/iu', $part)) {
                     $requiresPhoto = true;
                 } elseif ($part !== '') {
@@ -167,6 +175,8 @@ class ChecklistImporter
                 'requires_photo' => $requiresPhoto,
                 'target_minutes' => $minutes,
                 'repeat_every' => $repeat,
+                'blocks_following' => $blocks,
+                'allows_defect' => $defect,
                 'photo' => $photo,
             ];
         }

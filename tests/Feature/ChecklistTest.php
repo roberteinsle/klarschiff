@@ -580,3 +580,135 @@ describe('reminders', function () {
         expect($this->property->checklistItems()->where('title', 'Spülmaschine starten')->sole()->reminder_minutes)->toBe(45);
     });
 });
+
+describe('gates and defects', function () {
+    beforeEach(function () {
+        $rows = app(ChecklistImporter::class)->parse(<<<'TXT'
+            # Start
+            Waschmaschine starten | zuerst
+            # Wohnzimmer
+            Ladekabel vorhanden | mangel
+            Boden saugen
+            TXT, []);
+        $this->service->import($this->companyAdmin, $this->property, $rows, replace: true);
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift))->assertOk();
+        [$this->gate, $this->cable, $this->floor] = $this->shift->checklistItems()->get()->all();
+    });
+
+    it('reads zuerst and mangel from an import file', function () {
+        expect($this->property->checklistItems()->pluck('blocks_following')->all())->toBe([true, false, false])
+            ->and($this->property->checklistItems()->pluck('allows_defect')->all())->toBe([false, true, false])
+            ->and($this->gate->blocks_following)->toBeTrue()
+            ->and($this->cable->allows_defect)->toBeTrue();
+    });
+
+    it('locks the following points until the gate is done', function () {
+        $this->get(route('app.checklist.show', $this->shift))
+            ->assertSee('Zuerst erledigen, dann geht es weiter')
+            ->assertSee('Gesperrt: erst „Waschmaschine starten“ erledigen.', false);
+
+        $this->postJson(route('app.checklist.check', [$this->shift, $this->floor]), ['checked' => true])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('locked');
+        expect($this->floor->fresh()->isChecked())->toBeFalse();
+
+        $this->postJson(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true])
+            ->assertOk()
+            ->assertJson(['reload' => true, 'open' => 2]);
+
+        $this->postJson(route('app.checklist.check', [$this->shift, $this->floor]), ['checked' => true])
+            ->assertOk()
+            ->assertJson(['reload' => false, 'open' => 1]);
+    });
+
+    it('lets the cleaner report a defect, which counts as done', function () {
+        $this->post(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true]);
+
+        $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), [
+            'note' => 'Kabel gebrochen',
+            'photo' => UploadedFile::fake()->image('kabel.jpg'),
+        ])->assertRedirect();
+
+        $item = $this->cable->fresh();
+        expect($item->hasDefect())->toBeTrue()
+            ->and($item->isDone())->toBeTrue()
+            ->and($item->defect_note)->toBe('Kabel gebrochen');
+        Storage::disk('local')->assertExists($item->defect_photo_path);
+
+        $this->get(route('app.checklist.defect.photo', [$this->shift, $item]))->assertOk();
+        $this->get(route('app.checklist.show', $this->shift))->assertSee('Mangel gemeldet')->assertSee('Kabel gebrochen');
+        expect(ActivityLog::query()->where('event', 'defect')->count())->toBe(1);
+
+        $this->post(route('app.checklist.check', [$this->shift, $this->floor]), ['checked' => true]);
+        $this->post(route('app.checklist.complete', $this->shift))->assertRedirect(route('app.checklist.done', $this->shift));
+    });
+
+    it('takes a defect back', function () {
+        $this->post(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true]);
+        $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'fehlt', 'photo' => UploadedFile::fake()->image('k.jpg')]);
+        $photo = $this->cable->fresh()->defect_photo_path;
+
+        $this->post(route('app.checklist.defect.clear', [$this->shift, $this->cable]))->assertRedirect();
+
+        $item = $this->cable->fresh();
+        expect($item->hasDefect())->toBeFalse()->and($item->isChecked())->toBeFalse();
+        Storage::disk('local')->assertMissing($photo);
+    });
+
+    it('allows defects only where the template says so', function () {
+        $this->post(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true]);
+
+        $this->post(route('app.checklist.defect', [$this->shift, $this->floor]), ['note' => 'Sauger kaputt'])
+            ->assertRedirect()
+            ->assertSessionHas('notice');
+
+        expect($this->floor->fresh()->hasDefect())->toBeFalse();
+    });
+
+    it('keeps defects of other cleaners and locked points closed', function () {
+        // Locked behind the gate.
+        $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'fehlt'])->assertSessionHas('notice');
+        expect($this->cable->fresh()->hasDefect())->toBeFalse();
+
+        $this->actingAs($this->colleague)
+            ->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'fehlt'])
+            ->assertNotFound();
+        $this->get(route('app.checklist.defect.photo', [$this->shift, $this->cable]))->assertNotFound();
+    });
+
+    it('explains clearly why the flat cannot be reported ready', function () {
+        $this->post(route('app.checklist.complete', $this->shift))->assertSessionHas('incomplete', true);
+
+        $this->get(route('app.checklist.show', $this->shift))
+            ->assertSee('Noch nicht fertig')
+            ->assertSee('Es sind noch 3 Punkte offen.')
+            ->assertSee('href="#punkt-'.$this->gate->id.'"', false);
+    });
+
+    it('shows defects to the landlord at the shift', function () {
+        $this->post(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true]);
+        $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'Kabel gebrochen']);
+
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ShiftChecklistRelationManager::class, ['ownerRecord' => $this->shift, 'pageClass' => EditShift::class])
+            ->assertSee('Kabel gebrochen')
+            ->assertSee('1 Mangel an Punkten gemeldet.');
+    });
+
+    it('sets gate and defect in the admin', function () {
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ChecklistItemsRelationManager::class, ['ownerRecord' => $this->property, 'pageClass' => EditProperty::class])
+            ->callTableAction('create', data: ['title' => 'Lüften', 'blocks_following' => true, 'allows_defect' => true])
+            ->assertHasNoTableActionErrors();
+
+        $item = $this->property->checklistItems()->where('title', 'Lüften')->sole();
+        expect($item->blocks_following)->toBeTrue()->and($item->allows_defect)->toBeTrue();
+    });
+
+    it('copies gate and defect flags to another property', function () {
+        $this->service->copyFrom($this->companyAdmin, $this->second, $this->property, replace: true);
+
+        expect($this->second->checklistItems()->pluck('blocks_following')->all())->toBe([true, false, false])
+            ->and($this->second->checklistItems()->pluck('allows_defect')->all())->toBe([false, true, false]);
+    });
+});

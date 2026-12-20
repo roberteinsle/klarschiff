@@ -24,7 +24,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ChecklistService
 {
-    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes', 'repeat_every', 'reminder_minutes', 'reminder_text'];
+    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes', 'repeat_every', 'reminder_minutes', 'reminder_text', 'blocks_following', 'allows_defect'];
 
     /** Largest interval: "every 100th cleaning". */
     public const MAX_REPEAT = 100;
@@ -153,6 +153,8 @@ class ChecklistService
             'repeat_every' => $item->repeat_every,
             'reminder_minutes' => $item->reminder_minutes,
             'reminder_text' => $item->reminder_text,
+            'blocks_following' => $item->blocks_following,
+            'allows_defect' => $item->allows_defect,
             'photo' => $item->reference_photo_path !== null && $this->disk()->exists($item->reference_photo_path)
                 ? $this->disk()->get($item->reference_photo_path)
                 : null,
@@ -164,7 +166,7 @@ class ChecklistService
     /**
      * Imports points read by ChecklistImporter. Returns the number of imported points.
      *
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, blocks_following?: bool, allows_defect?: bool, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
      */
     public function import(User $actor, Property $property, array $rows, bool $replace): int
     {
@@ -231,6 +233,8 @@ class ChecklistService
                     'repeat_every' => $item->repeat_every,
                     'reminder_minutes' => $item->reminder_minutes,
                     'reminder_text' => $item->reminder_text,
+                    'blocks_following' => $item->blocks_following,
+                    'allows_defect' => $item->allows_defect,
                     'position' => ++$position,
                 ])->save();
             }
@@ -261,7 +265,7 @@ class ChecklistService
     private function hasProgress(Shift $shift): bool
     {
         return $shift->checklistItems()
-            ->where(fn ($q) => $q->whereNotNull('checked_at')->orWhereNotNull('photo_path'))
+            ->where(fn ($q) => $q->whereNotNull('checked_at')->orWhereNotNull('photo_path')->orWhereNotNull('defect_reported_at'))
             ->exists();
     }
 
@@ -282,12 +286,15 @@ class ChecklistService
             $item->repeat_every,
             $item->reminder_minutes,
             $item->reminder_text,
+            $item->blocks_following,
+            $item->allows_defect,
         ])->values()->all()));
     }
 
     public function check(User $cleaner, ShiftChecklistItem $item, bool $checked): ShiftChecklistItem
     {
         $this->authorizeChange($cleaner, $item->shift);
+        $this->ensureUnlocked($item);
 
         if ($checked && $item->requires_photo && $item->photo_path === null) {
             throw ValidationException::withMessages(['photo' => __('Für diesen Punkt brauchst du ein Foto.')]);
@@ -307,17 +314,10 @@ class ChecklistService
     public function attachPhoto(User $cleaner, ShiftChecklistItem $item, UploadedFile $file): ShiftChecklistItem
     {
         $this->authorizeChange($cleaner, $item->shift);
-
-        Validator::make(['photo' => $file], [
-            'photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'mimetypes:'.implode(',', self::IMAGE_MIMES), 'max:'.(int) config('klarschiff.checklists.max_kb')],
-        ], [], ['photo' => __('Foto')])->validate();
+        $this->ensureUnlocked($item);
 
         $old = $item->photo_path;
-        $path = $file->store(config('klarschiff.checklists.photo_directory').'/'.$item->shift_id, $this->diskName());
-
-        if ($path === false) {
-            throw ValidationException::withMessages(['photo' => __('Das Foto konnte nicht gespeichert werden.')]);
-        }
+        $path = $this->storeShiftPhoto($item, $file);
 
         $item->forceFill([
             'photo_path' => $path,
@@ -330,6 +330,103 @@ class ChecklistService
         }
 
         return $item;
+    }
+
+    /**
+     * The cleaner reports a defect at a point that allows it (e.g. "Ladekabel
+     * defekt"). The point then counts as done, so the flat can still be reported
+     * ready; the landlord sees the defect at the shift and in the log.
+     */
+    public function reportDefect(User $cleaner, ShiftChecklistItem $item, ?string $note, ?UploadedFile $file): ShiftChecklistItem
+    {
+        $this->authorizeChange($cleaner, $item->shift);
+        $this->ensureUnlocked($item);
+
+        if (! $item->allows_defect) {
+            throw ValidationException::withMessages(['defect' => __('Für diesen Punkt kannst du keinen Mangel melden.')]);
+        }
+
+        $valid = Validator::make(['note' => $note], ['note' => ['required', 'string', 'max:2000']], [], [
+            'note' => __('Mangel'),
+        ])->validate();
+
+        $old = $item->defect_photo_path;
+        $path = $file !== null ? $this->storeShiftPhoto($item, $file, 'defect_photo') : $old;
+
+        $item->forceFill([
+            'defect_note' => trim($valid['note']),
+            'defect_photo_path' => $path,
+            'defect_reported_at' => $item->defect_reported_at ?? now(),
+            'checked_at' => $item->checked_at ?? now(),
+            'checked_by' => $item->checked_by ?? $cleaner->getKey(),
+        ])->save();
+
+        if ($old !== null && $old !== $path) {
+            $this->disk()->delete($old);
+        }
+
+        $this->logger->log('defect', $item->shift, __('Mangel in :property bei „:item“: :note', [
+            'property' => $item->shift->property->name,
+            'item' => $item->title,
+            'note' => $item->defect_note,
+        ]));
+
+        return $item;
+    }
+
+    /**
+     * Takes a defect report back. The point is open again and has to be ticked.
+     */
+    public function clearDefect(User $cleaner, ShiftChecklistItem $item): ShiftChecklistItem
+    {
+        $this->authorizeChange($cleaner, $item->shift);
+        $this->ensureUnlocked($item);
+
+        if (! $item->hasDefect()) {
+            return $item;
+        }
+
+        $photo = $item->defect_photo_path;
+        $item->forceFill([
+            'defect_note' => null,
+            'defect_photo_path' => null,
+            'defect_reported_at' => null,
+            'checked_at' => null,
+            'checked_by' => null,
+        ])->save();
+
+        if ($photo !== null) {
+            $this->disk()->delete($photo);
+        }
+
+        return $item;
+    }
+
+    /**
+     * Points that are locked because an earlier "zuerst erledigen" point is not done
+     * yet, keyed by point id, with the blocking point as value.
+     *
+     * @param  Collection<int, ShiftChecklistItem>  $items  in working order
+     * @return array<int, ShiftChecklistItem>
+     */
+    public function lockedBy(Collection $items): array
+    {
+        $locked = [];
+        $gate = null;
+
+        foreach ($items->sortBy('position') as $item) {
+            if ($gate !== null) {
+                $locked[$item->getKey()] = $gate;
+
+                continue;
+            }
+
+            if ($item->blocks_following && ! $item->isDone()) {
+                $gate = $item;
+            }
+        }
+
+        return $locked;
     }
 
     public function saveReport(User $cleaner, Shift $shift, ?string $report): Shift
@@ -353,7 +450,7 @@ class ChecklistService
     public function missing(Shift $shift): Collection
     {
         return $shift->checklistItems
-            ->filter(fn (ShiftChecklistItem $item): bool => ! $item->isChecked() || ($item->requires_photo && $item->photo_path === null))
+            ->filter(fn (ShiftChecklistItem $item): bool => ! $item->isDone())
             ->values();
     }
 
@@ -407,6 +504,8 @@ class ChecklistService
             'repeat_every' => ['nullable', 'integer', 'min:2', 'max:'.self::MAX_REPEAT],
             'reminder_minutes' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_MINUTES],
             'reminder_text' => ['nullable', 'string', 'max:120'],
+            'blocks_following' => ['nullable', 'boolean'],
+            'allows_defect' => ['nullable', 'boolean'],
         ], [], [
             'section' => $prefix.__('Abschnitt'),
             'title' => $prefix.__('Punkt'),
@@ -417,6 +516,8 @@ class ChecklistService
             'repeat_every' => $prefix.__('Nur jede n-te Reinigung'),
             'reminder_minutes' => $prefix.__('Erinnerung nach'),
             'reminder_text' => $prefix.__('Erinnerungstext'),
+            'blocks_following' => $prefix.__('Zuerst erledigen'),
+            'allows_defect' => $prefix.__('Mangel melden möglich'),
         ])->validate();
 
         return [
@@ -429,11 +530,13 @@ class ChecklistService
             'repeat_every' => isset($valid['repeat_every']) ? (int) $valid['repeat_every'] : null,
             'reminder_minutes' => isset($valid['reminder_minutes']) ? (int) $valid['reminder_minutes'] : null,
             'reminder_text' => isset($valid['reminder_minutes']) && filled($valid['reminder_text'] ?? null) ? trim($valid['reminder_text']) : null,
+            'blocks_following' => (bool) ($valid['blocks_following'] ?? false),
+            'allows_defect' => (bool) ($valid['allows_defect'] ?? false),
         ];
     }
 
     /**
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, blocks_following?: bool, allows_defect?: bool, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
      */
     private function storeRows(Property $property, array $rows, bool $replace): int
     {
@@ -470,6 +573,8 @@ class ChecklistService
                         'repeat_every' => $row['repeat_every'] ?? null,
                         'reminder_minutes' => $row['reminder_minutes'] ?? null,
                         'reminder_text' => $row['reminder_text'] ?? null,
+                        'blocks_following' => (bool) ($row['blocks_following'] ?? false),
+                        'allows_defect' => (bool) ($row['allows_defect'] ?? false),
                     ]);
                     $item->forceFill([
                         'company_id' => $property->company_id,
@@ -503,6 +608,36 @@ class ChecklistService
         $this->disk()->put($path, $bytes);
 
         return $path;
+    }
+
+    /**
+     * Stores a cleaner's photo (result or defect) of a shift on the private disk.
+     */
+    private function storeShiftPhoto(ShiftChecklistItem $item, UploadedFile $file, string $field = 'photo'): string
+    {
+        Validator::make([$field => $file], [
+            $field => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'mimetypes:'.implode(',', self::IMAGE_MIMES), 'max:'.(int) config('klarschiff.checklists.max_kb')],
+        ], [], [$field => __('Foto')])->validate();
+
+        $path = $file->store(config('klarschiff.checklists.photo_directory').'/'.$item->shift_id, $this->diskName());
+
+        if ($path === false) {
+            throw ValidationException::withMessages([$field => __('Das Foto konnte nicht gespeichert werden.')]);
+        }
+
+        return $path;
+    }
+
+    /**
+     * A point after an open "zuerst erledigen" point cannot be changed yet.
+     */
+    private function ensureUnlocked(ShiftChecklistItem $item): void
+    {
+        $gate = $this->lockedBy($item->shift->checklistItems()->get())[$item->getKey()] ?? null;
+
+        if ($gate !== null) {
+            throw ValidationException::withMessages(['locked' => __('Erst „:gate“ erledigen, dann geht es hier weiter.', ['gate' => $gate->title])]);
+        }
     }
 
     private function nextPosition(Property $property): int

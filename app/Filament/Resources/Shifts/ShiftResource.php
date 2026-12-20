@@ -202,7 +202,7 @@ class ShiftResource extends Resource
                     ->label(__('Checkliste'))
                     ->state(fn (Shift $record): string => static::checklistLabel($record))
                     ->badge()
-                    ->color(fn (Shift $record): string => $record->isCompleted() ? 'ready' : 'gray')
+                    ->color(fn (Shift $record): string => (int) $record->getAttribute('defect_items_count') > 0 ? 'danger' : ($record->isCompleted() ? 'ready' : 'gray'))
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('notes')
                     ->label(__('Hinweise'))
@@ -259,6 +259,7 @@ class ShiftResource extends Resource
                 'checklistItems',
                 'checklistItems as checked_items_count' => fn (Builder $q) => $q->whereNotNull('checked_at'),
                 'checklistItems as progress_items_count' => fn (Builder $q) => $q->where(fn (Builder $q) => $q->whereNotNull('checked_at')->orWhereNotNull('photo_path')),
+                'checklistItems as defect_items_count' => fn (Builder $q) => $q->whereNotNull('defect_reported_at'),
             ]);
     }
 
@@ -269,8 +270,11 @@ class ShiftResource extends Resource
      */
     public static function checklistLabel(Shift $record): string
     {
+        $defects = (int) $record->getAttribute('defect_items_count');
+        $suffix = $defects > 0 ? ' · '.trans_choice(':count Mangel|:count Mängel', $defects, ['count' => $defects]) : '';
+
         if ($record->isCompleted()) {
-            return __('Bereit');
+            return __('Bereit').$suffix;
         }
 
         $total = (int) ($record->getAttribute('progress_items_count') > 0
@@ -281,7 +285,7 @@ class ShiftResource extends Resource
             return '–';
         }
 
-        return __(':done von :total', ['done' => (int) $record->getAttribute('checked_items_count'), 'total' => $total]);
+        return __(':done von :total', ['done' => (int) $record->getAttribute('checked_items_count'), 'total' => $total]).$suffix;
     }
 
     public static function cancelAction(): Action

@@ -24,6 +24,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $repeat_every
  * @property int|null $reminder_minutes
  * @property string|null $reminder_text
+ * @property bool $blocks_following
+ * @property bool $allows_defect
  * @property int $position
  * @property Carbon|null $created_at
  * @property-read Property $property
@@ -43,6 +45,8 @@ class ChecklistItem extends Model
         'repeat_every',
         'reminder_minutes',
         'reminder_text',
+        'blocks_following',
+        'allows_defect',
         'position',
     ];
 
@@ -53,6 +57,8 @@ class ChecklistItem extends Model
             'target_minutes' => 'integer',
             'repeat_every' => 'integer',
             'reminder_minutes' => 'integer',
+            'blocks_following' => 'boolean',
+            'allows_defect' => 'boolean',
             'position' => 'integer',
         ];
     }

@@ -17,6 +17,8 @@ use ZipArchive;
  *   Fußleisten abstauben | alle 5            only every 5th cleaning
  *   Waschmaschine starten | erinnerung 90 min: Wäsche in den Trockner
  *                                            reminder 90 minutes after ticking
+ *   Waschmaschine starten | zuerst           later points stay locked until this one is done
+ *   Ladekabel vorhanden | mangel             the cleaner can report a defect right here
  *   // comment                               ignored
  *
  * Only reads, never writes: storing happens in ChecklistService::import().
@@ -24,7 +26,7 @@ use ZipArchive;
 class ChecklistImporter
 {
     /**
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, reminder_minutes: ?int, reminder_text: ?string, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, blocks_following: bool, allows_defect: bool, reminder_minutes: ?int, reminder_text: ?string, photo: ?string}>
      */
     public function fromFile(string $path, string $originalName): array
     {
@@ -40,7 +42,7 @@ class ChecklistImporter
     }
 
     /**
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, reminder_minutes: ?int, reminder_text: ?string, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, blocks_following: bool, allows_defect: bool, reminder_minutes: ?int, reminder_text: ?string, photo: ?string}>
      */
     public function fromZip(string $path): array
     {
@@ -105,7 +107,7 @@ class ChecklistImporter
 
     /**
      * @param  array<string, string>  $photos  lower-case file name => bytes
-     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, reminder_minutes: ?int, reminder_text: ?string, photo: ?string}>
+     * @return list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes: ?int, repeat_every: ?int, blocks_following: bool, allows_defect: bool, reminder_minutes: ?int, reminder_text: ?string, photo: ?string}>
      */
     public function parse(string $text, array $photos): array
     {
@@ -141,6 +143,8 @@ class ChecklistImporter
             $repeat = null;
             $reminderMinutes = null;
             $reminderText = null;
+            $blocks = false;
+            $defect = false;
 
             foreach ($parts as $part) {
                 if (preg_match('/^foto\s*:\s*(.+)$/iu', $part, $match)) {
@@ -156,6 +160,10 @@ class ChecklistImporter
                     $reminderText = isset($match[2]) && trim($match[2]) !== '' ? trim($match[2]) : null;
                 } elseif (preg_match('/^(?:alle|jede)\s+(\d{1,3})\.?(?:\s*(?:reinigungen|reinigung|mal))?$/iu', $part, $match)) {
                     $repeat = (int) $match[1];
+                } elseif (preg_match('/^(zuerst|zuerst\s+erledigen|stopp|sperrt)$/iu', $part)) {
+                    $blocks = true;
+                } elseif (preg_match('/^(mangel|mängel|mangel\s+melden|mängel\s+möglich|mangel\s+möglich|fehlmenge)$/iu', $part)) {
+                    $defect = true;
                 } elseif (preg_match('/^(foto\s*nötig|foto\s*pflicht|fotopflicht)$/iu', $part)) {
                     $requiresPhoto = true;
                 } elseif ($part !== '') {
@@ -176,6 +184,8 @@ class ChecklistImporter
                 'repeat_every' => $repeat,
                 'reminder_minutes' => $reminderMinutes,
                 'reminder_text' => $reminderText,
+                'blocks_following' => $blocks,
+                'allows_defect' => $defect,
                 'photo' => $photo,
             ];
         }

@@ -22,10 +22,15 @@ use Illuminate\Support\Carbon;
  * @property int|null $repeat_every
  * @property int|null $reminder_minutes
  * @property string|null $reminder_text
+ * @property bool $blocks_following
+ * @property bool $allows_defect
  * @property int $position
  * @property Carbon|null $checked_at
  * @property int|null $checked_by
  * @property string|null $photo_path
+ * @property string|null $defect_note
+ * @property string|null $defect_photo_path
+ * @property Carbon|null $defect_reported_at
  * @property-read Shift $shift
  * @property-read ChecklistItem|null $templateItem
  * @property-read User|null $checker
@@ -41,6 +46,9 @@ class ShiftChecklistItem extends Model
             'target_minutes' => 'integer',
             'repeat_every' => 'integer',
             'reminder_minutes' => 'integer',
+            'blocks_following' => 'boolean',
+            'allows_defect' => 'boolean',
+            'defect_reported_at' => 'datetime',
             'position' => 'integer',
             'checked_at' => 'datetime',
         ];
@@ -86,6 +94,19 @@ class ShiftChecklistItem extends Model
     public function isChecked(): bool
     {
         return $this->checked_at !== null;
+    }
+
+    public function hasDefect(): bool
+    {
+        return $this->defect_reported_at !== null;
+    }
+
+    /**
+     * Done for "Wohnung ist bereit": ticked with the required photo, or a defect reported instead.
+     */
+    public function isDone(): bool
+    {
+        return $this->hasDefect() || ($this->isChecked() && (! $this->requires_photo || $this->photo_path !== null));
     }
 
     public function hasReferencePhoto(): bool

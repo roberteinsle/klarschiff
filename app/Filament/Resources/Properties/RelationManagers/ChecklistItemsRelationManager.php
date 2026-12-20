@@ -116,6 +116,12 @@ class ChecklistItemsRelationManager extends RelationManager
                 ->label(__('Erinnerungstext'))
                 ->placeholder(__('z. B. Wäsche in den Trockner legen'))
                 ->maxLength(120),
+            Toggle::make('blocks_following')
+                ->label(__('Zuerst erledigen'))
+                ->helperText(__('Alle Punkte danach bleiben gesperrt, bis dieser erledigt ist, z. B. „Waschmaschine starten“.')),
+            Toggle::make('allows_defect')
+                ->label(__('Mangel melden möglich'))
+                ->helperText(__('Die Reinigungskraft kann hier direkt einen Mangel melden, mit Text und Foto, z. B. „Ladekabel defekt“.')),
         ]);
     }
 
@@ -140,6 +146,8 @@ class ChecklistItemsRelationManager extends RelationManager
                         Duration::format($record->target_minutes),
                         $record->repeat_every ? __('jede :n. Reinigung', ['n' => $record->repeat_every]) : null,
                         $record->reminder_minutes ? __('Erinnerung nach :time', ['time' => Duration::format($record->reminder_minutes)]) : null,
+                        $record->blocks_following ? __('zuerst erledigen') : null,
+                        $record->allows_defect ? __('Mangel melden') : null,
                     ],
                 ),
                 TextColumn::make('position')->label('#')->width('3rem')->visibleFrom(MobileSummary::BREAKPOINT),
@@ -161,6 +169,8 @@ class ChecklistItemsRelationManager extends RelationManager
                     ->placeholder(__('immer'))
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 IconColumn::make('requires_photo')->label(__('Foto nötig'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('blocks_following')->label(__('Zuerst'))->tooltip(__('Zuerst erledigen: sperrt die folgenden Punkte'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
+                IconColumn::make('allows_defect')->label(__('Mangel'))->tooltip(__('Mangel melden möglich'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('target_minutes')
                     ->label(__('Sollzeit'))
                     ->formatStateUsing(fn (?int $state): ?string => Duration::format($state))
@@ -260,7 +270,7 @@ class ChecklistItemsRelationManager extends RelationManager
             ->color('gray')
             ->visible(fn (): bool => static::actor()->can('update', $this->property()))
             ->modalHeading(__('Checkliste importieren'))
-            ->modalDescription(new HtmlString(e(__('Textdatei mit einem Punkt je Zeile, „# Abschnitt“ für Überschriften. Fotos: als ZIP mit Textdatei und Bildern, im Punkt „| foto: datei.jpg“. Details im Handbuch.'))))
+            ->modalDescription(new HtmlString(e(__('Textdatei mit einem Punkt je Zeile, „# Abschnitt“ für Überschriften. Fotos: als ZIP mit Textdatei und Bildern, im Punkt „| foto: datei.jpg“, „| zuerst“ sperrt die folgenden Punkte, „| mangel“ erlaubt eine Mängelmeldung, „| erinnerung 90 min: Text“ erinnert nach dem Abhaken. Details im Handbuch.'))))
             ->schema([
                 FileUpload::make('file')
                     ->label(__('Datei (.txt oder .zip)'))

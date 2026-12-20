@@ -95,6 +95,15 @@ class ChecklistItemsRelationManager extends RelationManager
                 ->minValue(1)
                 ->maxValue(ChecklistService::MAX_MINUTES)
                 ->suffix(__('Min.')),
+            TextInput::make('repeat_every')
+                ->label(__('Nur jede n-te Reinigung'))
+                ->helperText(__('Leer = bei jeder Reinigung. 5 = nur bei jeder 5. Reinigung des Mietobjekts, z. B. für Grundreinigungen.'))
+                ->numeric()
+                ->integer()
+                ->minValue(2)
+                ->maxValue(ChecklistService::MAX_REPEAT)
+                ->prefix(__('jede'))
+                ->suffix(__('. Reinigung')),
         ]);
     }
 
@@ -117,6 +126,7 @@ class ChecklistItemsRelationManager extends RelationManager
                         $record->reference_photo_path ? __('mit Referenzfoto') : null,
                         $record->requires_photo ? __('Foto nötig') : null,
                         Duration::format($record->target_minutes),
+                        $record->repeat_every ? __('jede :n. Reinigung', ['n' => $record->repeat_every]) : null,
                     ],
                 ),
                 TextColumn::make('position')->label('#')->width('3rem')->visibleFrom(MobileSummary::BREAKPOINT),
@@ -128,6 +138,11 @@ class ChecklistItemsRelationManager extends RelationManager
                     ->label(__('Foto'))
                     ->state(fn (ChecklistItem $record): ?string => $record->reference_photo_path ? route('checklist-items.photo', $record) : null)
                     ->imageHeight(40)
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('repeat_every')
+                    ->label(__('Intervall'))
+                    ->formatStateUsing(fn (?int $state): ?string => $state ? __('jede :n.', ['n' => $state]) : null)
+                    ->placeholder(__('immer'))
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 IconColumn::make('requires_photo')->label(__('Foto nötig'))->boolean()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('target_minutes')

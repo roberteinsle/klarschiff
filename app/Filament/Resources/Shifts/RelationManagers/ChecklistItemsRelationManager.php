@@ -43,7 +43,9 @@ class ChecklistItemsRelationManager extends RelationManager
                     ],
                 ),
                 TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
-                TextColumn::make('title')->label(__('Punkt'))->wrap()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('title')->label(__('Punkt'))->wrap()
+                    ->description(fn (ShiftChecklistItem $record): ?string => $record->repeat_every ? __('nur jede :n. Reinigung', ['n' => $record->repeat_every]) : null)
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('target_minutes')
                     ->label(__('Sollzeit'))
                     ->formatStateUsing(fn (?int $state): ?string => Duration::format($state))

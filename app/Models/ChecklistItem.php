@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $reference_photo_path
  * @property bool $requires_photo
  * @property int|null $target_minutes
+ * @property int|null $repeat_every
  * @property int $position
  * @property Carbon|null $created_at
  * @property-read Property $property
@@ -37,6 +38,7 @@ class ChecklistItem extends Model
         'reference_photo_path',
         'requires_photo',
         'target_minutes',
+        'repeat_every',
         'position',
     ];
 
@@ -45,8 +47,18 @@ class ChecklistItem extends Model
         return [
             'requires_photo' => 'boolean',
             'target_minutes' => 'integer',
+            'repeat_every' => 'integer',
             'position' => 'integer',
         ];
+    }
+
+    /**
+     * Whether the point belongs to the given cleaning of the property (1 = first).
+     * Points without interval belong to every cleaning.
+     */
+    public function isDueInCleaning(int $number): bool
+    {
+        return $this->repeat_every === null || $this->repeat_every < 2 || $number % $this->repeat_every === 0;
     }
 
     /** @return BelongsTo<Company, $this> */

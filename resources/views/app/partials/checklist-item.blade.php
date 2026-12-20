@@ -9,7 +9,7 @@
     $minutes = \App\Support\Duration::format($item->target_minutes);
     $canReport = $item->allows_defect && ! $completed && $gate === null;
 @endphp
-<li id="punkt-{{ $item->id }}" class="checklist-row {{ $gate ? 'checklist-locked' : '' }}" data-checklist-item data-open="{{ $item->isDone() ? '0' : '1' }}">
+<li id="punkt-{{ $item->id }}" class="checklist-row {{ $gate ? 'checklist-locked' : '' }}" data-checklist-item data-item="{{ $item->id }}" data-open="{{ $item->isDone() ? '0' : '1' }}">
     <div class="flex items-start gap-3 px-4 py-3">
         @if ($completed || $gate)
             <span class="check {{ $checked ? 'check-on' : '' }}" aria-hidden="true">@if ($gate && ! $checked)<span class="text-[13px]">🔒</span>@endif</span>
@@ -39,17 +39,18 @@
             </form>
         @endif
     </div>
-    @if ($item->hint || $reference || $photo || $minutes || $item->repeat_every || $item->blocks_following || $gate || $defect || $canReport)
+    @if ($item->hint || $reference || $photo || $minutes || $item->repeat_every || $item->reminder_minutes || $item->blocks_following || $gate || $defect || $canReport)
         <div class="space-y-2 pb-3 pl-[56px] pr-4">
             @if ($gate)
                 <p class="text-[14px] font-semibold text-navy">{{ __('Gesperrt: erst „:gate“ erledigen.', ['gate' => $gate->title]) }}</p>
             @elseif ($item->blocks_following && ! $item->isDone() && ! $completed)
                 <p class="badge badge-gate">{{ __('Zuerst erledigen, dann geht es weiter') }}</p>
             @endif
-            @if ($minutes || $item->repeat_every)
+            @if ($minutes || $item->repeat_every || $item->reminder_minutes)
                 <p class="text-[14px] tabular-nums text-muted">{{ collect([
                     $minutes ? __('ca. :time', ['time' => $minutes]) : null,
                     $item->repeat_every ? __('nur jede :n. Reinigung', ['n' => $item->repeat_every]) : null,
+                    $item->reminder_minutes ? __('Erinnerung nach :time', ['time' => \App\Support\Duration::format($item->reminder_minutes)]) : null,
                 ])->filter()->join(' · ') }}</p>
             @endif
             @if ($item->hint)

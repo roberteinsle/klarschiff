@@ -20,6 +20,8 @@ use Illuminate\Support\Carbon;
  * @property bool $requires_photo
  * @property int|null $target_minutes
  * @property int|null $repeat_every
+ * @property int|null $reminder_minutes
+ * @property string|null $reminder_text
  * @property bool $blocks_following
  * @property bool $allows_defect
  * @property int $position
@@ -43,12 +45,32 @@ class ShiftChecklistItem extends Model
             'requires_photo' => 'boolean',
             'target_minutes' => 'integer',
             'repeat_every' => 'integer',
+            'reminder_minutes' => 'integer',
             'blocks_following' => 'boolean',
             'allows_defect' => 'boolean',
             'defect_reported_at' => 'datetime',
             'position' => 'integer',
             'checked_at' => 'datetime',
         ];
+    }
+
+    /**
+     * When the reminder of this point is due: the time it was ticked plus the
+     * reminder minutes. Null while the point is open or has no reminder.
+     */
+    public function reminderDueAt(): ?Carbon
+    {
+        if ($this->reminder_minutes === null || $this->checked_at === null) {
+            return null;
+        }
+
+        return $this->checked_at->copy()->addMinutes($this->reminder_minutes);
+    }
+
+    /** What the reminder says; falls back to the point itself. */
+    public function reminderLabel(): string
+    {
+        return $this->reminder_text ?? __('Erinnerung: :title', ['title' => $this->title]);
     }
 
     /** @return BelongsTo<Shift, $this> */

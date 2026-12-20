@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Http\Responses\PasskeyLoginResponse;
+use App\Mcp\McpAccess;
 use App\Models\ChecklistItem;
 use App\Models\Company;
 use App\Models\LegalSetting;
 use App\Models\MailSetting;
+use App\Models\McpToken;
 use App\Models\Property;
 use App\Models\Shift;
 use App\Models\User;
@@ -27,11 +29,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PasskeyLoginResponseContract::class, PasskeyLoginResponse::class);
+        $this->app->scoped(McpAccess::class);
     }
 
     public function boot(): void
     {
-        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class, ChecklistItem::class] as $model) {
+        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class, ChecklistItem::class, McpToken::class] as $model) {
             $model::observe(ActivityObserver::class);
         }
 
@@ -74,6 +77,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('checklist-photo', function (Request $request) {
             return Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
+        });
+
+        // MCP: per token (hashed, the plain value never becomes a cache key) and per IP.
+        RateLimiter::for('mcp', function (Request $request) {
+            return [
+                Limit::perMinute(60)->by('mcp-token:'.hash('sha256', (string) $request->bearerToken())),
+                Limit::perMinute(120)->by('mcp-ip:'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('magic-link-redeem', function (Request $request) {

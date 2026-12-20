@@ -179,6 +179,115 @@ class ChecklistService
         return $this->storeRows($property, $rows, $replace);
     }
 
+    /**
+     * Adds a point and puts it at the given place (1 = first). Without a place it goes to the end.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function insertAt(User $actor, Property $property, array $data, ?int $position): ChecklistItem
+    {
+        return DB::transaction(function () use ($actor, $property, $data, $position): ChecklistItem {
+            $item = $this->create($actor, $property, $data);
+
+            if ($position !== null) {
+                $this->moveTo($actor, $item, $position);
+            }
+
+            return $item->refresh();
+        });
+    }
+
+    /**
+     * Moves a point to the given place (1 = first, beyond the end = last). Positions are renumbered 1..n.
+     */
+    public function moveTo(User $actor, ChecklistItem $item, int $position): void
+    {
+        if (! $actor->can('update', $item)) {
+            throw new AuthorizationException;
+        }
+
+        $this->reorder($actor, $item->property, $this->orderWithMoved($item, $position));
+    }
+
+    /**
+     * The ids of the property's points in order, with the point moved to the given place.
+     *
+     * @return list<int>
+     */
+    public function orderWithMoved(ChecklistItem $item, int $position): array
+    {
+        $ids = array_values(array_filter(
+            $item->property->checklistItems()->pluck('id')->all(),
+            fn (int $id): bool => $id !== $item->getKey(),
+        ));
+        $index = max(0, min(count($ids), $position - 1));
+        array_splice($ids, $index, 0, [$item->getKey()]);
+
+        return $ids;
+    }
+
+    /**
+     * Replaces the whole checklist, e.g. with a list read by ChecklistImporter::parse().
+     * A new point with the same section and text as an old one keeps its reference
+     * photo. Returns the number of points and of kept photos.
+     *
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, blocks_following?: bool, allows_defect?: bool, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
+     * @return array{items: int, photos_kept: int}
+     */
+    public function replace(User $actor, Property $property, array $rows): array
+    {
+        $this->authorizeProperty($actor, $property);
+
+        $photos = $this->photosByKey($property);
+        $kept = 0;
+
+        foreach ($rows as $i => $row) {
+            $path = $photos[self::matchKey($row['section'], $row['title'])] ?? null;
+
+            if ($row['photo'] === null && $path !== null && $this->disk()->exists($path)) {
+                $rows[$i]['photo'] = $this->disk()->get($path);
+                $kept++;
+            }
+        }
+
+        return ['items' => $this->import($actor, $property, $rows, true), 'photos_kept' => $kept];
+    }
+
+    /**
+     * Reference photo paths of the property's points, keyed like matchKey().
+     *
+     * @return array<string, string>
+     */
+    public function photosByKey(Property $property): array
+    {
+        return $property->checklistItems()
+            ->whereNotNull('reference_photo_path')
+            ->get()
+            ->mapWithKeys(fn (ChecklistItem $item): array => [self::matchKey($item->section, $item->title) => (string) $item->reference_photo_path])
+            ->all();
+    }
+
+    /**
+     * Section and text, case and spacing ignored: how a replaced point finds its old photo.
+     */
+    public static function matchKey(?string $section, string $title): string
+    {
+        $normalize = fn (?string $value): string => mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) $value)));
+
+        return $normalize($section)."\n".$normalize($title);
+    }
+
+    /**
+     * Checks a point's data like create() and update() do, without saving.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function validate(array $data, string $prefix = ''): array
+    {
+        return $this->validItem($data, $prefix);
+    }
+
     // ---------------------------------------------------------------------
     // Shift
     // ---------------------------------------------------------------------

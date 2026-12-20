@@ -49,6 +49,7 @@ class ActivityLogResource extends Resource
                         $record->user->name ?? __('System'),
                         static::actor()->isSuperAdmin() ? $record->company?->name : null,
                         static::changedFields($record->getAttribute('changes')),
+                        $record->description,
                     ],
                 ),
                 TextColumn::make('created_at')
@@ -66,6 +67,10 @@ class ActivityLogResource extends Resource
                 TextColumn::make('company.name')
                     ->label(__('Firma'))
                     ->visible(fn (): bool => static::actor()->isSuperAdmin())
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('description')
+                    ->label(__('Hinweis'))
+                    ->wrap()
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('changes')
                     ->label(__('Änderungen'))

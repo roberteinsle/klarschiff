@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ChecklistItem;
 use Illuminate\Validation\ValidationException;
 use ZipArchive;
 
@@ -22,6 +23,7 @@ use ZipArchive;
  *   // comment                               ignored
  *
  * Only reads, never writes: storing happens in ChecklistService::import().
+ * format() writes points back in this format (photos excepted).
  */
 class ChecklistImporter
 {
@@ -199,6 +201,54 @@ class ChecklistImporter
         }
 
         return $rows;
+    }
+
+    /**
+     * Writes points in the import format, so parse() reads them back the same way.
+     * Reference photos are left out (they stay with the point, see ChecklistService::replace()).
+     *
+     * @param  iterable<ChecklistItem>  $items  in order
+     */
+    public function format(iterable $items): string
+    {
+        $lines = [];
+        $section = null;
+
+        foreach ($items as $item) {
+            if ($item->section !== $section) {
+                $section = $item->section;
+                $lines[] = $lines === [] ? '# '.($section ?? '') : "\n# ".($section ?? '');
+            }
+
+            $parts = [str_replace('|', '/', $item->title)];
+            foreach (preg_split('/\R/u', (string) $item->hint) ?: [] as $hint) {
+                if (trim($hint) !== '') {
+                    $parts[] = trim(str_replace('|', '/', $hint));
+                }
+            }
+            if ($item->requires_photo) {
+                $parts[] = 'foto nötig';
+            }
+            if ($item->target_minutes !== null) {
+                $parts[] = $item->target_minutes.' min';
+            }
+            if ($item->repeat_every !== null) {
+                $parts[] = 'alle '.$item->repeat_every;
+            }
+            if ($item->reminder_minutes !== null) {
+                $parts[] = 'erinnerung '.$item->reminder_minutes.' min'.($item->reminder_text !== null ? ': '.$item->reminder_text : '');
+            }
+            if ($item->blocks_following) {
+                $parts[] = 'zuerst';
+            }
+            if ($item->allows_defect) {
+                $parts[] = 'mangel';
+            }
+
+            $lines[] = implode(' | ', $parts);
+        }
+
+        return implode("\n", $lines)."\n";
     }
 
     /**

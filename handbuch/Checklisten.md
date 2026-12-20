@@ -22,6 +22,7 @@ Jeder Punkt hat:
 | Mangel melden möglich | Die Reinigungskraft kann an diesem Punkt direkt einen Mangel melden, mit Text und optional Foto, siehe [Mängel an einem Punkt](#mängel-an-einem-punkt). |
 
 - **Reihenfolge:** Die Pfeile **Nach oben** und **Nach unten** in jeder Zeile verschieben einen Punkt um einen Platz. Für größere Umbauten das Symbol über der Tabelle antippen und die Punkte mit der Maus an ihren Platz ziehen. Neue Punkte stehen am Ende.
+- **Mit Claude bearbeiten:** Über den [MCP-Server](MCP.md) kann ein KI-Assistent wie Claude Punkte hinzufügen, ändern, verschieben, löschen oder die ganze Liste ersetzen.
 - **Von Mietobjekt übernehmen:** kopiert die Checkliste eines anderen Mietobjekts derselben Firma samt Fotos. So reicht eine gemeinsame Grundliste, die je Wohnung ergänzt wird. Mit „Bisherige Punkte ersetzen“ wird die vorhandene Liste vorher gelöscht.
 - **Änderungen** an der Checkliste gelten für alle Schichten, in denen noch nichts abgehakt ist, auch für schon geöffnete. Sobald die Reinigungskraft den ersten Punkt abhakt, behält die Schicht ihre Punkte.
 

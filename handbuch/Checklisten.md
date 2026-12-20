@@ -16,10 +16,22 @@ Jeder Punkt hat:
 | Referenzfoto | Optional. Zeigt, wie es nachher aussehen soll (JPEG, PNG oder WebP, bis 8 MB). Die Reinigungskraft sieht es als Kachel und kann es vergrößern. |
 | Foto nötig | Der Punkt lässt sich nur mit einem Foto vom Ergebnis abhaken, z. B. vom fertigen Bad. Das Foto steht mit Uhrzeit an der Schicht (Protokoll). |
 | Sollzeit | Optional, 1 bis 600 Minuten: Richtwert, wie lange der Punkt dauern soll. Die Tabelle zeigt die Summe für die ganze Liste. |
+| Nur jede n-te Reinigung | Optional, 2 bis 100. Leer heißt: bei jeder Reinigung. Mit 5 erscheint der Punkt nur bei jeder 5. Reinigung des Mietobjekts (5., 10., 15. …), siehe [Intervall-Aufgaben](#intervall-aufgaben). |
 
 - **Reihenfolge:** Die Pfeile **Nach oben** und **Nach unten** in jeder Zeile verschieben einen Punkt um einen Platz. Für größere Umbauten das Symbol über der Tabelle antippen und die Punkte mit der Maus an ihren Platz ziehen. Neue Punkte stehen am Ende.
 - **Von Mietobjekt übernehmen:** kopiert die Checkliste eines anderen Mietobjekts derselben Firma samt Fotos. So reicht eine gemeinsame Grundliste, die je Wohnung ergänzt wird. Mit „Bisherige Punkte ersetzen“ wird die vorhandene Liste vorher gelöscht.
 - **Änderungen** an der Checkliste gelten für alle Schichten, in denen noch nichts abgehakt ist, auch für schon geöffnete. Sobald die Reinigungskraft den ersten Punkt abhakt, behält die Schicht ihre Punkte.
+
+## Intervall-Aufgaben
+
+Manche Arbeiten sind nicht bei jeder Reinigung nötig, etwa Fußleisten abstauben, Kühlschrank abtauen oder Fenster außen putzen. Dafür bekommt der Punkt im Feld **Nur jede n-te Reinigung** eine Zahl.
+
+- **Gezählt** werden die fertig gemeldeten Reinigungen des Mietobjekts („Wohnung ist bereit“). Die nächste Reinigung ist die Anzahl plus eins. Bei 5 erscheint der Punkt in der 5., 10., 15. Reinigung usw.
+- **Abgesagte oder nicht fertig gemeldete Schichten zählen nicht.** Fällt eine Reinigung aus, verschiebt sich der Punkt also nur, er geht nicht verloren.
+- **Wer gerade reinigt, ist egal:** Die Zählung gilt für das Mietobjekt, nicht für die Reinigungskraft.
+- Die Reinigungskraft sieht Intervall-Punkte nur in der Schicht, in der sie dran sind, mit dem Zusatz „nur jede 5. Reinigung“. In allen anderen Schichten stehen sie nicht in der Liste und zählen nicht bei „12 von 40 erledigt“ mit.
+- Die Zahl wird beim Öffnen der Checkliste bestimmt und bis zum ersten Häkchen bei jedem Öffnen neu geprüft. Wird in der Zwischenzeit eine andere Reinigung desselben Mietobjekts fertig gemeldet, passt sich die Liste noch an.
+- In der Tabelle der Checkliste zeigt die Spalte **Intervall** „jede 5.“ oder „immer“.
 
 ## Checkliste importieren
 
@@ -32,6 +44,7 @@ Statt jeden Punkt einzeln anzulegen, lässt sich eine Liste aus einer Datei einl
 Arbeitsflächen und Spüle reinigen
 Besteck zählen | Soll: je 4 Messer, Gabeln, Löffel | 5 min
 Besteckschublade einräumen | wie auf dem Foto | foto: besteck.jpg
+Kühlschrank abtauen | jede 10. Reinigung | 20 min
 
 # Bad
 Bad nach der Reinigung fotografieren | foto nötig
@@ -39,7 +52,7 @@ Bad nach der Reinigung fotografieren | foto nötig
 ```
 
 - `# Name` beginnt einen Abschnitt.
-- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, `15 min` setzt die Sollzeit, alles andere wird zum Hinweis.
+- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, `15 min` setzt die Sollzeit, `alle 5` oder `jede 5. Reinigung` macht den Punkt zur Intervall-Aufgabe, alles andere wird zum Hinweis.
 - Leere Zeilen werden übersprungen, ein `-` am Zeilenanfang ist erlaubt.
 
 **ZIP-Datei (.zip):** genau eine Textdatei wie oben plus die Fotos (JPEG, PNG, WebP). Der Dateiname im Punkt muss zum Foto passen, Groß- und Kleinschreibung egal, Ordner im ZIP spielen keine Rolle.
@@ -53,6 +66,7 @@ Eine erfundene Beispiel-Liste liegt in `database/seeders/data/beispiel-checklist
 Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Klarschiff übernimmt dabei die aktuelle Checkliste des Mietobjekts in die Schicht; bis zum ersten Häkchen wird sie bei jedem Öffnen aktualisiert.
 
 - **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“.
+- **Intervall-Aufgaben** erscheinen nur in der Reinigung, in der sie dran sind, mit dem Zusatz „nur jede 5. Reinigung“.
 - **Sollzeiten** stehen klein unter dem Punkt („ca. 5 Min.“), die Summe oben neben der Uhrzeit („Richtwert 2 Std.“). Die tatsächliche Dauer erfasst Klarschiff noch nicht.
 - **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
 - **Referenzfotos** stehen als Kachel unter dem Punkt; Tippen zeigt sie groß.

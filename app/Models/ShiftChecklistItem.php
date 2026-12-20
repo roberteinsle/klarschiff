@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $hint
  * @property bool $requires_photo
  * @property int|null $target_minutes
+ * @property int|null $repeat_every
  * @property int $position
  * @property Carbon|null $checked_at
  * @property int|null $checked_by
@@ -36,6 +37,7 @@ class ShiftChecklistItem extends Model
         return [
             'requires_photo' => 'boolean',
             'target_minutes' => 'integer',
+            'repeat_every' => 'integer',
             'position' => 'integer',
             'checked_at' => 'datetime',
         ];

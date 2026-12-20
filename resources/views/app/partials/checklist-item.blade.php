@@ -32,10 +32,13 @@
             </form>
         @endif
     </div>
-    @if ($item->hint || $reference || $photo || $minutes)
+    @if ($item->hint || $reference || $photo || $minutes || $item->repeat_every)
         <div class="space-y-2 pb-3 pl-[56px] pr-4">
-            @if ($minutes)
-                <p class="text-[14px] tabular-nums text-muted">{{ __('ca. :time', ['time' => $minutes]) }}</p>
+            @if ($minutes || $item->repeat_every)
+                <p class="text-[14px] tabular-nums text-muted">{{ collect([
+                    $minutes ? __('ca. :time', ['time' => $minutes]) : null,
+                    $item->repeat_every ? __('nur jede :n. Reinigung', ['n' => $item->repeat_every]) : null,
+                ])->filter()->join(' · ') }}</p>
             @endif
             @if ($item->hint)
                 <p class="whitespace-pre-line text-[14px] text-muted">{{ $item->hint }}</p>

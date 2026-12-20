@@ -48,6 +48,13 @@ function itemData(array $overrides = []): array
     return ['section' => 'Küche', 'title' => 'Arbeitsflächen abwischen', 'hint' => null, 'requires_photo' => false, ...$overrides];
 }
 
+/** Completes n earlier cleanings of the property. */
+function completeCleanings(Property $property, User $cleaner, int $count): void
+{
+    Shift::factory()->count($count)->forProperty($property)->assignedTo($cleaner)->create()
+        ->each(fn (Shift $shift) => $shift->forceFill(['completed_at' => now()->subDay(), 'completed_by' => $cleaner->id])->save());
+}
+
 describe('template', function () {
     it('appends points in order and logs them', function () {
         $a = $this->service->create($this->companyAdmin, $this->property, itemData());
@@ -411,5 +418,96 @@ describe('working through a shift', function () {
             ->get(route('app.home'))
             ->assertOk()
             ->assertSee(route('app.checklist.show', $this->shift));
+    });
+});
+
+describe('interval points', function () {
+    beforeEach(function () {
+        $this->service->create($this->companyAdmin, $this->property, itemData());
+        $this->baseboards = $this->service->create($this->companyAdmin, $this->property, itemData(['section' => 'Böden', 'title' => 'Fußleisten abstauben', 'repeat_every' => 3]));
+    });
+
+    it('stores the interval and validates it', function () {
+        expect($this->baseboards->repeat_every)->toBe(3);
+
+        expect(fn () => $this->service->create($this->companyAdmin, $this->property, itemData(['repeat_every' => 1])))->toThrow(ValidationException::class)
+            ->and(fn () => $this->service->create($this->companyAdmin, $this->property, itemData(['repeat_every' => 101])))->toThrow(ValidationException::class)
+            ->and(fn () => $this->service->create($this->companyAdmin, $this->property, itemData(['repeat_every' => 'jede'])))->toThrow(ValidationException::class);
+    });
+
+    it('leaves interval points out of the other cleanings', function () {
+        // First cleaning of the property.
+        $this->service->start($this->cleaner, $this->shift);
+
+        expect($this->shift->checklistItems()->pluck('title')->all())->toBe(['Arbeitsflächen abwischen']);
+    });
+
+    it('adds interval points to every n-th cleaning', function () {
+        completeCleanings($this->property, $this->cleaner, 2);
+
+        $this->actingAs($this->cleaner)
+            ->get(route('app.checklist.show', $this->shift))
+            ->assertOk()
+            ->assertSee('Fußleisten abstauben')
+            ->assertSee('nur jede 3. Reinigung')
+            ->assertSee('0 von 2 erledigt');
+
+        expect($this->shift->checklistItems()->where('title', 'Fußleisten abstauben')->sole()->repeat_every)->toBe(3);
+    });
+
+    it('counts only completed cleanings of the same property', function () {
+        completeCleanings($this->second, $this->cleaner, 2);
+        Shift::factory()->count(2)->forProperty($this->property)->assignedTo($this->cleaner)->create();
+
+        expect($this->service->cleaningNumber($this->shift))->toBe(1);
+
+        completeCleanings($this->property, $this->cleaner, 5);
+        expect($this->service->cleaningNumber($this->shift))->toBe(6);
+
+        $this->service->start($this->cleaner, $this->shift);
+        expect($this->shift->checklistItems()->count())->toBe(2);
+    });
+
+    it('updates an opened shift until the first tick when the number changes', function () {
+        completeCleanings($this->property, $this->cleaner, 1);
+        $this->service->start($this->cleaner, $this->shift);
+        expect($this->shift->checklistItems()->count())->toBe(1);
+
+        // Another cleaning is reported ready in the meantime: this is now the 3rd.
+        completeCleanings($this->property, $this->cleaner, 1);
+        $this->service->start($this->cleaner, $this->shift);
+        expect($this->shift->checklistItems()->count())->toBe(2);
+    });
+
+    it('reads the interval from an import file', function () {
+        $rows = app(ChecklistImporter::class)->parse("Fußleisten abstauben | alle 5\nKühlschrank abtauen | jede 10. Reinigung | 20 min\nBetten beziehen", []);
+
+        expect(array_column($rows, 'repeat_every'))->toBe([5, 10, null])
+            ->and($rows[1]['target_minutes'])->toBe(20)
+            ->and($rows[1]['hint'])->toBeNull();
+
+        $this->service->import($this->companyAdmin, $this->second, $rows, replace: false);
+        expect($this->second->checklistItems()->pluck('repeat_every')->all())->toBe([5, 10, null]);
+    });
+
+    it('rejects an interval of 1 in an import file', function () {
+        $rows = app(ChecklistImporter::class)->parse('Fußleisten abstauben | alle 1', []);
+        $this->service->import($this->companyAdmin, $this->second, $rows, replace: false);
+    })->throws(ValidationException::class);
+
+    it('copies the interval to another property', function () {
+        $this->service->copyFrom($this->companyAdmin, $this->second, $this->property, replace: true);
+
+        expect($this->second->checklistItems()->pluck('repeat_every')->all())->toBe([null, 3]);
+    });
+
+    it('sets the interval in the admin', function () {
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ChecklistItemsRelationManager::class, ['ownerRecord' => $this->property, 'pageClass' => EditProperty::class])
+            ->assertSee('jede 3.')
+            ->callTableAction('create', data: ['section' => 'Küche', 'title' => 'Kühlschrank abtauen', 'repeat_every' => 10])
+            ->assertHasNoTableActionErrors();
+
+        expect($this->property->checklistItems()->where('title', 'Kühlschrank abtauen')->sole()->repeat_every)->toBe(10);
     });
 });

@@ -24,7 +24,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ChecklistService
 {
-    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes'];
+    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes', 'repeat_every'];
+
+    /** Largest interval: "every 100th cleaning". */
+    public const MAX_REPEAT = 100;
 
     public const MAX_MINUTES = 600;
 
@@ -147,6 +150,7 @@ class ChecklistService
             'hint' => $item->hint,
             'requires_photo' => $item->requires_photo,
             'target_minutes' => $item->target_minutes,
+            'repeat_every' => $item->repeat_every,
             'photo' => $item->reference_photo_path !== null && $this->disk()->exists($item->reference_photo_path)
                 ? $this->disk()->get($item->reference_photo_path)
                 : null,
@@ -158,7 +162,7 @@ class ChecklistService
     /**
      * Imports points read by ChecklistImporter. Returns the number of imported points.
      *
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, photo: ?string}>  $rows
      */
     public function import(User $actor, Property $property, array $rows, bool $replace): int
     {
@@ -180,6 +184,9 @@ class ChecklistService
      * Until the first point is ticked, the copy follows the template (e.g. a
      * checklist imported after the cleaner first looked). From then on later
      * edits of the template no longer change this cleaning.
+     *
+     * Interval points (repeat_every = n) are only copied into every n-th
+     * cleaning of the property, see cleaningNumber().
      */
     public function start(User $cleaner, Shift $shift): Shift
     {
@@ -196,7 +203,10 @@ class ChecklistService
                 return;
             }
 
-            $template = $locked->property->checklistItems()->get();
+            $number = $this->cleaningNumber($locked);
+            $template = $locked->property->checklistItems()->get()
+                ->filter(fn (ChecklistItem $item): bool => $item->isDueInCleaning($number))
+                ->values();
 
             if ($locked->checklist_started_at !== null && $this->signature($template) === $this->signature($locked->checklistItems()->get())) {
                 return;
@@ -216,6 +226,7 @@ class ChecklistService
                     'hint' => $item->hint,
                     'requires_photo' => $item->requires_photo,
                     'target_minutes' => $item->target_minutes,
+                    'repeat_every' => $item->repeat_every,
                     'position' => ++$position,
                 ])->save();
             }
@@ -224,6 +235,20 @@ class ChecklistService
         });
 
         return $shift->refresh();
+    }
+
+    /**
+     * Which cleaning of the property this shift is: the completed cleanings of
+     * the property plus one. Cancelled or unfinished shifts do not count, so an
+     * interval point is not lost when a shift falls through.
+     */
+    public function cleaningNumber(Shift $shift): int
+    {
+        return Shift::query()
+            ->where('property_id', $shift->property_id)
+            ->whereNotNull('completed_at')
+            ->whereKeyNot($shift->getKey())
+            ->count() + 1;
     }
 
     /**
@@ -250,6 +275,7 @@ class ChecklistService
             $item->hint,
             $item->requires_photo,
             $item->target_minutes,
+            $item->repeat_every,
         ])->values()->all()));
     }
 
@@ -372,6 +398,7 @@ class ChecklistService
             'reference_photo_path' => ['nullable', 'string', 'max:255', 'not_regex:/\.\./', 'regex:/^'.$directory.'\/[A-Za-z0-9._\/-]+$/'],
             'requires_photo' => ['nullable', 'boolean'],
             'target_minutes' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_MINUTES],
+            'repeat_every' => ['nullable', 'integer', 'min:2', 'max:'.self::MAX_REPEAT],
         ], [], [
             'section' => $prefix.__('Abschnitt'),
             'title' => $prefix.__('Punkt'),
@@ -379,6 +406,7 @@ class ChecklistService
             'reference_photo_path' => $prefix.__('Referenzfoto'),
             'requires_photo' => $prefix.__('Foto nötig'),
             'target_minutes' => $prefix.__('Sollzeit'),
+            'repeat_every' => $prefix.__('Nur jede n-te Reinigung'),
         ])->validate();
 
         return [
@@ -388,11 +416,12 @@ class ChecklistService
             'reference_photo_path' => $valid['reference_photo_path'] ?? null,
             'requires_photo' => (bool) ($valid['requires_photo'] ?? false),
             'target_minutes' => isset($valid['target_minutes']) ? (int) $valid['target_minutes'] : null,
+            'repeat_every' => isset($valid['repeat_every']) ? (int) $valid['repeat_every'] : null,
         ];
     }
 
     /**
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, photo: ?string}>  $rows
      */
     private function storeRows(Property $property, array $rows, bool $replace): int
     {
@@ -426,6 +455,7 @@ class ChecklistService
                         'reference_photo_path' => $path,
                         'requires_photo' => $row['requires_photo'],
                         'target_minutes' => $row['target_minutes'] ?? null,
+                        'repeat_every' => $row['repeat_every'] ?? null,
                     ]);
                     $item->forceFill([
                         'company_id' => $property->company_id,

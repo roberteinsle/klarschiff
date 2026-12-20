@@ -5,7 +5,7 @@
     $photo = $item->photo_path ? route('app.checklist.photo', [$shift, $item]) : null;
     $minutes = \App\Support\Duration::format($item->target_minutes);
 @endphp
-<li id="punkt-{{ $item->id }}" class="checklist-row" data-checklist-item>
+<li id="punkt-{{ $item->id }}" class="checklist-row" data-checklist-item data-item="{{ $item->id }}">
     <div class="flex items-start gap-3 px-4 py-3">
         @if ($completed)
             <span class="check {{ $checked ? 'check-on' : '' }}" aria-hidden="true"></span>
@@ -32,12 +32,13 @@
             </form>
         @endif
     </div>
-    @if ($item->hint || $reference || $photo || $minutes || $item->repeat_every)
+    @if ($item->hint || $reference || $photo || $minutes || $item->repeat_every || $item->reminder_minutes)
         <div class="space-y-2 pb-3 pl-[56px] pr-4">
-            @if ($minutes || $item->repeat_every)
+            @if ($minutes || $item->repeat_every || $item->reminder_minutes)
                 <p class="text-[14px] tabular-nums text-muted">{{ collect([
                     $minutes ? __('ca. :time', ['time' => $minutes]) : null,
                     $item->repeat_every ? __('nur jede :n. Reinigung', ['n' => $item->repeat_every]) : null,
+                    $item->reminder_minutes ? __('Erinnerung nach :time', ['time' => \App\Support\Duration::format($item->reminder_minutes)]) : null,
                 ])->filter()->join(' · ') }}</p>
             @endif
             @if ($item->hint)

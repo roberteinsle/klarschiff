@@ -25,6 +25,21 @@
         </div>
     @endif
 
+    @php
+        $reminders = $completed ? collect() : $shift->checklistItems->filter(fn ($item) => $item->reminder_minutes !== null);
+    @endphp
+    @if ($reminders->isNotEmpty())
+        <div class="mt-4 space-y-2" aria-live="polite">
+            @foreach ($reminders as $item)
+                @php($due = $item->reminderDueAt())
+                <p class="notice flex items-start gap-2 {{ $due && $due->isPast() ? 'text-danger' : '' }}" data-reminder data-item="{{ $item->id }}" data-minutes="{{ $item->reminder_minutes }}" data-due="{{ $due?->toIso8601String() }}" @if (! $due) hidden @endif>
+                    <span aria-hidden="true">⏰</span>
+                    <span class="flex-1"><span class="font-semibold">{{ $item->reminderLabel() }}</span> · <span data-reminder-time>{{ $due ? ($due->isPast() ? __('jetzt fällig') : __('um :time Uhr', ['time' => $due->timezone(\App\Models\Shift::TIMEZONE)->format('H:i')])) : '' }}</span></span>
+                </p>
+            @endforeach
+        </div>
+    @endif
+
     @if ($completed)
         <p class="notice mt-4 bg-lime-soft">{{ __('Erledigt am :date. Die Wohnung ist bereit für den nächsten Gast.', ['date' => $shift->completed_at->timezone(\App\Models\Shift::TIMEZONE)->format('d.m.Y, H:i')]) }}</p>
     @endif

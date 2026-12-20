@@ -16,6 +16,7 @@ Jeder Punkt hat:
 | Referenzfoto | Optional. Zeigt, wie es nachher aussehen soll (JPEG, PNG oder WebP, bis 8 MB). Die Reinigungskraft sieht es als Kachel und kann es vergrößern. |
 | Foto nötig | Der Punkt lässt sich nur mit einem Foto vom Ergebnis abhaken, z. B. vom fertigen Bad. Das Foto steht mit Uhrzeit an der Schicht (Protokoll). |
 | Sollzeit | Optional, 1 bis 600 Minuten: Richtwert, wie lange der Punkt dauern soll. Die Tabelle zeigt die Summe für die ganze Liste. |
+| Erinnerung nach | Optional, 1 bis 600 Minuten, mit kurzem Erinnerungstext (bis 120 Zeichen). Siehe [Erinnerungen](#erinnerungen). |
 | Nur jede n-te Reinigung | Optional, 2 bis 100. Leer heißt: bei jeder Reinigung. Mit 5 erscheint der Punkt nur bei jeder 5. Reinigung des Mietobjekts (5., 10., 15. …), siehe [Intervall-Aufgaben](#intervall-aufgaben). |
 
 - **Reihenfolge:** Die Pfeile **Nach oben** und **Nach unten** in jeder Zeile verschieben einen Punkt um einen Platz. Für größere Umbauten das Symbol über der Tabelle antippen und die Punkte mit der Maus an ihren Platz ziehen. Neue Punkte stehen am Ende.
@@ -33,6 +34,15 @@ Manche Arbeiten sind nicht bei jeder Reinigung nötig, etwa Fußleisten abstaube
 - Die Zahl wird beim Öffnen der Checkliste bestimmt und bis zum ersten Häkchen bei jedem Öffnen neu geprüft. Wird in der Zwischenzeit eine andere Reinigung desselben Mietobjekts fertig gemeldet, passt sich die Liste noch an.
 - In der Tabelle der Checkliste zeigt die Spalte **Intervall** „jede 5.“ oder „immer“.
 
+## Erinnerungen
+
+Manche Arbeit läuft nebenher, z. B. die Waschmaschine. Bekommt der Punkt „Waschmaschine gestartet“ eine **Erinnerung nach** 90 Minuten mit dem Text „Wäsche in den Trockner legen“, passiert Folgendes:
+
+- Hakt die Reinigungskraft den Punkt ab, erscheint oben in der Checkliste „⏰ Wäsche in den Trockner legen · um 11:45 Uhr“.
+- Zur Uhrzeit wird der Hinweis rot („jetzt fällig“), das Handy vibriert und zeigt eine Mitteilung, sofern die Reinigungskraft Mitteilungen im Browser erlaubt hat (die Frage kommt beim ersten Abhaken).
+- Das klappt, solange die Checkliste im Browser offen ist. Wer sie später wieder öffnet, sieht den Hinweis weiter oben in der Liste. Push-Nachrichten auf ein gesperrtes Handy folgen mit dem Modul Benachrichtigungen.
+- Häkchen zurücknehmen entfernt die Erinnerung.
+
 ## Checkliste importieren
 
 Statt jeden Punkt einzeln anzulegen, lässt sich eine Liste aus einer Datei einlesen: **Checkliste** → **Importieren**.
@@ -45,6 +55,7 @@ Arbeitsflächen und Spüle reinigen
 Besteck zählen | Soll: je 4 Messer, Gabeln, Löffel | 5 min
 Besteckschublade einräumen | wie auf dem Foto | foto: besteck.jpg
 Kühlschrank abtauen | jede 10. Reinigung | 20 min
+Waschmaschine starten | erinnerung 90 min: Wäsche in den Trockner legen
 
 # Bad
 Bad nach der Reinigung fotografieren | foto nötig
@@ -52,7 +63,7 @@ Bad nach der Reinigung fotografieren | foto nötig
 ```
 
 - `# Name` beginnt einen Abschnitt.
-- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, `15 min` setzt die Sollzeit, `alle 5` oder `jede 5. Reinigung` macht den Punkt zur Intervall-Aufgabe, alles andere wird zum Hinweis.
+- Nach `|` folgen Zusätze: `foto: datei.jpg` hängt ein Referenzfoto an, `foto nötig` verlangt ein Foto beim Abhaken, `15 min` setzt die Sollzeit, `alle 5` oder `jede 5. Reinigung` macht den Punkt zur Intervall-Aufgabe, `erinnerung 90 min: Text` setzt eine Erinnerung, alles andere wird zum Hinweis.
 - Leere Zeilen werden übersprungen, ein `-` am Zeilenanfang ist erlaubt.
 
 **ZIP-Datei (.zip):** genau eine Textdatei wie oben plus die Fotos (JPEG, PNG, WebP). Der Dateiname im Punkt muss zum Foto passen, Groß- und Kleinschreibung egal, Ordner im ZIP spielen keine Rolle.

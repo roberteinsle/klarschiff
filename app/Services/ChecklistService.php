@@ -24,7 +24,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ChecklistService
 {
-    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes', 'repeat_every'];
+    public const FIELDS = ['section', 'title', 'hint', 'reference_photo_path', 'requires_photo', 'target_minutes', 'repeat_every', 'reminder_minutes', 'reminder_text'];
 
     /** Largest interval: "every 100th cleaning". */
     public const MAX_REPEAT = 100;
@@ -151,6 +151,8 @@ class ChecklistService
             'requires_photo' => $item->requires_photo,
             'target_minutes' => $item->target_minutes,
             'repeat_every' => $item->repeat_every,
+            'reminder_minutes' => $item->reminder_minutes,
+            'reminder_text' => $item->reminder_text,
             'photo' => $item->reference_photo_path !== null && $this->disk()->exists($item->reference_photo_path)
                 ? $this->disk()->get($item->reference_photo_path)
                 : null,
@@ -162,7 +164,7 @@ class ChecklistService
     /**
      * Imports points read by ChecklistImporter. Returns the number of imported points.
      *
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
      */
     public function import(User $actor, Property $property, array $rows, bool $replace): int
     {
@@ -227,6 +229,8 @@ class ChecklistService
                     'requires_photo' => $item->requires_photo,
                     'target_minutes' => $item->target_minutes,
                     'repeat_every' => $item->repeat_every,
+                    'reminder_minutes' => $item->reminder_minutes,
+                    'reminder_text' => $item->reminder_text,
                     'position' => ++$position,
                 ])->save();
             }
@@ -276,6 +280,8 @@ class ChecklistService
             $item->requires_photo,
             $item->target_minutes,
             $item->repeat_every,
+            $item->reminder_minutes,
+            $item->reminder_text,
         ])->values()->all()));
     }
 
@@ -399,6 +405,8 @@ class ChecklistService
             'requires_photo' => ['nullable', 'boolean'],
             'target_minutes' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_MINUTES],
             'repeat_every' => ['nullable', 'integer', 'min:2', 'max:'.self::MAX_REPEAT],
+            'reminder_minutes' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_MINUTES],
+            'reminder_text' => ['nullable', 'string', 'max:120'],
         ], [], [
             'section' => $prefix.__('Abschnitt'),
             'title' => $prefix.__('Punkt'),
@@ -407,6 +415,8 @@ class ChecklistService
             'requires_photo' => $prefix.__('Foto nötig'),
             'target_minutes' => $prefix.__('Sollzeit'),
             'repeat_every' => $prefix.__('Nur jede n-te Reinigung'),
+            'reminder_minutes' => $prefix.__('Erinnerung nach'),
+            'reminder_text' => $prefix.__('Erinnerungstext'),
         ])->validate();
 
         return [
@@ -417,11 +427,13 @@ class ChecklistService
             'requires_photo' => (bool) ($valid['requires_photo'] ?? false),
             'target_minutes' => isset($valid['target_minutes']) ? (int) $valid['target_minutes'] : null,
             'repeat_every' => isset($valid['repeat_every']) ? (int) $valid['repeat_every'] : null,
+            'reminder_minutes' => isset($valid['reminder_minutes']) ? (int) $valid['reminder_minutes'] : null,
+            'reminder_text' => isset($valid['reminder_minutes']) && filled($valid['reminder_text'] ?? null) ? trim($valid['reminder_text']) : null,
         ];
     }
 
     /**
-     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, photo: ?string}>  $rows
+     * @param  list<array{section: ?string, title: string, hint: ?string, requires_photo: bool, target_minutes?: ?int, repeat_every?: ?int, reminder_minutes?: ?int, reminder_text?: ?string, photo: ?string}>  $rows
      */
     private function storeRows(Property $property, array $rows, bool $replace): int
     {
@@ -456,6 +468,8 @@ class ChecklistService
                         'requires_photo' => $row['requires_photo'],
                         'target_minutes' => $row['target_minutes'] ?? null,
                         'repeat_every' => $row['repeat_every'] ?? null,
+                        'reminder_minutes' => $row['reminder_minutes'] ?? null,
+                        'reminder_text' => $row['reminder_text'] ?? null,
                     ]);
                     $item->forceFill([
                         'company_id' => $property->company_id,

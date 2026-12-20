@@ -104,6 +104,18 @@ class ChecklistItemsRelationManager extends RelationManager
                 ->maxValue(ChecklistService::MAX_REPEAT)
                 ->prefix(__('jede'))
                 ->suffix(__('. Reinigung')),
+            TextInput::make('reminder_minutes')
+                ->label(__('Erinnerung nach'))
+                ->helperText(__('Nach dem Abhaken erinnert die App nach dieser Zeit, z. B. 90 für die Waschmaschine.'))
+                ->numeric()
+                ->integer()
+                ->minValue(1)
+                ->maxValue(ChecklistService::MAX_MINUTES)
+                ->suffix(__('Min.')),
+            TextInput::make('reminder_text')
+                ->label(__('Erinnerungstext'))
+                ->placeholder(__('z. B. Wäsche in den Trockner legen'))
+                ->maxLength(120),
         ]);
     }
 
@@ -127,12 +139,16 @@ class ChecklistItemsRelationManager extends RelationManager
                         $record->requires_photo ? __('Foto nötig') : null,
                         Duration::format($record->target_minutes),
                         $record->repeat_every ? __('jede :n. Reinigung', ['n' => $record->repeat_every]) : null,
+                        $record->reminder_minutes ? __('Erinnerung nach :time', ['time' => Duration::format($record->reminder_minutes)]) : null,
                     ],
                 ),
                 TextColumn::make('position')->label('#')->width('3rem')->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('section')->label(__('Abschnitt'))->placeholder('–')->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('title')->label(__('Punkt'))->wrap()
-                    ->description(fn (ChecklistItem $record): ?string => $record->hint)
+                    ->description(fn (ChecklistItem $record): ?string => collect([
+                        $record->hint,
+                        $record->reminder_minutes ? __('Erinnerung nach :time: :text', ['time' => Duration::format($record->reminder_minutes), 'text' => $record->reminder_text ?? $record->title]) : null,
+                    ])->filter()->join("\n") ?: null)
                     ->visibleFrom(MobileSummary::BREAKPOINT),
                 ImageColumn::make('reference_photo_path')
                     ->label(__('Foto'))

@@ -511,3 +511,72 @@ describe('interval points', function () {
         expect($this->property->checklistItems()->where('title', 'Kühlschrank abtauen')->sole()->repeat_every)->toBe(10);
     });
 });
+
+describe('reminders', function () {
+    beforeEach(function () {
+        $this->washer = $this->service->create($this->companyAdmin, $this->property, itemData([
+            'section' => 'Ankommen', 'title' => 'Waschmaschine gestartet', 'reminder_minutes' => 90, 'reminder_text' => 'Wäsche in den Trockner legen',
+        ]));
+    });
+
+    it('stores and validates the reminder', function () {
+        expect($this->washer->reminder_minutes)->toBe(90)
+            ->and($this->washer->reminder_text)->toBe('Wäsche in den Trockner legen');
+
+        expect(fn () => $this->service->create($this->companyAdmin, $this->property, itemData(['reminder_minutes' => 0])))->toThrow(ValidationException::class)
+            ->and(fn () => $this->service->create($this->companyAdmin, $this->property, itemData(['reminder_minutes' => 601])))->toThrow(ValidationException::class)
+            ->and(fn () => $this->service->create($this->companyAdmin, $this->property, itemData(['reminder_minutes' => 5, 'reminder_text' => str_repeat('x', 121)])))->toThrow(ValidationException::class);
+
+        // A text without minutes means nothing and is dropped.
+        $item = $this->service->create($this->companyAdmin, $this->property, itemData(['reminder_text' => 'Ohne Zeit']));
+        expect($item->reminder_text)->toBeNull();
+    });
+
+    it('reads reminders from an import file', function () {
+        $rows = app(ChecklistImporter::class)->parse("Waschmaschine starten | Baumwolle | erinnerung 90 min: Wäsche in den Trockner\nSpülmaschine starten | Erinnerung 45 Minuten\nBetten beziehen", []);
+
+        expect(array_column($rows, 'reminder_minutes'))->toBe([90, 45, null])
+            ->and(array_column($rows, 'reminder_text'))->toBe(['Wäsche in den Trockner', null, null])
+            ->and($rows[0]['hint'])->toBe('Baumwolle')
+            ->and($rows[0]['target_minutes'])->toBeNull();
+    });
+
+    it('shows the reminder only after the point is ticked', function () {
+        $this->actingAs($this->cleaner)
+            ->get(route('app.checklist.show', $this->shift))
+            ->assertOk()
+            ->assertSee('Erinnerung nach 1 Std. 30 Min.');
+
+        $point = $this->shift->checklistItems()->sole();
+        expect($point->reminderDueAt())->toBeNull();
+
+        $this->travelTo(now()->setTime(10, 0));
+        $this->post(route('app.checklist.check', [$this->shift, $point]), ['checked' => true]);
+
+        expect($point->fresh()->reminderDueAt()->equalTo(now()->addMinutes(90)))->toBeTrue();
+
+        $this->get(route('app.checklist.show', $this->shift))
+            ->assertOk()
+            ->assertSee('Wäsche in den Trockner legen')
+            ->assertSee('um '.now()->addMinutes(90)->timezone(Shift::TIMEZONE)->format('H:i').' Uhr');
+
+        $this->travel(91)->minutes();
+        $this->get(route('app.checklist.show', $this->shift))->assertOk()->assertSee('jetzt fällig');
+    });
+
+    it('copies the reminder to another property', function () {
+        $this->service->copyFrom($this->companyAdmin, $this->second, $this->property, replace: true);
+
+        expect($this->second->checklistItems()->sole()->only(['reminder_minutes', 'reminder_text']))
+            ->toBe(['reminder_minutes' => 90, 'reminder_text' => 'Wäsche in den Trockner legen']);
+    });
+
+    it('sets the reminder in the admin', function () {
+        $this->actingAs($this->companyAdmin);
+        Livewire::test(ChecklistItemsRelationManager::class, ['ownerRecord' => $this->property, 'pageClass' => EditProperty::class])
+            ->callTableAction('create', data: ['title' => 'Spülmaschine starten', 'reminder_minutes' => 45, 'reminder_text' => 'Spülmaschine ausräumen'])
+            ->assertHasNoTableActionErrors();
+
+        expect($this->property->checklistItems()->where('title', 'Spülmaschine starten')->sole()->reminder_minutes)->toBe(45);
+    });
+});

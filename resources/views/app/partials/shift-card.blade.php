@@ -13,8 +13,11 @@
         @endif
     </div>
     <p class="mt-1 text-[14px] tabular-nums text-muted">{{ $shift->dayLabel() }} · {{ $shift->timeLabel() }}</p>
-    @if ($shift->property->street || $shift->property->city)
-        <p class="text-[14px] text-muted">{{ collect([$shift->property->street, trim($shift->property->postal_code.' '.$shift->property->city)])->filter()->join(', ') }}</p>
+    @if ($address = $shift->property->addressLine())
+        <a href="{{ \App\Support\MapLink::for($address, request()->userAgent()) }}" class="map-link" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-6 shrink-0" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5a7 7 0 1 0-14 0C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <span class="min-w-0 break-words underline underline-offset-4"><span class="sr-only">{{ __('In Karten öffnen:') }} </span>{{ $address }}</span>
+        </a>
     @endif
     @if ($shift->notes)
         <p class="mt-2 whitespace-pre-line">{{ $shift->notes }}</p>

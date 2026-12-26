@@ -95,7 +95,7 @@ Raster 4 px.
 
 **Kopfzeile:** Navy-Fläche, Bildmarke (36 px) und App-Name „Klarschiff“ in Weiß, darunter eine Begrüßung in Weiß mit 85 % Deckkraft („Moin, Erika. Heute zwei Wohnungen.“).
 
-**Schicht-Karte (Reinigungskraft):** Badge „Neue Schicht“ (wie „Offen“: Weiß mit Navy-Rand), Wohnungsname, Zeile „Samstag · 10:00–14:00 · Gästewechsel“ in `muted`, darunter der umrandete Button „Schicht übernehmen“. Nach dem Tippen: kurze Bestätigung „Übernommen. Die Schicht steht in deinem Plan.“
+**Schicht-Karte (Reinigungskraft):** Badge „Neue Schicht“ (wie „Offen“: Weiß mit Navy-Rand), Wohnungsname, Zeile „Samstag · 10:00–14:00 · Gästewechsel“ in `muted`, die Adresse als Link in die Karten-App (Stecknadel-Symbol, 16 px, halbfett, unterstrichen, `navy`, mindestens 48 px hoch), darunter der umrandete Button „Schicht übernehmen“. Nach dem Tippen: kurze Bestätigung „Übernommen. Die Schicht steht in deinem Plan.“
 
 **Checkliste:** Abschnittstitel mit Wohnungsname, Fortschrittsbalken, „3 von 5 erledigt“ in `muted`. Jede Zeile: Checkbox links, Text, rechts optional ein Kamera-Symbol für Punkte mit Foto. Erledigt: Checkbox in Lime mit Navy-Rand und Navy-Häkchen, Text in `muted` durchgestrichen. Die ganze Zeile ist tippbar.
 

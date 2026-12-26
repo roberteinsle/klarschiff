@@ -218,9 +218,26 @@ class UserResource extends Resource
                             return redirect()->to($record->homeUrl());
                         }),
                     EditAction::make(),
-                    DeleteAction::make(),
+                    static::deleteAction(),
                 ]),
             ]);
+    }
+
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->modalHeading(fn (User $record): string => __('„:name“ löschen?', ['name' => $record->name]))
+            ->modalDescription(function (User $record): string {
+                $upcoming = $record->upcomingAssignedShifts()->count();
+
+                return implode(' ', array_filter([
+                    $upcoming > 0 ? trans_choice(':count kommende Schicht ist danach wieder offen.|:count kommende Schichten sind danach wieder offen.', $upcoming) : null,
+                    $record->isCleaner() ? __('In früheren Schichten steht der Name nicht mehr.') : null,
+                    __('Das lässt sich nicht rückgängig machen.'),
+                    $record->is_active ? __('Soll sich die Person nur nicht mehr anmelden, bearbeite sie und schalte „Aktiv“ aus.') : null,
+                ]));
+            })
+            ->modalSubmitActionLabel(__('Benutzer löschen'));
     }
 
     public static function getPages(): array

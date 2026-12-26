@@ -60,11 +60,21 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
         // Upcoming shifts of a deleted cleaner become open again instead of
         // staying "assigned" to nobody (the foreign key only nulls cleaner_id).
         static::deleting(function (User $user): void {
-            $user->shifts()
-                ->where('status', ShiftStatus::Assigned->value)
-                ->where('ends_at', '>', now())
+            $user->upcomingAssignedShifts()
                 ->update(['status' => ShiftStatus::Open->value, 'cleaner_id' => null, 'claimed_at' => null]);
         });
+    }
+
+    /**
+     * Shifts that become open again when this cleaner is deleted.
+     *
+     * @return HasMany<Shift, $this>
+     */
+    public function upcomingAssignedShifts(): HasMany
+    {
+        return $this->shifts()
+            ->where('status', ShiftStatus::Assigned->value)
+            ->where('ends_at', '>', now());
     }
 
     protected function casts(): array

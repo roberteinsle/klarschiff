@@ -351,6 +351,53 @@ describe('working through a shift', function () {
         expect($items[0]->fresh()->isChecked())->toBeTrue();
     });
 
+    it('saves an unsaved report when the flat is reported ready', function () {
+        $empty = Shift::factory()->forProperty($this->second)->assignedTo($this->cleaner)->create();
+
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $empty))->assertOk();
+        $this->post(route('app.checklist.complete', $empty), ['report' => ' Toaster defekt '])
+            ->assertRedirect(route('app.checklist.done', $empty));
+
+        expect($empty->fresh()->isCompleted())->toBeTrue()
+            ->and($empty->fresh()->cleaner_report)->toBe('Toaster defekt');
+
+        // A second tap with other text changes nothing.
+        $this->post(route('app.checklist.complete', $empty), ['report' => 'Anders'])->assertSessionHas('notice');
+        expect($empty->fresh()->cleaner_report)->toBe('Toaster defekt');
+    });
+
+    it('keeps the report when points are still open', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift));
+
+        $this->post(route('app.checklist.complete', $this->shift), ['report' => 'Toaster defekt'])->assertSessionHas('incomplete');
+
+        expect($this->shift->fresh()->completed_at)->toBeNull()
+            ->and($this->shift->fresh()->cleaner_report)->toBe('Toaster defekt');
+    });
+
+    it('leaves a saved report alone when none is sent, and refuses one that is too long', function () {
+        $empty = Shift::factory()->forProperty($this->second)->assignedTo($this->cleaner)->create();
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $empty))->assertOk();
+        $this->service->saveReport($this->cleaner, $empty->fresh(), 'Toaster defekt');
+
+        $this->post(route('app.checklist.complete', $empty), ['report' => str_repeat('x', 5001)])->assertSessionHas('notice');
+        expect($empty->fresh()->isCompleted())->toBeFalse();
+
+        $this->post(route('app.checklist.complete', $empty))->assertRedirect(route('app.checklist.done', $empty));
+        expect($empty->fresh()->cleaner_report)->toBe('Toaster defekt');
+    });
+
+    it('answers a rejected photo with a message the page can show', function () {
+        $this->actingAs($this->cleaner)->get(route('app.checklist.show', $this->shift))->assertSee('Foto wird gesendet ...');
+        $item = $this->shift->checklistItems()->where('requires_photo', true)->sole();
+        $path = tempnam(sys_get_temp_dir(), 'ks');
+        file_put_contents($path, '<?php echo 1;');
+
+        $this->post(route('app.checklist.upload', [$this->shift, $item]), [
+            'photo' => new UploadedFile($path, 'bad.jpg', null, null, true),
+        ], ['Accept' => 'application/json'])->assertStatus(422)->assertJsonStructure(['errors']);
+    });
+
     it('allows a flat without checklist to be reported ready', function () {
         $empty = Shift::factory()->forProperty($this->second)->assignedTo($this->cleaner)->create();
 

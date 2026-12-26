@@ -19,7 +19,10 @@
                 @csrf
                 <label class="flex flex-1 cursor-pointer items-start gap-3">
                     <span class="check" aria-hidden="true"></span>
-                    <span class="flex-1">{{ $item->title }} <span class="text-[14px] text-muted">· {{ __('Foto nötig') }}</span></span>
+                    <span class="flex-1">{{ $item->title }} <span class="text-[14px] text-muted" data-photo-hint>· {{ __('Foto nötig') }}</span>
+                        <span class="block text-[14px] font-semibold" role="status" data-photo-status data-text="{{ __('Foto wird gesendet ...') }}"></span>
+                        <span class="block text-[14px] font-semibold text-danger" role="alert" data-photo-error data-text="{{ __('Das Foto ist nicht angekommen. Versuch es bitte noch einmal.') }}"></span>
+                    </span>
                     <span class="shrink-0 text-muted" aria-hidden="true">📷</span>
                     <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" class="sr-only" required data-photo-input>
                 </label>
@@ -85,7 +88,7 @@
             @if ($canReport)
                 <details class="defect-form" @if ($errors->has('note') && old('defect_item') == $item->id) open @endif>
                     <summary class="link cursor-pointer text-[14px]">{{ $defect ? __('Mangel ändern') : __('Mangel melden') }}</summary>
-                    <form method="POST" action="{{ route('app.checklist.defect', [$shift, $item]) }}" enctype="multipart/form-data" class="mt-3 space-y-3">
+                    <form method="POST" action="{{ route('app.checklist.defect', [$shift, $item]) }}" enctype="multipart/form-data" class="mt-3 space-y-3" data-defect-form>
                         @csrf
                         <input type="hidden" name="defect_item" value="{{ $item->id }}">
                         <label for="mangel-{{ $item->id }}" class="block text-[14px] font-semibold">{{ __('Was ist kaputt oder fehlt?') }}</label>
@@ -94,7 +97,7 @@
                             <span class="font-semibold">{{ __('Foto (optional)') }}</span>
                             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" class="mt-1 block w-full text-[14px]">
                         </label>
-                        <button type="submit" class="btn-outline">{{ __('Mangel speichern') }}</button>
+                        <button type="submit" class="btn-outline disabled:opacity-60" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Mangel speichern') }}</button>
                     </form>
                     @if ($defect)
                         <form method="POST" action="{{ route('app.checklist.defect.clear', [$shift, $item]) }}" class="mt-2">

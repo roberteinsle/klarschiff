@@ -193,7 +193,7 @@ describe('planning shifts', function () {
         $shift = $this->service->create($this->companyAdmin, shiftData(['property_id' => $this->property->id]));
         $this->service->cancel($this->companyAdmin, $shift, 'Storno');
 
-        $events = ActivityLog::query()->where('subject_type', $shift->getMorphClass())->where('subject_id', $shift->id)->pluck('event');
+        $events = ActivityLog::query()->where('subject_type', $shift->getMorphClass())->where('subject_id', $shift->id)->orderBy('id')->pluck('event');
         expect($events->all())->toBe(['created', 'updated']);
     });
 });

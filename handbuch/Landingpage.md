@@ -5,7 +5,7 @@ Die Startseite `/` (Route `home`) stellt Klarschiff Besuchern vor, die nicht ang
 ## Inhalt
 
 1. Kopf mit Logo und „Anmelden“
-2. Einstieg: „Klar Schiff für den nächsten Gast.“, kurze Beschreibung, Hinweis auf die noch geschlossene Registrierung, daneben ein Handy mit einer Beispiel-Checkliste
+2. Einstieg auf Marineblau über die volle Breite: „Klar Schiff für den nächsten Gast.“, kurze Beschreibung, Hinweis auf die noch geschlossene Registrierung, daneben ein Handy mit einer Beispiel-Checkliste, unten eine gezeichnete Hafenszene (beleuchtete Fenster in Lime stehen für fertige Wohnungen)
 3. So funktioniert es: Schicht einstellen, Schicht übernehmen, Checkliste abhaken; Fertigmeldung „bereit für den nächsten Gast“
 4. Für Vermieter und für Reinigungskräfte
 5. Merkmale: fürs Handy gemacht, Fotos als Nachweis, mehrere Vermieter, datensparsam
@@ -25,6 +25,7 @@ Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich,
 ## Technik
 
 - View: `resources/views/landing.blade.php` im Layout `x-layouts.public` (Kopf, Fuß mit Rechtslinks) mit Open-Graph-Angaben und dem Social-Bild `public/images/social-preview.png`
+- Hafenszene: `resources/views/components/landing/harbor-scene.blade.php`, reines SVG in den Design-Tokens, keine Bilddatei; für Screenreader ausgeblendet
 - Styles: `resources/css/app.css` (Komponenten wie `btn-primary`, `card`) auf den Tokens aus `resources/css/theme.css`
 - Rate-Limit: 60 Aufrufe pro Minute und IP
 - Keine externen Ressourcen: Schriften kommen aus `@fontsource`, keine CDNs

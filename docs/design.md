@@ -109,7 +109,9 @@ Raster 4 px.
 
 **Leerer Zustand:** Ruhiger Satz plus eine Aktion, z. B. „Heute ist nichts zu tun. Gut so.“
 
-**Fokus:** Jedes bedienbare Element bekommt bei Tastaturfokus einen 3-px-Ring in `navy` mit 2 px Abstand (`focus-visible`).
+**Fokus:** Jedes bedienbare Element bekommt bei Tastaturfokus einen 3-px-Ring in `navy` mit 2 px Abstand (`focus-visible`), auf Navy-Flächen in `on-navy` (Klasse `on-navy`).
+
+**Einstieg der Landingpage:** Navy über die volle Breite, „Klar Schiff“ in Lime, Haupt-Button in Weiß mit Navy-Schrift (`btn-primary-on-navy`), zweiter Button umrandet in Weiß. Unten eine flache Hafenszene nur aus den Tokens, ohne Verläufe und Animation.
 
 ## 7. Bildschirme (erste Version)
 

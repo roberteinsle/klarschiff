@@ -64,7 +64,7 @@
     ];
     $doneCount = count(array_filter($checklist, fn ($item) => $item['done']));
 @endphp
-<x-layouts.public :title="$title" :description="$description">
+<x-layouts.public :title="$title" :description="$description" navy-header>
     <x-slot:head>
         <link rel="canonical" href="{{ url('/') }}">
         <meta property="og:type" content="website">
@@ -77,58 +77,61 @@
         <meta name="twitter:card" content="summary_large_image">
     </x-slot:head>
 
-    {{-- Hero --}}
-    <section class="mx-auto grid max-w-6xl items-center gap-12 px-[18px] pt-6 pb-16 sm:px-8 lg:grid-cols-[1fr_380px] lg:pt-12 lg:pb-24">
-        <div>
-            <p class="text-sm font-semibold tracking-wide text-muted uppercase">{{ __('Für Ferienwohnungen') }}</p>
-            <h1 class="mt-3 font-display text-[40px] leading-[1.05] font-bold tracking-[-0.02em] text-balance sm:text-6xl">{{ __('Klar Schiff für den nächsten Gast.') }}</h1>
-            <p class="mt-5 max-w-xl text-lg text-pretty text-muted">
-                {{ __(':app organisiert die Reinigung deiner Ferienwohnungen. Putzschichten digital annehmen, Checklisten am Handy abhaken und sofort wissen, wann eine Wohnung bereit ist.', ['app' => $app]) }}
-            </p>
-            <div class="mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-                <a href="#so-gehts" class="btn-primary">{{ __('So funktioniert es') }}</a>
-                @if ($signInUrl)
-                    <a href="{{ $signInUrl }}" class="btn-secondary">{{ $signInLabel }}</a>
-                @endif
+    {{-- Hero: full width on navy, the harbour scene runs into the white section below --}}
+    <section class="on-navy relative overflow-hidden bg-navy text-on-navy">
+        <x-landing.harbor-scene />
+        <div class="relative mx-auto grid max-w-6xl gap-12 px-[18px] pt-8 pb-60 sm:px-8 lg:grid-cols-[1fr_340px] lg:pt-10 lg:pb-16">
+            <div class="lg:pb-60">
+                <p class="text-sm font-semibold tracking-wide uppercase opacity-85">{{ __('Für Ferienwohnungen') }}</p>
+                <h1 class="mt-3 font-display text-5xl font-bold tracking-[-0.02em] text-balance sm:text-6xl xl:text-7xl"><span class="text-lime">{{ __('Klar Schiff') }}</span> {{ __('für den nächsten Gast.') }}</h1>
+                <p class="mt-5 max-w-xl text-lg text-pretty opacity-85">
+                    {{ __(':app organisiert die Reinigung deiner Ferienwohnungen. Putzschichten digital annehmen, Checklisten am Handy abhaken und sofort wissen, wann eine Wohnung bereit ist.', ['app' => $app]) }}
+                </p>
+                <div class="mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+                    <a href="#so-gehts" class="btn-primary-on-navy">{{ __('So funktioniert es') }}</a>
+                    @if ($signInUrl)
+                        <a href="{{ $signInUrl }}" class="btn-secondary-on-navy">{{ $signInLabel }}</a>
+                    @endif
+                </div>
+                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Eine Registrierung ist noch nicht möglich. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
             </div>
-            <p class="mt-4 text-sm text-muted">{{ __('Eine Registrierung ist noch nicht möglich. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
-        </div>
 
-        {{-- Phone with a checklist: shows the product, decorative for screen readers --}}
-        <div class="mx-auto w-full max-w-[380px]" aria-hidden="true">
-            <div class="rounded-[48px] bg-navy p-2.5">
-                <div class="overflow-hidden rounded-[40px] bg-canvas">
-                    <div class="bg-navy px-6 pt-8 pb-6 text-on-navy">
-                        <p class="font-display text-[26px] leading-[1.1] font-bold tracking-[-0.02em]">{{ $app }}</p>
-                        <p class="mt-2 text-[15px] opacity-85">{{ __('Moin, Erika. Heute zwei Wohnungen.') }}</p>
-                        <div class="mt-4 h-2.5 rounded-full bg-navy-soft">
-                            <div class="h-2.5 rounded-full bg-lime" style="width: {{ round($doneCount / count($checklist) * 100) }}%"></div>
-                        </div>
-                    </div>
-                    <div class="p-[18px]">
-                        <div class="card">
-                            <div class="flex items-baseline justify-between">
-                                <p class="font-display text-[19px] font-bold tracking-[-0.01em]">{{ __('Seeblick') }}</p>
-                                <p class="text-sm text-muted tabular-nums">{{ __(':done von :total erledigt', ['done' => $doneCount, 'total' => count($checklist)]) }}</p>
+            {{-- Phone with a checklist: shows the product, decorative for screen readers --}}
+            <div class="mx-auto w-full max-w-[340px]" aria-hidden="true">
+                <div class="rounded-[48px] border-2 border-on-navy bg-navy p-2">
+                    <div class="overflow-hidden rounded-[38px] bg-navy text-navy">
+                        <div class="bg-navy px-6 pt-8 pb-6 text-on-navy">
+                            <p class="font-display text-[26px] leading-[1.1] font-bold tracking-[-0.02em]">{{ $app }}</p>
+                            <p class="mt-2 text-[15px] opacity-85">{{ __('Moin, Erika. Heute zwei Wohnungen.') }}</p>
+                            <div class="mt-4 h-2.5 rounded-full bg-navy-soft">
+                                <div class="h-2.5 rounded-full bg-lime" style="width: {{ round($doneCount / count($checklist) * 100) }}%"></div>
                             </div>
-                            <ul class="mt-2 divide-y divide-line">
-                                @foreach ($checklist as $item)
-                                    <li class="flex min-h-13 items-center gap-4">
-                                        @if ($item['done'])
-                                            <span class="check-done"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-                                            <span class="text-muted line-through">{{ $item['label'] }}</span>
-                                        @else
-                                            <span class="check-open"></span>
-                                            <span>{{ $item['label'] }}</span>
-                                        @endif
-                                        @if ($item['photo'] ?? false)
-                                            <svg class="ml-auto size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
-                                        @endif
-                                    </li>
-                                @endforeach
-                            </ul>
                         </div>
-                        <div class="btn-primary mt-4">{{ __('Wohnung ist bereit') }}</div>
+                        <div class="bg-canvas p-[18px]">
+                            <div class="card">
+                                <div class="flex items-baseline justify-between">
+                                    <p class="font-display text-[19px] font-bold tracking-[-0.01em]">{{ __('Seeblick') }}</p>
+                                    <p class="text-sm text-muted tabular-nums">{{ __(':done von :total erledigt', ['done' => $doneCount, 'total' => count($checklist)]) }}</p>
+                                </div>
+                                <ul class="mt-2 divide-y divide-line">
+                                    @foreach ($checklist as $item)
+                                        <li class="flex min-h-13 items-center gap-4">
+                                            @if ($item['done'])
+                                                <span class="check-done"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+                                                <span class="text-muted line-through">{{ $item['label'] }}</span>
+                                            @else
+                                                <span class="check-open"></span>
+                                                <span>{{ $item['label'] }}</span>
+                                            @endif
+                                            @if ($item['photo'] ?? false)
+                                                <svg class="ml-auto size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <div class="btn-primary mt-4">{{ __('Wohnung ist bereit') }}</div>
+                        </div>
                     </div>
                 </div>
             </div>

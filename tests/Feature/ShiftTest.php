@@ -407,6 +407,27 @@ describe('claiming shifts on the phone', function () {
             ->assertSee('Gast nicht angereist');
     });
 
+    it('links the address to the maps app of the device', function (string $userAgent, string $href) {
+        $this->property->update(['street' => 'Musterstraße 1 & 2', 'postal_code' => '12345', 'city' => 'Musterstadt']);
+        Shift::factory()->forProperty($this->property)->create();
+
+        $this->actingAs($this->cleaner)->withHeader('User-Agent', $userAgent)->get('/app')
+            ->assertOk()
+            ->assertSee('Musterstraße 1 & 2, 12345 Musterstadt')
+            ->assertSee('href="'.e($href.'Musterstra%C3%9Fe%201%20%26%202%2C%2012345%20Musterstadt').'"', false);
+    })->with([
+        'iPhone' => ['Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', 'https://maps.apple.com/?q='],
+        'Android' => ['Mozilla/5.0 (Linux; Android 16; Pixel 10)', 'geo:0,0?q='],
+        'other' => ['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'https://www.google.com/maps/search/?api=1&query='],
+    ]);
+
+    it('leaves the address out when the property has none', function () {
+        $this->property->update(['street' => null, 'postal_code' => null, 'city' => null]);
+        Shift::factory()->forProperty($this->property)->create();
+
+        $this->actingAs($this->cleaner)->get('/app')->assertOk()->assertDontSee('In Karten öffnen');
+    });
+
     it('rate-limits claiming', function () {
         $shift = Shift::factory()->forProperty($this->property)->assignedTo($this->colleague)->create();
         $this->actingAs($this->cleaner);

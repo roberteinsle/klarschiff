@@ -37,6 +37,11 @@
         @apply rounded-card border border-line bg-surface p-4;
     }
 
+    /* Address on a shift card; opens the maps app. */
+    .map-link {
+        @apply mt-1 flex min-h-12 items-center gap-2 text-[16px] font-semibold text-navy hover:text-navy-hover;
+    }
+
     .field {
         @apply block min-h-12 w-full rounded-[14px] border border-line bg-surface px-4 text-[16px] text-navy placeholder:text-muted focus:border-navy;
     }

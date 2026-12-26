@@ -35,6 +35,16 @@ class Property extends Model
         ];
     }
 
+    /** Address on one line, null without street and city. */
+    public function addressLine(): ?string
+    {
+        if (blank($this->street) && blank($this->city)) {
+            return null;
+        }
+
+        return collect([$this->street, trim($this->postal_code.' '.$this->city)])->filter()->join(', ');
+    }
+
     /** @return BelongsTo<Company, $this> */
     public function company(): BelongsTo
     {

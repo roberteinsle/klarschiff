@@ -31,7 +31,7 @@ Ein Klick auf die Schicht öffnet sie zum Bearbeiten; Absagen, Zurückholen und 
 - **Absagen:** mit optionalem Grund (bis 500 Zeichen). Die Schicht bleibt sichtbar; die eingetragene Reinigungskraft sieht sie mit „Abgesagt“ und dem Grund in ihrem Plan. Abgesagte Schichten lassen sich nicht bearbeiten.
 - **Zurückholen:** macht eine Absage rückgängig, z. B. wenn der Gast doch kommt. Die Schicht ist dann wieder offen oder übernommen, je nachdem ob jemand eingetragen war.
 - **Reinigungskraft gelöscht:** Ihre kommenden Schichten sind danach wieder offen.
-- **Löschen:** nur für Fehleinträge. Für ausfallende Reinigungen besser **Absagen**, damit nachvollziehbar bleibt, was passiert ist.
+- **Löschen:** nur für Fehleinträge. Häkchen, Mängel und Fotos der Schicht gehen dabei verloren. Für ausfallende Reinigungen besser **Absagen**, damit nachvollziehbar bleibt, was passiert ist.
 
 Die Liste zeigt standardmäßig nur kommende Schichten (noch nicht beendet). Filter: Status, Mietobjekt, „Nur kommende Schichten“ ausschalten für die Vergangenheit.
 

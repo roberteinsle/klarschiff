@@ -90,6 +90,8 @@ function showFirstOpen() {
 }
 
 document.querySelector('[data-complete-form]')?.addEventListener('submit', (event) => {
+    // "Speichern" of the report shares this form and always works.
+    if (event.submitter?.hasAttribute('data-save-report')) return;
     const button = event.currentTarget.querySelector('[data-open-count]');
     if (Number(button?.dataset.openCount ?? 0) > 0) {
         event.preventDefault();
@@ -113,7 +115,12 @@ async function send(form, body) {
         body,
         credentials: 'same-origin',
     });
-    if (!response.ok) throw new Error(String(response.status));
+    if (!response.ok) {
+        const error = new Error(String(response.status));
+        error.status = response.status;
+        if (response.status === 422) error.errors = (await response.json().catch(() => ({}))).errors;
+        throw error;
+    }
     return response.json();
 }
 
@@ -148,9 +155,90 @@ document.querySelectorAll('[data-check-form]').forEach((form) => {
     });
 });
 
-// Photo points: choosing or taking a photo uploads it right away.
-document.querySelectorAll('[data-photo-input]').forEach((input) => {
-    input.addEventListener('change', () => {
-        if (input.files && input.files.length > 0) input.form.submit();
+// Photo points: choosing or taking a photo uploads it right away. The row says
+// so and ignores taps until the answer is there.
+document.querySelectorAll('[data-photo-form]').forEach((form) => {
+    const input = form.querySelector('[data-photo-input]');
+    const hint = form.querySelector('[data-photo-hint]');
+    const status = form.querySelector('[data-photo-status]');
+    const problem = form.querySelector('[data-photo-error]');
+
+    const setSending = (sending) => {
+        form.toggleAttribute('data-sending', sending);
+        form.setAttribute('aria-busy', String(sending));
+        hint.hidden = sending;
+        status.textContent = sending ? status.dataset.text : '';
+    };
+
+    form.addEventListener('click', (event) => {
+        if (form.hasAttribute('data-sending')) event.preventDefault();
+    });
+
+    input.addEventListener('change', async () => {
+        if (!input.files || input.files.length === 0 || form.hasAttribute('data-sending')) return;
+        const body = new FormData(form);
+        problem.textContent = '';
+        setSending(true);
+        try {
+            await send(form, body);
+            window.location.hash = form.closest('[data-checklist-item]').id;
+            window.location.reload();
+        } catch (error) {
+            // Signed out or session expired: the page itself leads to the login.
+            if (error.status === 401 || error.status === 419) {
+                window.location.reload();
+                return;
+            }
+            problem.textContent = Object.values(error.errors ?? {}).flat()[0] ?? problem.dataset.text;
+            input.value = '';
+            setSending(false);
+        }
     });
 });
+
+// A defect may carry a photo, too: lock the button while it is on its way.
+document.querySelectorAll('[data-defect-form]').forEach((form) => {
+    const button = form.querySelector('[data-sending-text]');
+    const label = button.textContent;
+    form.addEventListener('submit', () => {
+        button.disabled = true;
+        button.textContent = button.dataset.sendingText;
+    });
+    // Back from an error page the browser may restore the locked button.
+    window.addEventListener('pageshow', () => {
+        button.disabled = false;
+        button.textContent = label;
+    });
+});
+
+// Unsaved text in "Mängel und Hinweise" survives reloads (photo, "zuerst
+// erledigen"). Kept in this tab only, and only until the server has a newer text.
+const reportKey = `klarschiff.report.${window.location.pathname}`;
+const report = document.querySelector('#report');
+
+function storeDraft(draft) {
+    try {
+        if (draft) sessionStorage.setItem(reportKey, JSON.stringify(draft));
+        else sessionStorage.removeItem(reportKey);
+    } catch {
+        // Storage blocked: the text is still saved by both buttons.
+    }
+}
+
+function readDraft() {
+    try {
+        return JSON.parse(sessionStorage.getItem(reportKey) ?? 'null');
+    } catch {
+        return null;
+    }
+}
+
+if (report) {
+    const saved = report.defaultValue;
+    const draft = readDraft();
+    if (draft && draft.saved === saved) report.value = draft.text;
+    else storeDraft(null);
+    report.addEventListener('input', () => storeDraft(report.value === saved ? null : { saved, text: report.value }));
+} else {
+    storeDraft(null);
+}

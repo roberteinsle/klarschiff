@@ -105,11 +105,11 @@ Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Kla
 - **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“.
 - **Intervall-Aufgaben** erscheinen nur in der Reinigung, in der sie dran sind, mit dem Zusatz „nur jede 5. Reinigung“.
 - **Sollzeiten** stehen klein unter dem Punkt („ca. 5 Min.“), die Summe oben neben der Uhrzeit („Richtwert 2 Std.“). Die tatsächliche Dauer erfasst Klarschiff noch nicht.
-- **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
+- **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Während das Foto unterwegs ist, steht dort „Foto wird gesendet ...“; kommt es nicht an, sagt die Zeile das und das Foto lässt sich noch einmal aufnehmen. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
 - **Referenzfotos** stehen als Kachel unter dem Punkt; Tippen zeigt sie groß.
 - **Gesperrte Punkte** (grau, mit Schloss) werden frei, sobald der „Zuerst erledigen“-Punkt davor abgehakt ist.
 - **Mangel melden:** bei manchen Punkten direkt unter dem Punkt, siehe [Mängel an einem Punkt](#mängel-an-einem-punkt).
-- **Mängel und Hinweise:** Freitextfeld unten, z. B. „Toaster defekt, nur 4 Gabeln da“. Der Vermieter sieht es an der Schicht.
+- **Mängel und Hinweise:** Freitextfeld unten, z. B. „Toaster defekt, nur 4 Gabeln da“. Der Vermieter sieht es an der Schicht. **Speichern** sichert den Text sofort, **Wohnung ist bereit** speichert ihn mit. Noch nicht gespeicherter Text bleibt stehen, auch wenn die Seite nach einem Foto neu lädt.
 - **Wohnung ist bereit:** meldet die Reinigung ab. Solange Punkte offen sind, steht direkt über dem Knopf in Rot „Noch 12 Punkte offen. Abschließen geht erst, wenn alles erledigt ist.“ und darunter der Link **Zum nächsten offenen Punkt**. Tippt die Reinigungskraft trotzdem auf den Knopf, springt die Seite zum ersten offenen Punkt und rahmt ihn rot ein (ohne JavaScript: roter Kasten oben „Noch nicht fertig“ mit Links zu den offenen Punkten). Nach der Fertigmeldung lässt sich die Checkliste nur noch ansehen.
 
 Nur die eingetragene Reinigungskraft sieht und bearbeitet die Checkliste ihrer Schicht. Bei abgesagten Schichten ist sie geschlossen.

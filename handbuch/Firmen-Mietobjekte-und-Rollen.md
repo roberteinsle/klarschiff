@@ -28,6 +28,8 @@ Admin-Bereich → **Mietobjekte**. Felder: Name (je Firma eindeutig), Anschrift,
 
 Im Abschnitt **Reinigungskräfte** werden Putzkräfte der Firma einzeln zugewiesen.
 
+**Löschen** entfernt auch alle Schichten des Mietobjekts samt Häkchen, Mängeln und Fotos und seine Checkliste. Der Dialog nennt vorher die Anzahl. Wird die Wohnung nur nicht mehr geplant, reicht es, **Aktiv** auszuschalten.
+
 ## Benutzer
 
 Admin-Bereich → **Benutzer**. Jedes Profil hat Profilbild, Name, E-Mail (eindeutig, wird kleingeschrieben gespeichert), Telefon, Rolle, Firma und „Aktiv“. Benutzer bearbeiten ihr eigenes Profil über das Benutzermenü → **Profil**.

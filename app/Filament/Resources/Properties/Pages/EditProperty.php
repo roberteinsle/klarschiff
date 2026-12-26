@@ -6,7 +6,6 @@ use App\Filament\Resources\Properties\PropertyResource;
 use App\Models\Property;
 use App\Models\User;
 use App\Services\PropertyService;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +17,7 @@ class EditProperty extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            PropertyResource::deleteAction(),
         ];
     }
 

@@ -14,6 +14,7 @@ use App\Models\Shift;
 use App\Models\User;
 use App\Observers\ActivityObserver;
 use App\Services\Auth\MagicLinkService;
+use Filament\Support\View\Components\ModalComponent;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -47,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
 
             return true;
         });
+
+        // A tap next to a dialog must not throw away what was typed. X, Escape and "Abbrechen" still close it.
+        ModalComponent::closedByClickingAway(false);
 
         $this->configureRateLimits();
     }

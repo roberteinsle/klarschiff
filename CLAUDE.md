@@ -11,6 +11,7 @@ Die gemeinsamen Standards oben gelten vollständig. Hier steht nur, was für die
 - Sichtbarkeit: öffentlich (geplant; keine Schlüssel, keine persönlichen Daten im Repo)
 - Sprache der Oberfläche: Deutsch
 - Design: verbindliche Vorgaben in `docs/design.md` (Farben, Schrift, Komponenten, Ton). Reinigungskräfte mobile-first, Vermieter mobil und Desktop.
+- Bei Arbeiten an der Oberfläche immer zuerst den Skill app-design-regeln laden. Er geht anderen Design-Skills vor.
 - Erreichbarkeit: öffentlich → Admin-Bereich `/admin` hinter Cloudflare Access (empfohlen, nicht vorausgesetzt; die App prüft Rechte vollständig selbst)
 - Deploy: automatisch per Webhook (`AUTO_DEPLOY=true`), Workflow `.github/workflows/build.yml`
 - Queue und Scheduler: keine (`QUEUE_CONNECTION=sync`). Mailversand nach der Antwort über `defer()`; abgelaufene Anmeldelinks räumt der nächste Linkabruf auf

@@ -91,6 +91,12 @@ class ChecklistController extends Controller
         $this->authorizeWork($request, $shift);
 
         try {
+            // The page sends the report along, so text that was typed but not saved is not lost.
+            if ($request->has('report')) {
+                $valid = $request->validate(['report' => ['nullable', 'string', 'max:5000']]);
+                $this->checklists->saveReport($request->user(), $shift, $valid['report'] ?? null);
+            }
+
             $this->checklists->complete($request->user(), $shift);
         } catch (ValidationException $e) {
             return redirect()->route('app.checklist.show', $shift)

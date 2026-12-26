@@ -7,7 +7,6 @@ use App\Filament\Resources\Shifts\ShiftResource;
 use App\Models\Shift;
 use App\Models\User;
 use App\Services\ShiftService;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +22,7 @@ class EditShift extends EditRecord
         return [
             ShiftResource::cancelAction(),
             ShiftResource::reopenAction(),
-            DeleteAction::make(),
+            ShiftResource::deleteAction(),
         ];
     }
 

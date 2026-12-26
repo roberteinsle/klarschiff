@@ -146,9 +146,33 @@ class PropertyResource extends Resource
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),
-                    DeleteAction::make(),
+                    static::deleteAction(),
                 ]),
             ]);
+    }
+
+    /**
+     * Deleting a property takes its shifts with it, so the dialog says how many.
+     */
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->modalHeading(fn (Property $record): string => __('„:name“ löschen?', ['name' => $record->name]))
+            ->modalDescription(function (Property $record): string {
+                $shifts = $record->shifts()->count();
+                $items = $record->checklistItems()->count();
+                $lost = array_filter([
+                    $shifts > 0 ? trans_choice(':count Schicht samt Häkchen, Mängeln und Fotos|:count Schichten samt Häkchen, Mängeln und Fotos', $shifts) : null,
+                    $items > 0 ? trans_choice('die Checkliste mit :count Punkt|die Checkliste mit :count Punkten', $items) : null,
+                ]);
+
+                return implode(' ', array_filter([
+                    $lost === [] ? null : __('Mit gelöscht: :lost.', ['lost' => implode(' '.__('und').' ', $lost)]),
+                    __('Das lässt sich nicht rückgängig machen.'),
+                    $record->is_active ? __('Willst du hier nur keine Schichten mehr planen, bearbeite das Mietobjekt und schalte „Aktiv“ aus.') : null,
+                ]));
+            })
+            ->modalSubmitActionLabel(__('Mietobjekt löschen'));
     }
 
     public static function getRelations(): array

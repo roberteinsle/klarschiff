@@ -76,16 +76,16 @@
     @if ($completed)
         <p class="mt-2 whitespace-pre-line {{ $shift->cleaner_report ? '' : 'text-muted' }}">{{ $shift->cleaner_report ?: __('Keine.') }}</p>
     @else
-        <form method="POST" action="{{ route('app.checklist.report', $shift) }}" class="mt-3 space-y-3">
-            @csrf
+        {{-- Belongs to the completion form below, so "Wohnung ist bereit" saves the text as well. --}}
+        <div class="mt-3 space-y-3">
             <label for="report" class="sr-only">{{ __('Mängel und Hinweise') }}</label>
-            <textarea id="report" name="report" rows="3" maxlength="5000" class="field py-3" placeholder="{{ __('z. B. Toaster defekt, nur 4 Gabeln da') }}">{{ old('report', $shift->cleaner_report) }}</textarea>
-            <button type="submit" class="btn-outline">{{ __('Speichern') }}</button>
-        </form>
+            <textarea id="report" name="report" form="complete-form" rows="3" maxlength="5000" class="field py-3" placeholder="{{ __('z. B. Toaster defekt, nur 4 Gabeln da') }}">{{ old('report', $shift->cleaner_report) }}</textarea>
+            <button type="submit" form="complete-form" formaction="{{ route('app.checklist.report', $shift) }}" class="btn-outline" data-save-report>{{ __('Speichern') }}</button>
+        </div>
     @endif
 
     @unless ($completed)
-        <form method="POST" action="{{ route('app.checklist.complete', $shift) }}" class="sticky bottom-0 -mx-[18px] mt-8 border-t border-line bg-canvas px-[18px] pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom))" data-complete-form>
+        <form id="complete-form" method="POST" action="{{ route('app.checklist.complete', $shift) }}" class="sticky bottom-0 -mx-[18px] mt-8 border-t border-line bg-canvas px-[18px] pt-3" style="padding-bottom: calc(12px + env(safe-area-inset-bottom))" data-complete-form>
             @csrf
             <p class="mb-2 flex items-start gap-2 text-[14px] font-semibold text-danger" data-missing @if ($missing->isEmpty()) hidden @endif>
                 <span aria-hidden="true">⚠</span>

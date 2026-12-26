@@ -237,7 +237,7 @@ class ShiftResource extends Resource
                         ->visible(fn (Shift $record): bool => ! $record->isCancelled()),
                     static::cancelAction(),
                     static::reopenAction(),
-                    DeleteAction::make(),
+                    static::deleteAction(),
                 ]),
             ]);
     }
@@ -286,6 +286,19 @@ class ShiftResource extends Resource
         }
 
         return __(':done von :total', ['done' => (int) $record->getAttribute('checked_items_count'), 'total' => $total]).$suffix;
+    }
+
+    public static function deleteAction(): DeleteAction
+    {
+        return DeleteAction::make()
+            ->modalHeading(__('Schicht löschen?'))
+            ->modalDescription(fn (Shift $record): string => implode(' ', array_filter([
+                $record->property->name.', '.$record->dayLabel().', '.$record->timeLabel().'.',
+                $record->checklistItems()->exists() ? __('Häkchen, Mängel und Fotos dieser Schicht werden mit gelöscht.') : null,
+                __('Das lässt sich nicht rückgängig machen.'),
+                $record->isCancelled() || $record->isCompleted() ? null : __('Fällt die Reinigung nur aus, sag die Schicht besser ab.'),
+            ])))
+            ->modalSubmitActionLabel(__('Schicht löschen'));
     }
 
     public static function cancelAction(): Action

@@ -1,8 +1,9 @@
 {{--
     Layout for public pages (landing page, imprint, privacy policy): logo top left, sign-in
     top right, legal links in the footer. Head extras (Open Graph …) go into the "head" slot.
+    navy-header puts the header on navy, for pages that start with a navy hero.
 --}}
-@props(['title', 'description' => null, 'indexable' => true])
+@props(['title', 'description' => null, 'indexable' => true, 'navyHeader' => false])
 @php
     $app = config('app.name', 'Klarschiff');
     // Signed-in people get a link into the app instead of the sign-in link.
@@ -33,14 +34,16 @@
 <body class="flex min-h-dvh flex-col bg-canvas">
     <a href="#inhalt" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">{{ __('Zum Inhalt springen') }}</a>
 
-    <header class="mx-auto flex w-full max-w-6xl items-center justify-between px-[18px] pt-[max(14px,env(safe-area-inset-top))] pb-4 sm:px-8 sm:pt-6">
-        <a href="{{ route('home') }}" class="flex min-h-12 items-center gap-3" aria-label="{{ __(':app, Startseite', ['app' => $app]) }}">
-            <img src="{{ asset('favicon.svg') }}" alt="" class="size-10">
-            <span class="font-display text-[26px] leading-none font-bold tracking-[-0.02em]">{{ $app }}</span>
-        </a>
-        @if ($signInUrl)
-            <a href="{{ $signInUrl }}" class="inline-flex min-h-12 items-center rounded-[14px] px-3 font-display font-bold underline-offset-4 hover:underline">{{ $signInLabel }}</a>
-        @endif
+    <header @class(['on-navy bg-navy text-on-navy' => $navyHeader])>
+        <div class="mx-auto flex w-full max-w-6xl items-center justify-between px-[18px] pt-[max(14px,env(safe-area-inset-top))] pb-4 sm:px-8 sm:pt-6">
+            <a href="{{ route('home') }}" class="flex min-h-12 items-center gap-3" aria-label="{{ __(':app, Startseite', ['app' => $app]) }}">
+                <img src="{{ asset('favicon.svg') }}" alt="" class="size-10">
+                <span class="font-display text-[26px] leading-none font-bold tracking-[-0.02em]">{{ $app }}</span>
+            </a>
+            @if ($signInUrl)
+                <a href="{{ $signInUrl }}" class="inline-flex min-h-12 items-center rounded-[14px] px-3 font-display font-bold underline-offset-4 hover:underline">{{ $signInLabel }}</a>
+            @endif
+        </div>
     </header>
 
     <main id="inhalt" class="flex-1">

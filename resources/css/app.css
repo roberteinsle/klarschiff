@@ -13,6 +13,11 @@
     :focus-visible {
         @apply outline-3 outline-offset-2 outline-navy;
     }
+
+    /* The navy focus ring would vanish on navy areas. */
+    .on-navy :focus-visible {
+        @apply outline-on-navy;
+    }
 }
 
 @layer components {
@@ -22,6 +27,15 @@
 
     .btn-secondary {
         @apply inline-flex min-h-13 w-full items-center justify-center rounded-[14px] border-2 border-navy bg-surface px-6 font-display text-[17px] font-bold text-navy transition-colors duration-150 hover:bg-canvas;
+    }
+
+    /* Hero buttons on navy: lime is never a button colour, so the main action is white. */
+    .btn-primary-on-navy {
+        @apply inline-flex min-h-14 w-full items-center justify-center rounded-button bg-surface px-6 font-display text-[17px] font-bold text-navy transition-colors duration-150 hover:bg-progress-track;
+    }
+
+    .btn-secondary-on-navy {
+        @apply inline-flex min-h-14 w-full items-center justify-center rounded-button border-2 border-on-navy px-6 font-display text-[17px] font-bold text-on-navy transition-colors duration-150 hover:bg-navy-soft;
     }
 
     .card {

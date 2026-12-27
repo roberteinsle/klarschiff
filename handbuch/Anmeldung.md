@@ -33,7 +33,7 @@ Passkeys sind an die Domain aus `APP_URL` gebunden. Zieht Klarschiff auf eine an
 - Suche und Versand laufen nach der Antwort an den Browser (gleiche Antwort und Antwortzeit für bekannte und unbekannte Adressen).
 - Der Link wird nur mit dem Host aus `APP_URL` gebaut, nie aus der Anfrage.
 - `Referrer-Policy: no-referrer`, damit der Link nicht über den Referer abfließt. Token und Link landen nie im Log.
-- Rate-Limits: Anfordern 3-mal je Adresse und 10-mal je IP in 10 Minuten, Einlösen 10-mal je Minute und IP, Passkey-Anmeldung 6-mal je Minute.
+- Rate-Limits: Anfordern 3-mal je Adresse und 10-mal je IP in 10 Minuten, dazu höchstens 20-mal je Adresse in 24 Stunden (die Anmeldung per Passkey geht dann weiter), Einlösen 10-mal je Minute und IP, Passkey-Anmeldung 6-mal je Minute.
 - Weiterleitungen nach der Anmeldung (`?next=`) nur auf interne Pfade.
 
 Die Tests dazu stehen in `tests/Feature/Auth/`.

@@ -217,6 +217,41 @@ it('rate limits link requests per address', function () {
     requestLink('erika@example.com')->assertStatus(429);
 });
 
+it('limits link requests per address and day, also from changing IPs', function () {
+    User::factory()->create(['email' => 'erika@example.com']);
+    User::factory()->create(['email' => 'max@example.com']);
+    $request = fn (string $email, int $i) => $this->withServerVariables(['REMOTE_ADDR' => "192.0.2.{$i}"])
+        ->post('/anmelden/link', ['email' => $email]);
+
+    foreach (range(1, 20) as $i) {
+        $request('erika@example.com', $i)->assertRedirect();
+
+        // Requests rejected by the 10 minute limit do not count towards the day.
+        if ($i % 3 === 0) {
+            $request('erika@example.com', $i)->assertStatus(429);
+            $this->travel(11)->minutes();
+        }
+    }
+
+    $this->travel(11)->minutes();
+    $request('Erika@example.com ', 21)->assertStatus(429);
+    $request('max@example.com', 21)->assertRedirect();
+    Mail::assertSentCount(21);
+
+    $this->travel(1)->days();
+    $request('erika@example.com', 22)->assertRedirect();
+});
+
+it('limits link requests for unknown addresses the same way', function () {
+    foreach (range(1, 20) as $i) {
+        requestLink('unbekannt@example.com')->assertRedirect();
+        $this->travel(11)->minutes();
+    }
+
+    requestLink('unbekannt@example.com')->assertStatus(429);
+    Mail::assertNothingSent();
+});
+
 it('rate limits redeeming links', function () {
     foreach (range(1, 10) as $i) {
         $this->post('/anmelden/link/'.str_repeat('a', 64));

@@ -7,6 +7,8 @@ return [
     'magic_link' => [
         // Minutes a login link stays valid (standard: at most 15).
         'ttl' => 15,
+        // Login links one address can request within 24 hours.
+        'max_per_day' => 20,
     ],
 
     'avatars' => [

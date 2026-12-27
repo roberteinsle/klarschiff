@@ -154,7 +154,7 @@
             </ol>
             <div class="mt-4 flex flex-wrap items-center gap-3 rounded-card border-[1.5px] border-navy bg-lime-soft p-5">
                 <span class="badge-done">{{ __('Bereit') }}</span>
-                <p class="font-semibold">{{ __('„Seeblick ist bereit für den nächsten Gast.“ Diese Nachricht bekommt der Vermieter, sobald alle Pflichtpunkte erledigt sind.') }}</p>
+                <p class="font-semibold">{{ __('„Seeblick ist bereit für den nächsten Gast.“ Das sieht der Vermieter in Klarschiff, sobald alle Punkte erledigt sind.') }}</p>
             </div>
         </div>
     </section>

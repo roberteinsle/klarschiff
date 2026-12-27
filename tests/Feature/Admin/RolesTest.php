@@ -44,7 +44,8 @@ describe('panel access', function () {
 
     it('keeps inactive admins out', function () {
         $this->companyAdmin->forceFill(['is_active' => false])->save();
-        $this->actingAs($this->companyAdmin)->get('/admin')->assertForbidden();
+        $this->actingAs($this->companyAdmin)->get('/admin')->assertRedirect(route('login'));
+        $this->assertGuest();
     });
 
     it('sends each role to its start page', function () {

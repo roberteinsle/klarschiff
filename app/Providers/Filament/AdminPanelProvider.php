@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\ManageLegal;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Support\InitialsAvatarProvider;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -89,6 +90,7 @@ class AdminPanelProvider extends PanelProvider
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 AuthenticateSession::class,
+                EnsureAccountIsActive::class,
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
                 'throttle:web',

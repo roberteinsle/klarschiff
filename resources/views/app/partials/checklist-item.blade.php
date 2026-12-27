@@ -10,14 +10,15 @@
     $canReport = $item->allows_defect && ! $completed && $gate === null;
 @endphp
 <li id="punkt-{{ $item->id }}" class="checklist-row {{ $gate ? 'checklist-locked' : '' }}" data-checklist-item data-item="{{ $item->id }}" data-open="{{ $item->isDone() ? '0' : '1' }}">
-    <div class="flex items-start gap-3 px-4 py-3">
+    {{-- Tappable rows carry the padding themselves, so the whole row reacts. --}}
+    <div class="flex items-start gap-3 {{ $completed || $gate || $defect ? 'px-4 py-3' : '' }}">
         @if ($completed || $gate)
             <span class="check {{ $checked ? 'check-on' : '' }}" aria-hidden="true">@if ($gate && ! $checked)<span class="text-[13px]">🔒</span>@endif</span>
             <span class="flex-1 {{ $checked ? 'text-muted line-through' : '' }}">{{ $item->title }}</span>
         @elseif ($needsPhoto)
             <form method="POST" action="{{ route('app.checklist.upload', [$shift, $item]) }}" enctype="multipart/form-data" class="flex flex-1 items-start gap-3" data-photo-form>
                 @csrf
-                <label class="flex flex-1 cursor-pointer items-start gap-3">
+                <label class="flex min-h-13 flex-1 cursor-pointer items-start gap-3 px-4 py-3">
                     <span class="check" aria-hidden="true"></span>
                     <span class="flex-1">{{ $item->title }} <span class="text-[14px] text-muted" data-photo-hint>· {{ __('Foto nötig') }}</span>
                         <span class="block text-[14px] font-semibold" role="status" data-photo-status data-text="{{ __('Foto wird gesendet ...') }}"></span>
@@ -35,10 +36,11 @@
             <form method="POST" action="{{ route('app.checklist.check', [$shift, $item]) }}" class="flex-1" data-check-form>
                 @csrf
                 <input type="hidden" name="checked" value="{{ $checked ? 0 : 1 }}">
-                <button type="submit" class="flex w-full items-start gap-3 text-left" aria-pressed="{{ $checked ? 'true' : 'false' }}">
+                <button type="submit" class="flex min-h-13 w-full items-start gap-3 px-4 py-3 text-left" aria-pressed="{{ $checked ? 'true' : 'false' }}">
                     <span class="check {{ $checked ? 'check-on' : '' }}" aria-hidden="true"></span>
                     <span class="flex-1 {{ $checked ? 'text-muted line-through' : '' }}" data-title>{{ $item->title }}</span>
                 </button>
+                <p class="pb-3 pl-[56px] pr-4 text-[14px] font-semibold text-danger" role="alert" data-check-error data-text="{{ __('Nicht gespeichert. Prüf deine Verbindung und tippe noch einmal.') }}" hidden></p>
             </form>
         @endif
     </div>

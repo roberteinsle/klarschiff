@@ -20,7 +20,7 @@ Passkeys sind an die Domain aus `APP_URL` gebunden. Zieht Klarschiff auf eine an
 
 ## Wer sich anmelden kann
 
-- Nur aktive Benutzer einer aktiven Firma. Ein deaktivierter Benutzer oder eine deaktivierte Firma sperrt die Anmeldung per Link **und** per Passkey.
+- Nur aktive Benutzer einer aktiven Firma. Ein deaktivierter Benutzer oder eine deaktivierte Firma sperrt die Anmeldung per Link **und** per Passkey. Wer beim Deaktivieren noch angemeldet ist, wird beim nächsten Aufruf abgemeldet.
 - Der erste Plattform-Admin entsteht aus `ADMIN_EMAIL`: Beim ersten Anmeldelink für diese Adresse legt Klarschiff das Konto an.
 
 ## Sicherheit des Anmeldelinks

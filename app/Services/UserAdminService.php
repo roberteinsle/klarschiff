@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Policies\UserPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -63,6 +64,11 @@ class UserAdminService
 
             if (array_key_exists('is_active', $data)) {
                 $user->forceFill(['is_active' => (bool) $data['is_active']]);
+
+                // Old "stay signed in" cookies must not work again after a later reactivation.
+                if (! $user->is_active) {
+                    $user->setRememberToken(Str::random(60));
+                }
             }
         }
 

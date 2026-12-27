@@ -102,7 +102,7 @@ Eine erfundene Beispiel-Liste liegt in `database/seeders/data/beispiel-checklist
 
 Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Klarschiff übernimmt dabei die aktuelle Checkliste des Mietobjekts in die Schicht; bis zum ersten Häkchen wird sie bei jedem Öffnen aktualisiert.
 
-- **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“.
+- **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“. Das Häkchen erscheint sofort und wird im Hintergrund gespeichert. Klappt das nicht, etwa ohne Netz, geht es zurück und unter dem Punkt steht „Nicht gespeichert. Prüf deine Verbindung und tippe noch einmal.“
 - **Intervall-Aufgaben** erscheinen nur in der Reinigung, in der sie dran sind, mit dem Zusatz „nur jede 5. Reinigung“.
 - **Sollzeiten** stehen klein unter dem Punkt („ca. 5 Min.“), die Summe oben neben der Uhrzeit („Richtwert 2 Std.“). Die tatsächliche Dauer erfasst Klarschiff noch nicht.
 - **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Während das Foto unterwegs ist, steht dort „Foto wird gesendet ...“; kommt es nicht an, sagt die Zeile das und das Foto lässt sich noch einmal aufnehmen. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.

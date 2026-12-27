@@ -22,6 +22,13 @@ Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem To
 
 Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md).
 
+## Suchmaschinen
+
+- `/sitemap.xml` nennt die öffentlichen Seiten: die Startseite und, sobald unter Admin → Rechtliches ausgefüllt, Impressum und Datenschutz mit dem Datum der letzten Änderung. Die Anmeldeseite fehlt absichtlich, sie steht auf `noindex`.
+- `/robots.txt` erlaubt alles und verweist auf die Sitemap.
+- Beide Dateien entstehen beim Aufruf mit der Adresse aus `APP_URL`. Nach einem Umzug auf eine andere Domain stimmen sie von selbst. Eine feste Datei `public/robots.txt` darf es nicht geben, sie würde die erzeugte verdecken.
+- Neue öffentliche Seiten in `App\Http\Controllers\SitemapController` ergänzen.
+
 ## Technik
 
 - View: `resources/views/landing.blade.php` im Layout `x-layouts.public` (Kopf, Fuß mit Rechtslinks) mit Open-Graph-Angaben und dem Social-Bild `public/images/social-preview.png`
@@ -29,4 +36,4 @@ Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich,
 - Styles: `resources/css/app.css` (Komponenten wie `btn-primary`, `card`) auf den Tokens aus `resources/css/theme.css`
 - Rate-Limit: 60 Aufrufe pro Minute und IP
 - Keine externen Ressourcen: Schriften kommen aus `@fontsource`, keine CDNs
-- Tests: `tests/Feature/LandingPageTest.php`
+- Tests: `tests/Feature/LandingPageTest.php`, `tests/Feature/SitemapTest.php`

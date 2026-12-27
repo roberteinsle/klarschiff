@@ -7,6 +7,7 @@ use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ShiftController;
+use App\Http\Controllers\SitemapController;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,12 @@ Route::view('/', 'landing')
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/impressum', [LegalPageController::class, 'imprint'])->name('legal.imprint');
     Route::get('/datenschutz', [LegalPageController::class, 'privacy'])->name('legal.privacy');
+});
+
+// For search engines, built from APP_URL. There must be no static public/robots.txt.
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 });
 
 Route::middleware('guest')->group(function () {

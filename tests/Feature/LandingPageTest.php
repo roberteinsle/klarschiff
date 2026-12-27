@@ -14,6 +14,10 @@ it('shows the landing page to guests', function () {
         ->assertSee('images/social-preview.png', false);
 });
 
+it('promises no message to the landlord while notifications do not exist', function () {
+    $this->get('/')->assertSee('Das sieht der Vermieter in Klarschiff')->assertDontSee('Diese Nachricht bekommt');
+});
+
 it('starts with the navy hero, other public pages keep the light header', function () {
     $this->get('/')
         ->assertSee('<header class="on-navy bg-navy text-on-navy">', false)

@@ -20,7 +20,7 @@ Niemand kann die eigene Rolle ändern, sich selbst deaktivieren oder sich selbst
 
 Admin-Bereich → **Firmen** (für Firmen-Admins: **Meine Firma**). Felder: Name, Kurzname (nur Plattform-Admin), E-Mail, Telefon, Anschrift, Aktiv.
 
-Eine Firma mit Benutzern oder Mietobjekten lässt sich nicht löschen, nur **deaktivieren**. Dann kann sich niemand dieser Firma mehr anmelden.
+Eine Firma mit Benutzern oder Mietobjekten lässt sich nicht löschen, nur **deaktivieren**. Dann kann sich niemand dieser Firma mehr anmelden. Wer noch angemeldet ist, wird beim nächsten Aufruf abgemeldet.
 
 ## Mietobjekte
 

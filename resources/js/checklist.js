@@ -89,10 +89,19 @@ function showFirstOpen() {
     setTimeout(() => row.classList.remove('checklist-highlight'), 2500);
 }
 
-document.querySelector('[data-complete-form]')?.addEventListener('submit', (event) => {
+document.querySelector('[data-complete-form]')?.addEventListener('submit', async (event) => {
+    const form = event.currentTarget;
+    const submitter = event.submitter;
+    // Leaving the page now would lose ticks that are still on their way.
+    if (pendingTicks > 0) {
+        event.preventDefault();
+        await ticks;
+        if (!reloadAfterTicks) form.requestSubmit(submitter);
+        return;
+    }
     // "Speichern" of the report shares this form and always works.
-    if (event.submitter?.hasAttribute('data-save-report')) return;
-    const button = event.currentTarget.querySelector('[data-open-count]');
+    if (submitter?.hasAttribute('data-save-report')) return;
+    const button = form.querySelector('[data-open-count]');
     if (Number(button?.dataset.openCount ?? 0) > 0) {
         event.preventDefault();
         const missing = document.querySelector('[data-missing]');
@@ -108,12 +117,13 @@ document.querySelector('[data-next-open]')?.addEventListener('click', (event) =>
     showFirstOpen();
 });
 
-async function send(form, body) {
+async function send(form, body, signal) {
     const response = await fetch(form.action, {
         method: 'POST',
         headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
         body,
         credentials: 'same-origin',
+        signal,
     });
     if (!response.ok) {
         const error = new Error(String(response.status));
@@ -124,34 +134,62 @@ async function send(form, body) {
     return response.json();
 }
 
-document.querySelectorAll('[data-check-form]').forEach((form) => {
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const button = form.querySelector('button');
-        const input = form.querySelector('input[name="checked"]');
-        button.disabled = true;
-        try {
-            const data = await send(form, new FormData(form));
-            if (data.reload) {
-                window.location.reload();
-                return;
-            }
-            const box = form.querySelector('.check');
-            const title = form.querySelector('[data-title]');
-            box.classList.toggle('check-on', data.checked);
-            title.classList.toggle('line-through', data.checked);
-            title.classList.toggle('text-muted', data.checked);
-            button.setAttribute('aria-pressed', data.checked ? 'true' : 'false');
-            input.value = data.checked ? '0' : '1';
-            updateProgress(data.done, data.total);
-            toggleReminder(form.closest('[data-checklist-item]')?.dataset.item, data.checked);
-            form.closest('[data-checklist-item]').dataset.open = data.checked ? '0' : '1';
-            updateProgress(data.done, data.total, data.open);
-        } catch {
-            form.submit();
-        } finally {
-            button.disabled = false;
+// Ticks: the row changes right away, the server follows. Requests go out one after
+// the other, so the counts in the answers fit. If one fails, the tick goes back
+// and the row says so.
+const TICK_TIMEOUT = 15000;
+let ticks = Promise.resolve();
+let pendingTicks = 0;
+let reloadAfterTicks = false;
+
+function showTick(form, checked) {
+    const title = form.querySelector('[data-title]');
+    form.querySelector('.check').classList.toggle('check-on', checked);
+    title.classList.toggle('line-through', checked);
+    title.classList.toggle('text-muted', checked);
+    form.querySelector('button').setAttribute('aria-pressed', String(checked));
+    form.querySelector('input[name="checked"]').value = checked ? '0' : '1';
+    form.closest('[data-checklist-item]').dataset.open = checked ? '0' : '1';
+}
+
+async function saveTick(form, body, checked) {
+    const problem = form.querySelector('[data-check-error]');
+    try {
+        const data = await send(form, body, AbortSignal.timeout(TICK_TIMEOUT));
+        showTick(form, data.checked);
+        updateProgress(data.done, data.total, data.open);
+        toggleReminder(form.closest('[data-checklist-item]').dataset.item, data.checked);
+        // A "zuerst erledigen" point locks or unlocks others: the page has to come back new.
+        if (data.reload) reloadAfterTicks = true;
+    } catch (error) {
+        showTick(form, !checked);
+        // Signed out, session expired or shift gone: the page itself leads on.
+        if ([401, 404, 419].includes(error.status)) {
+            reloadAfterTicks = true;
+            return;
         }
+        problem.textContent = `⚠ ${Object.values(error.errors ?? {}).flat()[0] ?? problem.dataset.text}`;
+        problem.hidden = false;
+    } finally {
+        form.removeAttribute('data-sending');
+        form.removeAttribute('aria-busy');
+        pendingTicks -= 1;
+        if (pendingTicks === 0 && reloadAfterTicks) window.location.reload();
+    }
+}
+
+document.querySelectorAll('[data-check-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (form.hasAttribute('data-sending')) return;
+        const body = new FormData(form);
+        const checked = body.get('checked') === '1';
+        form.setAttribute('data-sending', '');
+        form.setAttribute('aria-busy', 'true');
+        form.querySelector('[data-check-error]').hidden = true;
+        showTick(form, checked);
+        pendingTicks += 1;
+        ticks = ticks.then(() => saveTick(form, body, checked));
     });
 });
 
@@ -181,6 +219,7 @@ document.querySelectorAll('[data-photo-form]').forEach((form) => {
         setSending(true);
         try {
             await send(form, body);
+            await ticks;
             window.location.hash = form.closest('[data-checklist-item]').id;
             window.location.reload();
         } catch (error) {

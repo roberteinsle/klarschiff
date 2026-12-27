@@ -98,28 +98,29 @@ img {
     width: 100%;
 }
 
-/* Header */
+/* Header: navy bar like the login page */
 
 .header {
-    padding: 25px 0;
-    text-align: center;
+    background-color: #102c40;
+    padding: 0;
+}
+
+.header-cell {
+    padding: 20px 32px;
+    text-align: left;
 }
 
 .header a {
-    color: #102c40;
-    font-size: 19px;
+    color: #ffffff;
+    font-size: 26px;
     font-weight: bold;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
     text-decoration: none;
 }
 
-/* Logo */
-
-.logo {
-    height: 75px;
-    margin-top: 15px;
-    margin-bottom: 10px;
-    max-height: 75px;
-    width: 75px;
+.header-check {
+    color: #dbff00;
 }
 
 /* Body */
@@ -140,13 +141,14 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
-    background-color: #ffffff;
-    border-color: #e1e7ec;
-    border-radius: 18px;
-    border-width: 1px;
+    background-color: #f7fafc;
     margin: 0 auto;
     padding: 0;
     width: 570px;
+}
+
+.header-inner {
+    background-color: #102c40;
 }
 
 .inner-body a {
@@ -236,6 +238,7 @@ img {
     border-radius: 16px;
     color: #ffffff;
     display: inline-block;
+    font-weight: 600;
     overflow: hidden;
     text-decoration: none;
 }

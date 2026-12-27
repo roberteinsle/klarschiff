@@ -18,5 +18,10 @@ it('uses the app colors, German texts and no images', function (Mailable $mail) 
         ->not->toContain('<img')
         ->not->toContain('All rights reserved');
 
+    // Navy header bar with white name and lime check mark, as on the login page.
+    expect($html)
+        ->toMatch('/<td class="header"[^>]*background-color: #102c40/')
+        ->toMatch('/<a href="[^"]*"[^>]*color: #ffffff[^>]*><span class="header-check"[^>]*color: #dbff00/');
+
     $mail->assertSeeInText('Alle Rechte vorbehalten.');
 })->with('mails');

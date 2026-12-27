@@ -29,4 +29,4 @@ Ein fehlgeschlagener Versand eines Anmeldelinks wird ins Log geschrieben, ohne d
 
 ## Aussehen
 
-Alle E-Mails nutzen die Farben der App und enthalten keine Bilder, weil viele Mailprogramme Bilder blockieren. Das Theme liegt in `resources/views/mail/klarschiff.css`.
+Alle E-Mails sind aufgebaut wie die Anmeldeseite: oben ein marineblauer Balken mit Haken und App-Name, darunter der Text auf hellem Grund. Sie enthalten keine Bilder, weil viele Mailprogramme Bilder blockieren. Das Theme liegt in `resources/views/mail/klarschiff.css`, der Kopf in `resources/views/vendor/mail/html/header.blade.php`.

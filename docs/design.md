@@ -180,9 +180,11 @@ Annahme: Laravel mit Blade und Tailwind 4 (wie in den anderen Projekten). In `re
 
 PWA: `theme_color` und `<meta name="theme-color">` auf `#102c40`, `background_color` auf `#f7fafc`. Filament: `primary` ist Navy, `success` ist Lime (Badge wie in der App: Lime-Fläche, Navy-Schrift und -Rand), `ready` ist Navy mit Lime-Schrift für fertige Checklisten. Die Badge-Regeln stehen in `resources/views/filament/brand-styles.blade.php`, die Bildmarke steht oben links.
 
+E-Mails: Theme `resources/views/mail/klarschiff.css`, ohne Bilder. Mailprogramme kennen keine CSS-Variablen, deshalb stehen die Hex-Werte dort noch einmal; Farbänderungen an beiden Stellen nachziehen.
+
 ## 10. Abnahme
 
-- Alle Farben aus den Tokens, kein Hex-Wert außerhalb von `app.css`
+- Alle Farben aus den Tokens, kein Hex-Wert außerhalb von `app.css` (Ausnahme: E-Mail-Theme)
 - Keine Anfragen an Google Fonts
 - Jede Lime-Fläche auf hellem Grund hat einen Navy-Rand
 - Hauptaktion unten, voll breit, mindestens 56 px; jede Tippfläche mindestens 48 px

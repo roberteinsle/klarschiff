@@ -26,3 +26,7 @@ Firmen-Admins sehen und pflegen nur den Zugang ihrer eigenen Firma, nie den glob
 Beim Bearbeiten oben **Testmail senden**: Klarschiff schickt eine Testnachricht an die eigene Adresse, über genau diesen Zugang (auch wenn er noch inaktiv ist). Höchstens 5 Tests pro Minute. Schlägt der Versand fehl, steht der Grund im Log, nicht in der Oberfläche.
 
 Ein fehlgeschlagener Versand eines Anmeldelinks wird ins Log geschrieben, ohne den Link selbst.
+
+## Aussehen
+
+Alle E-Mails nutzen die Farben der App und enthalten keine Bilder, weil viele Mailprogramme Bilder blockieren. Das Theme liegt in `resources/views/mail/klarschiff.css`.

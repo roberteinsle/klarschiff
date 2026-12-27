@@ -1,0 +1,22 @@
+<?php
+
+use App\Mail\MagicLinkMail;
+use App\Mail\TestMail;
+use Illuminate\Mail\Mailable;
+
+dataset('mails', [
+    'login link' => fn () => new MagicLinkMail('Erika', 'https://klarschiff.example.com/anmelden/link/abc', 15),
+    'test mail' => fn () => new TestMail,
+]);
+
+it('uses the app colors, German texts and no images', function (Mailable $mail) {
+    $html = $mail->render();
+
+    expect($html)
+        ->toContain('#102c40', '#f7fafc', 'Moin', 'Alle Rechte vorbehalten.')
+        ->not->toContain('#18181b')
+        ->not->toContain('<img')
+        ->not->toContain('All rights reserved');
+
+    $mail->assertSeeInText('Alle Rechte vorbehalten.');
+})->with('mails');

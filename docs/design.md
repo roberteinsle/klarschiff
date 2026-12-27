@@ -180,7 +180,7 @@ Annahme: Laravel mit Blade und Tailwind 4 (wie in den anderen Projekten). In `re
 
 PWA: `theme_color` und `<meta name="theme-color">` auf `#102c40`, `background_color` auf `#f7fafc`. Filament: `primary` ist Navy, `success` ist Lime (Badge wie in der App: Lime-Fläche, Navy-Schrift und -Rand), `ready` ist Navy mit Lime-Schrift für fertige Checklisten. Die Badge-Regeln stehen in `resources/views/filament/brand-styles.blade.php`, die Bildmarke steht oben links.
 
-E-Mails: Theme `resources/views/mail/klarschiff.css`, ohne Bilder. Mailprogramme kennen keine CSS-Variablen, deshalb stehen die Hex-Werte dort noch einmal; Farbänderungen an beiden Stellen nachziehen.
+E-Mails: aufgebaut wie die Anmeldeseite, oben ein Navy-Balken mit Lime-Haken (Textzeichen) und App-Name in Weiß, darunter der Inhalt auf `canvas`. Theme `resources/views/mail/klarschiff.css`, Kopf `resources/views/vendor/mail/html/header.blade.php`, ohne Bilder. Mailprogramme kennen keine CSS-Variablen, deshalb stehen die Hex-Werte dort noch einmal; Farbänderungen an beiden Stellen nachziehen.
 
 ## 10. Abnahme
 

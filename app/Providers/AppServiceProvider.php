@@ -67,6 +67,8 @@ class AppServiceProvider extends ServiceProvider
             return [
                 Limit::perMinutes(10, 3)->by('email:'.hash('sha256', $email)),
                 Limit::perMinutes(10, 10)->by('ip:'.$request->ip()),
+                // Last, so requests rejected above do not use up the daily allowance.
+                Limit::perDay((int) config('klarschiff.magic_link.max_per_day'))->by('email-day:'.hash('sha256', $email)),
             ];
         });
 

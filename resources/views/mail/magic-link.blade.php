@@ -1,5 +1,5 @@
 <x-mail::message>
-# {{ __('Hallo :name,', ['name' => $name]) }}
+# {{ __('Moin :name,', ['name' => $name]) }}
 
 {{ __('hier ist dein Link zur Anmeldung bei :app. Er gilt :minutes Minuten und nur einmal.', ['app' => config('app.name'), 'minutes' => $minutes]) }}
 

@@ -92,6 +92,7 @@ class ActivityLogResource extends Resource
             'created' => __('angelegt'),
             'updated' => __('geändert'),
             'deleted' => __('gelöscht'),
+            'cleanup' => __('bereinigt'),
             default => $event,
         };
     }

@@ -1,6 +1,7 @@
 {{--
     Layout for public pages (landing page, imprint, privacy policy): logo top left, sign-in
-    top right, legal links in the footer. Head extras (Open Graph …) go into the "head" slot.
+    top right, legal links in the footer. Canonical address and link preview (Open Graph) come
+    from title and description; further head extras go into the "head" slot.
     navy-header puts the header on navy, for pages that start with a navy hero.
 --}}
 @props(['title', 'description' => null, 'indexable' => true, 'navyHeader' => false])
@@ -13,6 +14,7 @@
         : (Route::has('login') ? route('login') : null);
     $signInLabel = $signedIn ? __('Zur App') : __('Anmelden');
     $legalLinks = app(\App\Services\Legal\LegalPages::class)->links();
+    $canonical = \App\Support\PublicUrl::to(request()->path());
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -26,6 +28,20 @@
     @unless ($indexable)
         <meta name="robots" content="noindex">
     @endunless
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $app }}">
+    <meta property="og:title" content="{{ $title }}">
+    @if ($description)
+        <meta property="og:description" content="{{ $description }}">
+    @endif
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:image" content="{{ \App\Support\PublicUrl::to('images/social-preview.png') }}">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="{{ __(':app · Reinigung für Ferienwohnungen, einfach organisiert', ['app' => $app]) }}">
+    <meta property="og:locale" content="de_DE">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#102c40">
     @include('partials.app-icons')
     {{ $head ?? '' }}

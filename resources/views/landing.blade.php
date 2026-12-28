@@ -6,8 +6,9 @@
 --}}
 @php
     $app = config('app.name', 'Klarschiff');
-    $title = __(':app – Reinigung für Ferienwohnungen, einfach organisiert', ['app' => $app]);
-    $description = __('Putzschichten digital annehmen und Checklisten am Handy abhaken. :app verbindet Vermieter von Ferienwohnungen mit ihren Reinigungskräften.', ['app' => $app]);
+    // Title, description, questions and Schema.org data; /llms.txt uses the same texts.
+    $content = app(\App\Services\LandingContent::class);
+    $faq = $content->faq();
     // Signed-in people get a link into the app instead of the sign-in link.
     $signedIn = auth()->check();
     $signInUrl = $signedIn
@@ -64,17 +65,10 @@
     ];
     $doneCount = count(array_filter($checklist, fn ($item) => $item['done']));
 @endphp
-<x-layouts.public :title="$title" :description="$description" navy-header>
+<x-layouts.public :title="$content->title()" :description="$content->description()" navy-header>
     <x-slot:head>
-        <link rel="canonical" href="{{ url('/') }}">
-        <meta property="og:type" content="website">
-        <meta property="og:site_name" content="{{ $app }}">
-        <meta property="og:title" content="{{ $title }}">
-        <meta property="og:description" content="{{ $description }}">
-        <meta property="og:url" content="{{ url('/') }}">
-        <meta property="og:image" content="{{ asset('images/social-preview.png') }}">
-        <meta property="og:locale" content="de_DE">
-        <meta name="twitter:card" content="summary_large_image">
+        {{-- JSON_HEX_*: no value can close the script element. --}}
+        <script type="application/ld+json">{!! json_encode($content->schema(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) !!}</script>
     </x-slot:head>
 
     {{-- Hero: full width on navy, the harbour scene runs into the white section below --}}
@@ -82,7 +76,7 @@
         <x-landing.harbor-scene />
         <div class="relative mx-auto grid max-w-6xl gap-12 px-[18px] pt-8 pb-60 sm:px-8 lg:grid-cols-[1fr_340px] lg:pt-10 lg:pb-16">
             <div class="lg:pb-60">
-                <p class="text-sm font-semibold tracking-wide uppercase opacity-85">{{ __('Für Ferienwohnungen') }}</p>
+                <p class="text-sm font-semibold tracking-wide uppercase opacity-85">{{ __('Reinigung für Ferienwohnungen') }}</p>
                 <h1 class="mt-3 font-display text-5xl font-bold tracking-[-0.02em] text-balance sm:text-6xl xl:text-7xl"><span class="text-lime">{{ __('Klar Schiff') }}</span> {{ __('für den nächsten Gast.') }}</h1>
                 <p class="mt-5 max-w-xl text-lg text-pretty opacity-85">
                     {{ __(':app organisiert die Reinigung deiner Ferienwohnungen. Putzschichten digital annehmen, Checklisten am Handy abhaken und sofort wissen, wann eine Wohnung bereit ist.', ['app' => $app]) }}
@@ -93,7 +87,7 @@
                         <a href="{{ $signInUrl }}" class="btn-secondary-on-navy">{{ $signInLabel }}</a>
                     @endif
                 </div>
-                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Eine Registrierung ist noch nicht möglich. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
+                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Für Reinigungskräfte kostenlos, für Vermieter nach Vereinbarung. Eine Registrierung ist noch nicht möglich. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
             </div>
 
             {{-- Phone with a checklist: shows the product, decorative for screen readers --}}
@@ -199,6 +193,19 @@
                     </li>
                 @endforeach
             </ul>
+        </div>
+    </section>
+
+    {{-- Questions: same texts as in the Schema.org data and /llms.txt --}}
+    <section class="mx-auto max-w-6xl px-[18px] pt-16 sm:px-8 sm:pt-20" aria-labelledby="fragen-titel">
+        <h2 id="fragen-titel" class="font-display text-[28px] font-bold tracking-[-0.02em] sm:text-4xl">{{ __('Häufige Fragen') }}</h2>
+        <div class="mt-8 divide-y divide-line rounded-card border border-line bg-surface px-6">
+            @foreach ($faq as $item)
+                <div class="grid gap-2 py-6 md:grid-cols-[1fr_2fr] md:gap-8">
+                    <h3 class="font-display text-[19px] font-bold tracking-[-0.01em] text-balance">{{ $item['question'] }}</h3>
+                    <p class="max-w-2xl text-pretty text-muted">{{ $item['answer'] }}</p>
+                </div>
+            @endforeach
         </div>
     </section>
 

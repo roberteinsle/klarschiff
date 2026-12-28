@@ -118,6 +118,20 @@ class LegalPages
     }
 
     /**
+     * Short summary for search results and link previews.
+     */
+    public function description(string $kind): string
+    {
+        $app = ['app' => config('app.name')];
+
+        return match ($kind) {
+            self::IMPRINT => __('Wer :app betreibt: Anbieter, Anschrift und Kontakt.', $app),
+            self::TERMS => __('Regeln für die Nutzung von :app: Leistung, Konto, Kosten und Haftung.', $app),
+            default => __('Welche Daten :app verarbeitet, wofür, wie lange und welche Rechte du hast.', $app),
+        };
+    }
+
+    /**
      * The page as HTML. Values and the operator's own texts are Markdown; any HTML in them
      * is escaped and unsafe links (javascript: …) are dropped.
      */

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ShiftStatus;
 use App\Enums\UserRole;
+use App\Services\AccountDeletionService;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
 
@@ -32,6 +34,7 @@ use Laravel\Passkeys\PasskeyAuthenticatable;
  * @property bool $assigned_to_all_properties
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $last_login_at
+ * @property Carbon|null $deletion_requested_at
  * @property-read Company|null $company
  *
  * Role, company, activity flag and the "all properties" assignment are internal
@@ -62,7 +65,17 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
         static::deleting(function (User $user): void {
             $user->upcomingAssignedShifts()
                 ->update(['status' => ShiftStatus::Open->value, 'cleaner_id' => null, 'claimed_at' => null]);
+
+            app(AccountDeletionService::class)->erase($user);
         });
+    }
+
+    /**
+     * All or nothing: reopened shifts, erased log data and the account itself.
+     */
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn (): ?bool => parent::delete());
     }
 
     /**
@@ -85,6 +98,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
             'assigned_to_all_properties' => 'boolean',
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

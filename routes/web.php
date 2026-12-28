@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ChecklistController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\BlockWhileImpersonating;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
 
@@ -16,10 +18,12 @@ Route::view('/', 'landing')
     ->middleware('throttle:60,1')
     ->name('home');
 
-// Imprint and privacy policy from the operator details (admin → Rechtliches); 404 until filled in.
+// Imprint, privacy policy and terms from the operator details (admin → Rechtliches); 404 until
+// filled in, the terms until they are published.
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/impressum', [LegalPageController::class, 'imprint'])->name('legal.imprint');
     Route::get('/datenschutz', [LegalPageController::class, 'privacy'])->name('legal.privacy');
+    Route::get('/nutzungsbedingungen', [LegalPageController::class, 'terms'])->name('legal.terms');
 });
 
 // For search engines, built from APP_URL. There must be no static public/robots.txt.
@@ -83,6 +87,16 @@ Route::middleware('auth')->group(function () {
         ->name('checklist-items.photo');
 
     Route::get('/konto/passkeys', [AccountController::class, 'passkeys'])->name('passkeys.index');
+
+    // Ask for the deletion of the own account; not while an admin acts as someone else.
+    Route::prefix('/konto/loeschen')
+        ->middleware([BlockWhileImpersonating::class, 'throttle:account-deletion'])
+        ->group(function () {
+            Route::get('/', [AccountDeletionController::class, 'show'])->name('account.deletion');
+            Route::post('/', [AccountDeletionController::class, 'store'])->name('account.deletion.request');
+            Route::delete('/', [AccountDeletionController::class, 'destroy'])->name('account.deletion.withdraw');
+        });
+
     Route::get('/avatar/{user}', [AvatarController::class, 'show'])->name('avatar.show');
 
     // Leaves "act as user" (started from the admin user list). Below /admin, outside the panel,

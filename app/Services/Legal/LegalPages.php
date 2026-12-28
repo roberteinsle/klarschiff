@@ -6,11 +6,12 @@ use App\Models\LegalSetting;
 use App\Support\Legal\LegalDetails;
 use App\Support\Legal\LegalRules;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
 /**
- * Imprint and privacy policy, built on request from the operator details (admin → Rechtliches)
+ * Imprint, privacy policy and terms, built on request from the operator details (admin → Rechtliches)
  * and the Markdown templates in resources/views/legal. The approach follows EinsleCMS.
  * Nothing personal lives in the repository: the details are stored in the database only.
  *
@@ -22,6 +23,11 @@ class LegalPages
     public const string IMPRINT = 'imprint';
 
     public const string PRIVACY = 'privacy';
+
+    public const string TERMS = 'terms';
+
+    /** Last change of the wording in privacy.blade.php; move it along when the text changes. */
+    public const string PRIVACY_TEXT_DATE = '2026-12-28';
 
     /** Default retention of web server logs, in days. */
     public const int LOG_RETENTION_DAYS = 14;
@@ -37,7 +43,9 @@ class LegalPages
     {
         $details = $this->setting()?->details;
 
-        return is_array($details) ? $details : [];
+        // The Cloudflare section is on unless the operator switches it off (docs/STANDARDS.md
+        // recommends Cloudflare in front of every public app).
+        return ['cloudflare' => true, ...(is_array($details) ? $details : [])];
     }
 
     /**
@@ -57,7 +65,15 @@ class LegalPages
     }
 
     /**
-     * Footer links to both pages, empty while the details are incomplete.
+     * The terms are a draft until a platform admin publishes them.
+     */
+    public function termsPublished(): bool
+    {
+        return $this->isComplete() && (bool) ($this->details()['terms_published'] ?? false);
+    }
+
+    /**
+     * Footer links to the pages, empty while the details are incomplete.
      *
      * @return list<array{label: string, url: string}>
      */
@@ -70,6 +86,7 @@ class LegalPages
         return [
             ['label' => __('Impressum'), 'url' => route('legal.imprint')],
             ['label' => __('Datenschutz'), 'url' => route('legal.privacy')],
+            ...($this->termsPublished() ? [['label' => __('Nutzungsbedingungen'), 'url' => route('legal.terms')]] : []),
         ];
     }
 
@@ -93,7 +110,11 @@ class LegalPages
 
     public function title(string $kind): string
     {
-        return $kind === self::IMPRINT ? __('Impressum') : __('Datenschutzerklärung');
+        return match ($kind) {
+            self::IMPRINT => __('Impressum'),
+            self::TERMS => __('Nutzungsbedingungen'),
+            default => __('Datenschutzerklärung'),
+        };
     }
 
     /**
@@ -102,10 +123,14 @@ class LegalPages
      */
     public function html(string $kind): string
     {
-        $markdown = view('legal.'.($kind === self::IMPRINT ? 'imprint' : 'privacy'), [
+        $markdown = view('legal.'.match ($kind) {
+            self::IMPRINT => 'imprint',
+            self::TERMS => 'terms',
+            default => 'privacy',
+        }, [
             'd' => new LegalDetails($this->details()),
             'logRetentionDays' => $this->logRetentionDays(),
-            'date' => $this->updatedAt()?->timezone('Europe/Berlin')->translatedFormat('j. F Y'),
+            'date' => $this->updatedAt($kind)?->timezone('Europe/Berlin')->translatedFormat('j. F Y'),
         ])->render();
 
         return Str::markdown($markdown, [
@@ -114,9 +139,16 @@ class LegalPages
         ]);
     }
 
-    public function updatedAt(): ?CarbonInterface
+    /**
+     * Last change of the details or, for the privacy policy, of its wording.
+     */
+    public function updatedAt(string $kind = self::IMPRINT): ?CarbonInterface
     {
-        return $this->setting()?->updated_at;
+        $updated = $this->setting()?->updated_at;
+
+        return $kind === self::PRIVACY && $updated !== null
+            ? $updated->max(Carbon::parse(self::PRIVACY_TEXT_DATE, 'Europe/Berlin'))
+            : $updated;
     }
 
     private function logRetentionDays(): int

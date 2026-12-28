@@ -30,6 +30,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -178,9 +179,17 @@ class UserResource extends Resource
                         static::actor()->isSuperAdmin() ? $record->company?->name : null,
                         $record->email,
                         $record->is_active ? null : __('inaktiv'),
+                        $record->deletion_requested_at === null ? null : __('Löschung angefragt'),
                     ],
                 ),
-                TextColumn::make('name')->label(__('Name'))->searchable()->sortable()->visibleFrom(MobileSummary::BREAKPOINT),
+                TextColumn::make('name')
+                    ->label(__('Name'))
+                    ->description(fn (User $record): ?string => $record->deletion_requested_at === null ? null : __('Löschung angefragt am :date', [
+                        'date' => $record->deletion_requested_at->timezone('Europe/Berlin')->format('d.m.Y'),
+                    ]))
+                    ->searchable()
+                    ->sortable()
+                    ->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('email')->label(__('E-Mail'))->searchable()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('phone')->label(__('Telefon'))->toggleable()->visibleFrom(MobileSummary::BREAKPOINT),
                 TextColumn::make('role')->label(__('Rolle'))->badge()->visibleFrom(MobileSummary::BREAKPOINT),
@@ -198,6 +207,9 @@ class UserResource extends Resource
             ])
             ->defaultSort('name')
             ->filters([
+                Filter::make('deletion_requested')
+                    ->label(__('Löschung angefragt'))
+                    ->query(fn (Builder $query): Builder => $query->whereNotNull('deletion_requested_at')),
                 SelectFilter::make('role')
                     ->label(__('Rolle'))
                     ->options(UserRole::class),
@@ -233,6 +245,7 @@ class UserResource extends Resource
                 return implode(' ', array_filter([
                     $upcoming > 0 ? trans_choice(':count kommende Schicht ist danach wieder offen.|:count kommende Schichten sind danach wieder offen.', $upcoming) : null,
                     $record->isCleaner() ? __('In früheren Schichten steht der Name nicht mehr.') : null,
+                    __('Name, E-Mail, Telefon und Profilbild verschwinden auch aus dem Protokoll.'),
                     __('Das lässt sich nicht rückgängig machen.'),
                     $record->is_active ? __('Soll sich die Person nur nicht mehr anmelden, bearbeite sie und schalte „Aktiv“ aus.') : null,
                 ]));

@@ -24,8 +24,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Operator details for the imprint (/impressum) and privacy policy (/datenschutz), as in
- * EinsleCMS. Platform admins only. The public pages are built from these details on each
+ * Operator details for the imprint (/impressum), privacy policy (/datenschutz) and terms
+ * (/nutzungsbedingungen), as in EinsleCMS. Platform admins only. The public pages are built from these details on each
  * request, so a change is visible as soon as it is saved.
  *
  * @property-read Schema $form
@@ -103,7 +103,21 @@ class ManageLegal extends Page
                     ->schema([
                         Textarea::make('hoster')->label(__('Hosting-Anbieter'))->helperText(__('Name und Anschrift des Anbieters, bei dem der Server steht'))->rows(3)->maxLength(1000),
                         TextInput::make('log_retention_days')->label(__('Server-Logs werden gelöscht nach (Tagen)'))->integer()->minValue(1)->maxValue(365)->required(),
+                        Toggle::make('cloudflare')
+                            ->label(__('Die Seite läuft über Cloudflare'))
+                            ->helperText(__('Nimmt den Abschnitt zu Cloudflare in die Datenschutzerklärung auf.')),
                         Textarea::make('dpo')->label(__('Datenschutzbeauftragte(r)'))->helperText(__('Name und Kontakt, falls benannt'))->rows(3)->maxLength(1000),
+                    ]),
+                Section::make(__('Nutzungsbedingungen'))
+                    ->description(__('Die Vorlage ist zuerst ein Entwurf, den nur Plattform-Admins sehen. Lies sie und lass sie am besten rechtlich prüfen, bevor du sie veröffentlichst.'))
+                    ->schema([
+                        Toggle::make('terms_published')
+                            ->label(__('Nutzungsbedingungen veröffentlichen'))
+                            ->helperText(__('Danach sind sie unter /nutzungsbedingungen für alle sichtbar und überall neben dem Datenschutz verlinkt.')),
+                        MarkdownEditor::make('terms_extra')
+                            ->label(__('Text am Ende der Nutzungsbedingungen'))
+                            ->toolbarButtons($toolbar)
+                            ->maxLength(LegalRules::TEXT_MAX),
                     ]),
                 Section::make(__('Eigener Text'))
                     ->description(__('Steht am Anfang bzw. am Ende der Seite: am Anfang vor der ersten Überschrift, am Ende im Impressum nach den Pflichtangaben, in der Datenschutzerklärung vor dem Stand. Markdown: Überschriften mit ##, Listen, Links, **fett**. HTML wird nicht ausgeführt.'))
@@ -150,6 +164,11 @@ class ManageLegal extends Page
                             ->label(__('Datenschutzerklärung ansehen'))
                             ->color('gray')
                             ->url(route('legal.privacy'), shouldOpenInNewTab: true)
+                            ->visible(fn (): bool => app(LegalPages::class)->isComplete()),
+                        Action::make('viewTerms')
+                            ->label(fn (): string => app(LegalPages::class)->termsPublished() ? __('Nutzungsbedingungen ansehen') : __('Entwurf der Nutzungsbedingungen ansehen'))
+                            ->color('gray')
+                            ->url(route('legal.terms'), shouldOpenInNewTab: true)
                             ->visible(fn (): bool => app(LegalPages::class)->isComplete()),
                     ]),
                 ]),

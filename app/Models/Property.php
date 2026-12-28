@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Services\ChecklistService;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A rental property (holiday flat) that gets cleaned.
@@ -27,6 +29,22 @@ class Property extends Model
         'notes',
         'is_active',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Property $property): void {
+            app(ChecklistService::class)->deletePhotosAfterCommit(
+                $property->shifts()->pluck('id'),
+                $property->checklistItems()->pluck('reference_photo_path'),
+            );
+        });
+    }
+
+    /** All or nothing, and photo files only go once the rows are gone. */
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn (): ?bool => parent::delete());
+    }
 
     protected function casts(): array
     {

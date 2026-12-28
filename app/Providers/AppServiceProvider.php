@@ -76,6 +76,16 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(20)->by($request->user()?->getAuthIdentifier() ?: $request->ip());
         });
 
+        RateLimiter::for('account-deletion', function (Request $request) {
+            return [
+                Limit::perMinute(20)->by('account-deletion:'.($request->user()?->getAuthIdentifier() ?: $request->ip())),
+                // Every request mails the admins.
+                ...($request->isMethod('POST')
+                    ? [Limit::perDay(5)->by('account-deletion-day:'.($request->user()?->getAuthIdentifier() ?: $request->ip()))]
+                    : []),
+            ];
+        });
+
         // Ticking checklist points: generous, a cleaner taps a lot in a short time.
         RateLimiter::for('checklist', function (Request $request) {
             return Limit::perMinute(120)->by($request->user()?->getAuthIdentifier() ?: $request->ip());

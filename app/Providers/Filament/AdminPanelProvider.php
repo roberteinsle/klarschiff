@@ -6,6 +6,8 @@ use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\ManageLegal;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Models\User;
+use App\Services\AccountDeletionService;
 use App\Support\InitialsAvatarProvider;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -50,6 +52,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_START, fn (): string => Blade::render('<x-impersonation-banner />'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.brand-styles')->render())
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): string => view('filament.date-picker-styles')->render())
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): string => view('filament.legal-links')->render())
             ->colors([
                 // Navy from docs/design.md on the shades Filament uses for buttons and links.
                 'primary' => array_replace(Color::hex('#102c40'), [
@@ -75,6 +78,11 @@ class AdminPanelProvider extends PanelProvider
                     ->label(__('Passkeys'))
                     ->icon('heroicon-o-finger-print')
                     ->url(fn (): string => route('passkeys.index')),
+                Action::make('deleteAccount')
+                    ->label(__('Konto löschen'))
+                    ->icon('heroicon-o-user-minus')
+                    ->url(fn (): string => route('account.deletion'))
+                    ->visible(fn (): bool => ($user = auth()->user()) instanceof User && app(AccountDeletionService::class)->canRequest($user)),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->pages([

@@ -42,4 +42,7 @@
     <p class="mt-8 text-center">
         <a href="{{ route('passkeys.index') }}" class="link">{{ __('Passkeys verwalten') }}</a>
     </p>
+    <p class="mt-4 text-center">
+        <a href="{{ route('account.deletion') }}" class="link">{{ __('Konto löschen') }}</a>
+    </p>
 </x-layouts.mobile>

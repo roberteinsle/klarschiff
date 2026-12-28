@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Services\Legal\LegalPages;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Public imprint (/impressum) and privacy policy (/datenschutz). 404 until the operator
- * details are filled in under admin → Rechtliches.
+ * Public imprint (/impressum), privacy policy (/datenschutz) and terms (/nutzungsbedingungen).
+ * 404 until the operator details are filled in under admin → Rechtliches; the terms also until
+ * a platform admin publishes them. Platform admins can read the draft before.
  */
 class LegalPageController extends Controller
 {
@@ -23,13 +25,23 @@ class LegalPageController extends Controller
         return $this->show(LegalPages::PRIVACY);
     }
 
-    private function show(string $kind): View
+    public function terms(Request $request): View
+    {
+        $published = $this->legal->termsPublished();
+
+        abort_unless($published || $request->user()?->isSuperAdmin(), 404);
+
+        return $this->show(LegalPages::TERMS, draft: ! $published);
+    }
+
+    private function show(string $kind, bool $draft = false): View
     {
         abort_unless($this->legal->isComplete(), 404);
 
         return view('legal.show', [
             'title' => $this->legal->title($kind),
             'html' => $this->legal->html($kind),
+            'draft' => $draft,
         ]);
     }
 }

@@ -19,7 +19,11 @@ class SitemapController extends Controller
         if ($legal->isComplete()) {
             $lastmod = $legal->updatedAt()?->toAtomString();
             $pages[] = ['url' => $this->absoluteUrl('legal.imprint'), 'lastmod' => $lastmod];
-            $pages[] = ['url' => $this->absoluteUrl('legal.privacy'), 'lastmod' => $lastmod];
+            $pages[] = ['url' => $this->absoluteUrl('legal.privacy'), 'lastmod' => $legal->updatedAt(LegalPages::PRIVACY)?->toAtomString()];
+
+            if ($legal->termsPublished()) {
+                $pages[] = ['url' => $this->absoluteUrl('legal.terms'), 'lastmod' => $lastmod];
+            }
         }
 
         return response()

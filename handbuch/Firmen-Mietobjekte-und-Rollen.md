@@ -46,7 +46,7 @@ Gelöscht wird weiterhin durch einen Admin: Benutzer öffnen → **Löschen**. D
 - Name, E-Mail, Telefon und Profilbild aus den Protokoll-Einträgen zu diesem Konto (dort steht dann `***`),
 - alle Profilbild-Dateien der Person, auch frühere.
 
-Die Protokoll-Einträge selbst und frühere Schichten mit Häkchen, Fotos und Bemerkungen bleiben ohne Namen erhalten, kommende Schichten sind wieder offen. Das gilt für Löschungen ab dieser Version; ältere Einträge zu früher gelöschten Konten ändert Klarschiff nicht.
+Die Protokoll-Einträge selbst und frühere Schichten mit Häkchen, Fotos und Bemerkungen bleiben ohne Namen erhalten, kommende Schichten sind wieder offen. Reste aus Löschungen vor dieser Version (Namen im Protokoll, Profilbilder, Fotos gelöschter Schichten und Wohnungen) entfernt das Update einmalig; im Protokoll steht dann ein Eintrag „bereinigt“ mit der Anzahl.
 
 ## Reinigungskräfte zuweisen
 

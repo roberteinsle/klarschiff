@@ -44,6 +44,7 @@ Slash-Commands: `/login-audit` prüft und härtet den Login-Flow.
 - Löschen: `AccountDeletionService` (Anfrage unter `/konto/loeschen`, `users.deletion_requested_at`; `erase()` läuft bei jeder Benutzer-Löschung und entfernt Personendaten aus dem Protokoll und die Avatar-Dateien). Fotodateien gehen mit Schicht und Mietobjekt (`ChecklistService::deletePhotosAfterCommit`). Deshalb Benutzer, Schichten und Mietobjekte nur über das Model löschen, nie per Query.
 - Avatare auf der privaten Disk `local`, Auslieferung nur über `AvatarController` mit Policy. Standard-Avatar lokal (`InitialsAvatarProvider`), kein ui-avatars.com.
 - Filament-Tabellen sind mobil bedienbar: erste Spalte `App\Filament\Tables\MobileSummary::make()` (nur unter `md`), alle übrigen Spalten mit `->visibleFrom(MobileSummary::BREAKPOINT)` (Ausnahme: kurze Status-Badges), Zeilenaktionen in einer `ActionGroup`. Neue Tabellen folgen dem Muster.
+- Öffentliche Texte über die App (Titel, Beschreibung, häufige Fragen, Schema.org, `/llms.txt`) nur in `App\Services\LandingContent`; bei neuen Funktionen die Antworten dort nachziehen. Nur wahre Angaben, kein erfundener Preis.
 - Oberfläche außerhalb von Filament: Blade + Tailwind, Tokens in `resources/css/theme.css`, Layout `x-layouts.mobile`.
 
 ## Dokumentation

@@ -26,10 +26,12 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/nutzungsbedingungen', [LegalPageController::class, 'terms'])->name('legal.terms');
 });
 
-// For search engines, built from APP_URL. There must be no static public/robots.txt.
+// For search engines and AI assistants, built from APP_URL. There must be no static files
+// public/robots.txt or public/llms.txt.
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
     Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+    Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 });
 
 Route::middleware('guest')->group(function () {

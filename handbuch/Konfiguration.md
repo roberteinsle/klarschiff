@@ -8,7 +8,7 @@ Alle Werte kommen aus Umgebungsvariablen, in Coolify unter **Environment Variabl
 | `APP_TAG` | nein | Image-Tag, Standard `latest`; für Rollbacks ein `sha-…`-Tag |
 | `APP_NAME` | ja | `Klarschiff` |
 | `APP_KEY` | ja | Schlüssel für Verschlüsselung und Sessions, einmal erzeugen mit `php artisan key:generate --show` (oder `echo "base64:$(openssl rand -base64 32)"`). In Produktion nie ändern, sonst sind verschlüsselte Daten verloren |
-| `APP_URL` | ja | Öffentliche Adresse mit `https://`, zum Beispiel `https://klarschiff.example.com`. Anmelde-Links, `sitemap.xml` und `robots.txt` werden nur mit diesem Host gebaut |
+| `APP_URL` | ja | Öffentliche Adresse mit `https://`, zum Beispiel `https://klarschiff.example.com`. Anmelde-Links, `sitemap.xml`, `robots.txt` und `llms.txt` werden nur mit diesem Host gebaut |
 | `APP_LOCALE` | nein | Standard `de` |
 | `ADMIN_EMAIL` | ja | Adresse des ersten Plattform-Admins. Beim ersten Anmeldelink für diese Adresse legt Klarschiff das Konto an |
 | `PASSKEYS_USER_HANDLE_SECRET` | nein | Geheimnis für die Passkey-Benutzerkennung (z. B. `openssl rand -hex 32`). Ohne Wert wird `APP_KEY` verwendet |

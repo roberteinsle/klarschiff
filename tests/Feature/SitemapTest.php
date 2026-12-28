@@ -65,12 +65,25 @@ it('takes the host from APP_URL, not from the request', function (string $path) 
         ->assertOk()
         ->assertSee('https://klarschiff.example.com/', false)
         ->assertDontSee('evil.example.org', false);
-})->with(['/sitemap.xml', '/robots.txt']);
+})->with(['/sitemap.xml', '/robots.txt', '/llms.txt']);
 
-it('rate limits both files', function (string $path) {
+it('rate limits the files', function (string $path) {
     for ($i = 0; $i < 60; $i++) {
         $this->get($path)->assertOk();
     }
 
     $this->get($path)->assertTooManyRequests();
-})->with(['/sitemap.xml', '/robots.txt']);
+})->with(['/sitemap.xml', '/robots.txt', '/llms.txt']);
+
+it('summarises the app for AI assistants in llms.txt', function () {
+    $this->get('/llms.txt')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+        ->assertSee("# Klarschiff\n\n> Klarschiff ist eine Web-App", false)
+        ->assertSee('### Was kostet Klarschiff?', false)
+        ->assertSee('(https://klarschiff.example.com/)', false)
+        ->assertDontSee('/impressum', false);
+
+    // A static file would be served by nginx and hide the route.
+    expect(file_exists(public_path('llms.txt')))->toBeFalse();
+});

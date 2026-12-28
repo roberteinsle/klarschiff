@@ -40,6 +40,7 @@ class LegalPageController extends Controller
 
         return view('legal.show', [
             'title' => $this->legal->title($kind),
+            'description' => $this->legal->description($kind),
             'html' => $this->legal->html($kind),
             'draft' => $draft,
         ]);

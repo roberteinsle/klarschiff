@@ -67,6 +67,65 @@ describe('public pages', function () {
         $this->get('/anmelden')->assertSee(route('legal.imprint'), false)->assertSee(route('legal.privacy'), false);
     });
 
+    it('names what the app really processes, with continuous section numbers', function () {
+        app(LegalPages::class)->save(legalDetails());
+
+        $html = $this->get('/datenschutz')
+            ->assertOk()
+            ->assertSee('Cloudflare, Inc.')
+            ->assertSee('Schichten und Checklisten')
+            ->assertSee('Zugang für KI-Assistenten')
+            ->getContent();
+
+        preg_match_all('/<h2>(\d+)\. /', $html, $numbers);
+        expect(array_map(intval(...), $numbers[1]))->toBe(range(1, 15));
+    });
+
+    it('leaves Cloudflare out when the operator does not use it', function () {
+        app(LegalPages::class)->save(legalDetails(['cloudflare' => false]));
+
+        $this->get('/datenschutz')->assertOk()->assertDontSee('Cloudflare')->assertSee('4. Server-Logfiles');
+    });
+
+    it('dates the privacy policy at least with the last change of its wording', function () {
+        app(LegalPages::class)->save(legalDetails());
+        LegalSetting::query()->toBase()->update(['updated_at' => '2026-12-18 10:00:00']);
+        app()->forgetInstance(LegalPages::class);
+
+        $this->get('/datenschutz')->assertSee('Stand: 28. Dezember 2026');
+        $this->get('/impressum')->assertOk();
+    });
+
+    it('shows the terms only to platform admins until they are published', function () {
+        $company = Company::factory()->create();
+        app(LegalPages::class)->save(legalDetails());
+
+        $this->get('/nutzungsbedingungen')->assertNotFound();
+        $this->get('/')->assertDontSee('/nutzungsbedingungen', false);
+        $this->actingAs(User::factory()->for($company)->companyAdmin()->create())->get('/nutzungsbedingungen')->assertNotFound();
+        $this->actingAs(User::factory()->superAdmin()->create())->get('/nutzungsbedingungen')
+            ->assertOk()
+            ->assertSee('Entwurf')
+            ->assertSee('Erika Mustermann Ferienwohnungen');
+    });
+
+    it('shows and links the published terms', function () {
+        app(LegalPages::class)->save(legalDetails(['terms_published' => true, 'terms_extra' => '<b>Zusatz</b>']));
+
+        $this->get('/nutzungsbedingungen')->assertOk()->assertDontSee('Entwurf')->assertDontSee('<b>Zusatz</b>', false);
+        $this->get('/anmelden')->assertSee(route('legal.terms'), false);
+        $this->get('/sitemap.xml')->assertSee('/nutzungsbedingungen', false);
+    });
+
+    it('links the legal pages in the admin area', function () {
+        app(LegalPages::class)->save(legalDetails());
+
+        $this->actingAs(User::factory()->for(Company::factory())->companyAdmin()->create())->get('/admin')
+            ->assertOk()
+            ->assertSee(route('legal.privacy'), false)
+            ->assertSee(route('legal.imprint'), false);
+    });
+
     it('escapes HTML and drops unsafe links in values and own texts', function () {
         app(LegalPages::class)->save(legalDetails([
             'operator' => '<script>alert(1)</script> GmbH',

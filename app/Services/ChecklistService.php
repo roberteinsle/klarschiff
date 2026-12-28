@@ -418,6 +418,29 @@ class ChecklistService
     }
 
     /**
+     * Deletes the photo files of shifts and template points that are being deleted. The rows
+     * go by foreign key, files need this. Runs once the deletion is committed.
+     *
+     * @param  iterable<int>  $shiftIds
+     * @param  iterable<string|null>  $referencePhotos
+     */
+    public function deletePhotosAfterCommit(iterable $shiftIds, iterable $referencePhotos = []): void
+    {
+        $directories = collect($shiftIds)
+            ->map(fn (int $id): string => config('klarschiff.checklists.photo_directory').'/'.$id)
+            ->all();
+        $files = collect($referencePhotos)->filter()->values()->all();
+
+        DB::afterCommit(function () use ($directories, $files): void {
+            foreach ($directories as $directory) {
+                $this->disk()->deleteDirectory($directory);
+            }
+
+            $this->disk()->delete($files);
+        });
+    }
+
+    /**
      * Stores the cleaner's photo for a point and ticks it.
      */
     public function attachPhoto(User $cleaner, ShiftChecklistItem $item, UploadedFile $file): ShiftChecklistItem

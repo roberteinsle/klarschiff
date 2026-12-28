@@ -36,6 +36,18 @@ Admin-Bereich → **Benutzer**. Jedes Profil hat Profilbild, Name, E-Mail (einde
 
 Profilbilder: JPG, PNG oder WebP bis 2 MB. Sie liegen auf einer privaten Ablage und werden nur angemeldeten Benutzern derselben Firma (und Plattform-Admins) ausgeliefert. Ohne Bild zeigt Klarschiff die Initialen, ohne externen Dienst.
 
+### Konto löschen
+
+Reinigungskräfte und Firmen-Admins können die Löschung ihres Kontos selbst anfragen: unter **Konto löschen** (Reinigungskräfte unten auf der Startseite, Admins im Benutzermenü). Die Anfrage geht per E-Mail an die Admins der Firma, bei Firmen-Admins an die Plattform-Admins. In der Benutzerliste steht dann „Löschung angefragt“, dazu gibt es einen Filter. Bis zur Löschung lässt sich die Anfrage zurücknehmen.
+
+Gelöscht wird weiterhin durch einen Admin: Benutzer öffnen → **Löschen**. Damit verschwinden
+
+- Konto, Passkeys, Anmeldelinks und Zuweisungen,
+- Name, E-Mail, Telefon und Profilbild aus den Protokoll-Einträgen zu diesem Konto (dort steht dann `***`),
+- alle Profilbild-Dateien der Person, auch frühere.
+
+Die Protokoll-Einträge selbst und frühere Schichten mit Häkchen, Fotos und Bemerkungen bleiben ohne Namen erhalten, kommende Schichten sind wieder offen. Das gilt für Löschungen ab dieser Version; ältere Einträge zu früher gelöschten Konten ändert Klarschiff nicht.
+
 ## Reinigungskräfte zuweisen
 
 Zwei Wege, beide im Benutzerprofil der Reinigungskraft unter **Mietobjekte** oder beim Mietobjekt:

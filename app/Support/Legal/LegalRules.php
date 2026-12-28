@@ -36,11 +36,14 @@ final class LegalRules
             'dispute_body' => ['nullable', 'string', 'max:1000'],
             'hoster' => ['nullable', 'string', 'max:1000'],
             'log_retention_days' => ['required', 'integer', 'min:1', 'max:365'],
+            'cloudflare' => ['nullable', 'boolean'],
             'dpo' => ['nullable', 'string', 'max:1000'],
             'imprint_intro' => ['nullable', 'string', 'max:'.self::TEXT_MAX],
             'imprint_extra' => ['nullable', 'string', 'max:'.self::TEXT_MAX],
             'privacy_intro' => ['nullable', 'string', 'max:'.self::TEXT_MAX],
             'privacy_extra' => ['nullable', 'string', 'max:'.self::TEXT_MAX],
+            'terms_published' => ['nullable', 'boolean'],
+            'terms_extra' => ['nullable', 'string', 'max:'.self::TEXT_MAX],
         ];
     }
 }

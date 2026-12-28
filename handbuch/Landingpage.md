@@ -24,7 +24,7 @@ Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich,
 
 ## Suchmaschinen
 
-- `/sitemap.xml` nennt die öffentlichen Seiten: die Startseite und, sobald unter Admin → Rechtliches ausgefüllt, Impressum und Datenschutz mit dem Datum der letzten Änderung. Die Anmeldeseite fehlt absichtlich, sie steht auf `noindex`.
+- `/sitemap.xml` nennt die öffentlichen Seiten: die Startseite und, sobald unter Admin → Rechtliches ausgefüllt, Impressum und Datenschutz mit dem Datum der letzten Änderung, dazu die Nutzungsbedingungen, sobald sie veröffentlicht sind. Die Anmeldeseite fehlt absichtlich, sie steht auf `noindex`.
 - `/robots.txt` erlaubt alles und verweist auf die Sitemap.
 - Beide Dateien entstehen beim Aufruf mit der Adresse aus `APP_URL`. Nach einem Umzug auf eine andere Domain stimmen sie von selbst. Eine feste Datei `public/robots.txt` darf es nicht geben, sie würde die erzeugte verdecken.
 - Neue öffentliche Seiten in `App\Http\Controllers\SitemapController` ergänzen.

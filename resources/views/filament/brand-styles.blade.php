@@ -17,4 +17,29 @@
     .fi-badge.fi-color-ready .fi-icon {
         color: currentColor;
     }
+
+    .ks-legal-links nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 24px;
+        padding: 8px 32px 24px;
+        font-size: 14px;
+    }
+
+    .ks-legal-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        text-underline-offset: 4px;
+    }
+
+    .ks-legal-links a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 767px) {
+        .ks-legal-links nav {
+            padding-inline: 16px;
+        }
+    }
 </style>

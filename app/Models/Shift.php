@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ShiftStatus;
+use App\Services\ChecklistService;
 use Database\Factories\ShiftFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A cleaning shift in one property. Company, property, cleaner and status are
@@ -48,6 +50,19 @@ class Shift extends Model
     protected $fillable = [
         'notes',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Shift $shift): void {
+            app(ChecklistService::class)->deletePhotosAfterCommit([$shift->id]);
+        });
+    }
+
+    /** All or nothing, and photo files only go once the rows are gone. */
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn (): ?bool => parent::delete());
+    }
 
     protected function casts(): array
     {

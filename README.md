@@ -53,7 +53,7 @@ Der Vermieter legt seine Wohnungen an und hinterlegt für jede eine Checkliste. 
 | Mandanten | Mehrere Vermieter auf einer Installation, strikt getrennte Daten; Firmen, Mietobjekte, Firmen-Admins und Reinigungskräfte mit Zuweisung zu einzelnen oder allen Wohnungen |
 | Anmeldung | Passkeys und einmalige Links per E-Mail, keine Passwörter |
 | [Landingpage](https://github.com/roberteinsle/klarschiff/wiki/Landingpage) | Öffentliche Startseite für Gäste; Registrierung folgt später |
-| [Impressum & Datenschutz](https://github.com/roberteinsle/klarschiff/wiki/Impressum-und-Datenschutz) | Angaben des Betreibers im Admin, daraus Impressum und Datenschutzerklärung |
+| [Impressum & Datenschutz](https://github.com/roberteinsle/klarschiff/wiki/Impressum-und-Datenschutz) | Angaben des Betreibers im Admin, daraus Impressum, Datenschutzerklärung und Nutzungsbedingungen; Löschung des eigenen Kontos in der App anfragen |
 | E-Mail-Versand | SMTP-Zugang global und je Firma, Passwörter verschlüsselt, Testmail per Knopfdruck |
 
 Alle Details, jede Seite und jede Einstellung stehen in der **[Doku](https://github.com/roberteinsle/klarschiff/wiki)**.

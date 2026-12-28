@@ -21,7 +21,7 @@ Dieses Wiki beschreibt, was Klarschiff kann und wie es eingerichtet wird – fü
 | [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md) | Mandanten (Vermieter), ihre Wohnungen, Benutzer und welche Reinigungskraft welche Wohnung betreut; Änderungsprotokoll | Plattform-Admin, Firmen-Admin |
 | [E-Mail-Versand](E-Mail-Versand.md) | SMTP-Zugang global und je Firma | Plattform-Admin, Firmen-Admin |
 | [Landingpage](Landingpage.md) | Öffentliche Startseite für Gäste; Registrierung folgt später | – |
-| [Impressum und Datenschutz](Impressum-und-Datenschutz.md) | Pflichtseiten aus den Angaben des Betreibers | Plattform-Admin |
+| [Impressum und Datenschutz](Impressum-und-Datenschutz.md) | Pflichtseiten und Nutzungsbedingungen aus den Angaben des Betreibers | Plattform-Admin |
 
 ## Für Entwickler
 - [Entwicklung](Entwicklung.md) – Codespace, Tests, Qualitätsprüfungen, Doku-Regeln

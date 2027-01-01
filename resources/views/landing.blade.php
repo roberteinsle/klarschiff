@@ -97,7 +97,7 @@
                         @endif
                     @endif
                 </div>
-                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Für Reinigungskräfte kostenlos, für Vermieter nach Vereinbarung. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
+                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Für Reinigungskräfte kostenlos. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
             </div>
 
             {{-- Phone with a checklist: shows the product, decorative for screen readers --}}

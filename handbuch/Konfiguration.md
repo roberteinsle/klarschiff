@@ -16,6 +16,7 @@ Alle Werte kommen aus Umgebungsvariablen, in Coolify unter **Environment Variabl
 | `DB_PORT` | nein | Standard `5432` |
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | ja | Zugang zur Datenbank. Der Benutzer braucht nur Rechte auf diese eine Datenbank, keinen Superuser |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | ja* | SMTP-Zugang. *Nicht nötig, wenn im Admin-Bereich ein globaler Zugang hinterlegt ist, siehe [E-Mail-Versand](E-Mail-Versand.md) |
+| `MAIL_REQUIRE_TLS` | nein | `true` (empfohlen): Mails gehen nur über eine verschlüsselte Verbindung (STARTTLS oder SSL/TLS) zum Mailserver, sonst schlägt der Versand fehl. Standard `false`: verschlüsselt nur, wenn der Server es anbietet. Gilt nur für den Zugang aus den Umgebungsvariablen |
 | `MAIL_FROM_ADDRESS` | ja* | Absenderadresse, zum Beispiel `klarschiff@example.com` |
 | `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
 | `MAIL_MAILER` | nein | Standard `smtp` |

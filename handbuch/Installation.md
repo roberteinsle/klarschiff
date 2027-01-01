@@ -112,6 +112,7 @@ DB_PASSWORD=<Passwort aus Schritt 5>
 
 MAIL_HOST=smtp.example.com
 MAIL_PORT=587
+MAIL_REQUIRE_TLS=true
 MAIL_USERNAME=klarschiff@example.com
 MAIL_PASSWORD=<Passwort des Postfachs>
 MAIL_FROM_ADDRESS=klarschiff@example.com

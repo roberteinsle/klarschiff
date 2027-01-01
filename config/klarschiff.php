@@ -12,7 +12,7 @@ return [
     ],
 
     'invitations' => [
-        // Days an invitation link stays valid.
+        // Days an invitation or confirmation link stays valid; unconfirmed requests are deleted then.
         'valid_days' => 7,
         // Declined, accepted and expired requests are deleted after this many days.
         'retention_days' => 30,

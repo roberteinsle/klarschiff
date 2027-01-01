@@ -48,8 +48,9 @@ class InvitationRequestResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
-        // Requests have no company; nobody but a platform admin sees any.
-        return static::actor()->isSuperAdmin() ? $query : $query->whereRaw('1 = 0');
+        // Requests have no company; nobody but a platform admin sees any. Unconfirmed ones may
+        // come from someone else than the owner of the address, so they stay out of sight.
+        return static::actor()->isSuperAdmin() ? $query->whereNot('status', InvitationStatus::Unconfirmed) : $query->whereRaw('1 = 0');
     }
 
     public static function getNavigationBadge(): ?string
@@ -82,6 +83,7 @@ class InvitationRequestResource extends Resource
                 ->extraAttributes(['style' => 'overflow-wrap: anywhere'])
                 ->columnSpanFull(),
             TextEntry::make('created_at')->label(__('Angefragt'))->dateTime('d.m.Y H:i', timezone: 'Europe/Berlin'),
+            TextEntry::make('confirmed_at')->label(__('E-Mail bestätigt'))->dateTime('d.m.Y H:i', timezone: 'Europe/Berlin')->placeholder(__('nicht bestätigt')),
             TextEntry::make('expires_at')
                 ->label(__('Link gilt bis'))
                 ->dateTime('d.m.Y H:i', timezone: 'Europe/Berlin')
@@ -126,7 +128,7 @@ class InvitationRequestResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->emptyStateHeading(__('Keine Anfragen'))
-            ->emptyStateDescription(__('Fragt jemand auf der Startseite eine Einladung an, steht die Anfrage hier und du bekommst eine E-Mail.'))
+            ->emptyStateDescription(__('Fragt jemand auf der Startseite eine Einladung an und bestätigt die E-Mail-Adresse, steht die Anfrage hier und du bekommst eine E-Mail.'))
             ->recordAction('view')
             ->recordActions([
                 ActionGroup::make([

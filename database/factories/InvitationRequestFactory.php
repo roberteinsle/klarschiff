@@ -26,6 +26,15 @@ class InvitationRequestFactory extends Factory
         ];
     }
 
+    public function unconfirmed(string $token): static
+    {
+        return $this->state(fn () => [
+            'status' => InvitationStatus::Unconfirmed,
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => now()->addDays(7),
+        ]);
+    }
+
     public function invited(string $token): static
     {
         return $this->state(fn () => [

@@ -11,12 +11,14 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property RegistrationMode $mode
  * @property string|null $inviter_name
+ * @property string|null $inviter_last_name
  */
 class RegistrationSetting extends Model
 {
     protected $fillable = [
         'mode',
         'inviter_name',
+        'inviter_last_name',
     ];
 
     protected function casts(): array

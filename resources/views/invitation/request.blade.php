@@ -9,7 +9,7 @@
     $fields = [
         ['name' => 'first_name', 'label' => __('Vorname'), 'type' => 'text', 'autocomplete' => 'given-name', 'max' => 60, 'required' => true],
         ['name' => 'last_name', 'label' => __('Nachname'), 'type' => 'text', 'autocomplete' => 'family-name', 'max' => 60, 'required' => true],
-        ['name' => 'email', 'label' => __('E-Mail-Adresse'), 'type' => 'email', 'autocomplete' => 'email', 'max' => 255, 'required' => true, 'help' => __('Dorthin geht der Link, mit dem du dein Konto anlegst.')],
+        ['name' => 'email', 'label' => __('E-Mail-Adresse'), 'type' => 'email', 'autocomplete' => 'email', 'max' => 255, 'required' => true, 'help' => $open ? __('Dorthin geht der Link, mit dem du dein Konto anlegst.') : __('Dorthin geht zuerst ein Link, mit dem du die Adresse bestätigst.')],
         ['name' => 'phone', 'label' => __('Telefonnummer (freiwillig)'), 'type' => 'tel', 'autocomplete' => 'tel', 'max' => 50, 'required' => false],
     ];
 @endphp
@@ -18,11 +18,11 @@
     : __('Einladung zu :app anfragen und die Reinigung deiner Ferienwohnungen organisieren.', ['app' => $app])">
     <div class="mx-auto max-w-xl px-[18px] pt-6 pb-16 sm:px-8">
         @if ($sent)
-            <h1 class="font-display text-[28px] font-bold tracking-[-0.02em]">{{ __('Danke, das ist angekommen.') }}</h1>
+            <h1 class="font-display text-[28px] font-bold tracking-[-0.02em]">{{ $open ? __('Danke, das ist angekommen.') : __('Fast geschafft: Bestätige deine E-Mail-Adresse.') }}</h1>
             <div class="mt-6 rounded-card border-[1.5px] border-navy bg-lime-soft p-5" role="status">
                 <p>{{ $open
                     ? __('Wir haben dir einen Link geschickt. Damit legst du dein Konto an. Er gilt :days Tage.', ['days' => \App\Services\Registration\InvitationService::validDays()])
-                    : __('Wir sehen uns deine Anfrage an. Bei einer Zusage bekommst du eine E-Mail mit dem Link zu deinem Konto.') }}</p>
+                    : __('Wir haben dir einen Link geschickt. Öffne ihn und bestätige deine Adresse, erst dann kommt deine Anfrage bei uns an. Er gilt :days Tage.', ['days' => \App\Services\Registration\InvitationService::validDays()]) }}</p>
                 <p class="mt-2">{{ __('Nichts bekommen? Schau auch im Spam-Ordner nach.') }}</p>
             </div>
             <a href="{{ route('home') }}" class="btn-secondary mt-6">{{ __('Zur Startseite') }}</a>

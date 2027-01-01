@@ -61,6 +61,15 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:invitation-request')
         ->name('invitation.store');
 
+    Route::get('/einladung/bestaetigen/{token}', [InvitationController::class, 'confirmation'])
+        ->where('token', MagicLinkService::TOKEN_PATTERN)
+        ->middleware('throttle:magic-link-redeem')
+        ->name('invitation.confirm');
+    Route::post('/einladung/bestaetigen/{token}', [InvitationController::class, 'confirm'])
+        ->where('token', MagicLinkService::TOKEN_PATTERN)
+        ->middleware('throttle:magic-link-redeem')
+        ->name('invitation.confirm.store');
+
     Route::get('/einladung/{token}', [InvitationController::class, 'show'])
         ->where('token', MagicLinkService::TOKEN_PATTERN)
         ->middleware('throttle:magic-link-redeem')

@@ -33,6 +33,7 @@ class ListInvitationRequests extends ListRecords
                 ->fillForm(fn (RegistrationSettings $settings): array => [
                     'mode' => $settings->mode()->value,
                     'inviter_name' => $settings->inviterName(),
+                    'inviter_last_name' => $settings->inviterLastName(),
                 ])
                 ->schema([
                     Radio::make('mode')
@@ -43,6 +44,10 @@ class ListInvitationRequests extends ListRecords
                     TextInput::make('inviter_name')
                         ->label(__('Dein Vorname'))
                         ->helperText(__('Steht im Formular in der Frage „Woher kennst du …?“. Leer heißt die Frage „Woher kennen wir uns?“.'))
+                        ->maxLength(60),
+                    TextInput::make('inviter_last_name')
+                        ->label(__('Dein Nachname'))
+                        ->helperText(__('Steht mit dem Vornamen in der E-Mail nach der Bestätigung: „Du bekommst den Einladungslink, sobald … die Einladung bestätigt hat.“ Ohne Namen heißt es dort „wir“.'))
                         ->maxLength(60),
                 ])
                 ->modalSubmitActionLabel(__('Speichern'))

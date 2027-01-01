@@ -36,7 +36,8 @@ it('is for platform admins only', function (string $role) {
 
 it('lists requests and counts the open ones in the menu', function () {
     InvitationRequest::factory()->declined()->create();
-    $this->actingAs($this->admin)->get('/admin/einladungen')->assertOk()->assertSee('erika@example.com')->assertSee('Nur mit Einladung');
+    InvitationRequest::factory()->unconfirmed(str_repeat('a', 64))->create(['email' => 'unbestaetigt@example.com']);
+    $this->actingAs($this->admin)->get('/admin/einladungen')->assertOk()->assertSee('erika@example.com')->assertDontSee('unbestaetigt@example.com')->assertSee('Nur mit Einladung');
     expect(InvitationRequestResource::getNavigationBadge())->toBe('1');
 });
 
@@ -107,6 +108,14 @@ it('says so when the mail fails and keeps the invitation', function () {
     expect($this->request->refresh()->status)->toBe(InvitationStatus::Invited);
 });
 
+it('cannot invite or decline an unconfirmed request', function () {
+    $request = InvitationRequest::factory()->unconfirmed(str_repeat('a', 64))->create();
+    $service = app(InvitationService::class);
+
+    expect(fn () => $service->invite($this->admin, $request))->toThrow(AuthorizationException::class)
+        ->and(fn () => $service->decline($this->admin, $request))->toThrow(AuthorizationException::class);
+});
+
 it('deletes a request on demand', function () {
     Livewire::actingAs($this->admin)->test(ListInvitationRequests::class)->callTableAction('delete', $this->request);
     expect(InvitationRequest::query()->count())->toBe(0);
@@ -114,9 +123,10 @@ it('deletes a request on demand', function () {
 
 it('changes the registration mode and the name in the question', function () {
     Livewire::actingAs($this->admin)->test(ListInvitationRequests::class)
-        ->callAction('settings', ['mode' => 'closed', 'inviter_name' => ' Max '])
+        ->callAction('settings', ['mode' => 'closed', 'inviter_name' => ' Max ', 'inviter_last_name' => ' Mustermann '])
         ->assertHasNoActionErrors();
 
     $settings = app(RegistrationSettings::class);
-    expect($settings->mode())->toBe(RegistrationMode::Closed)->and($settings->question())->toBe('Woher kennst du Max?');
+    expect($settings->mode())->toBe(RegistrationMode::Closed)->and($settings->question())->toBe('Woher kennst du Max?')
+        ->and($settings->inviterFullName())->toBe('Max Mustermann');
 });

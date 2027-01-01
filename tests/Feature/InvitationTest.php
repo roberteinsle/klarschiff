@@ -3,7 +3,9 @@
 use App\Enums\InvitationStatus;
 use App\Enums\RegistrationMode;
 use App\Enums\UserRole;
+use App\Mail\InvitationConfirmMail;
 use App\Mail\InvitationMail;
+use App\Mail\InvitationReceivedMail;
 use App\Mail\InvitationRequestedMail;
 use App\Mail\MagicLinkMail;
 use App\Models\ActivityLog;
@@ -39,9 +41,17 @@ function askForInvitation(array $data = []): TestResponse
     ]);
 }
 
-function setRegistrationMode(RegistrationMode $mode, ?string $name = null): void
+function setRegistrationMode(RegistrationMode $mode, ?string $name = null, ?string $lastName = null): void
 {
-    app(RegistrationSettings::class)->save(test()->admin, ['mode' => $mode->value, 'inviter_name' => $name]);
+    app(RegistrationSettings::class)->save(test()->admin, ['mode' => $mode->value, 'inviter_name' => $name, 'inviter_last_name' => $lastName]);
+}
+
+function unconfirmedRequest(): string
+{
+    $token = bin2hex(random_bytes(32));
+    InvitationRequest::factory()->unconfirmed($token)->create(['email' => 'erika@example.com']);
+
+    return $token;
 }
 
 function openInvitation(): string
@@ -53,22 +63,24 @@ function openInvitation(): string
 }
 
 describe('asking', function () {
-    it('stores the request and mails only active platform admins', function () {
-        User::factory()->companyAdmin()->create();
-        User::factory()->superAdmin()->inactive()->create();
-
+    it('stores the request and mails only a confirmation link to the address', function () {
         askForInvitation(['email' => ' Erika@Example.com '])->assertRedirect('/einladung')->assertSessionHas('invitation_requested');
 
         $request = InvitationRequest::query()->sole();
         expect($request->email)->toBe('erika@example.com')
-            ->and($request->status)->toBe(InvitationStatus::Pending)
-            ->and($request->token_hash)->toBeNull();
+            ->and($request->status)->toBe(InvitationStatus::Unconfirmed);
         Mail::assertSentCount(1);
-        Mail::assertSent(InvitationRequestedMail::class, fn (InvitationRequestedMail $mail) => $mail->hasTo('admin@example.com')
-            && $mail->url === 'https://klarschiff.example.com/admin/einladungen');
+        $url = null;
+        Mail::assertSent(InvitationConfirmMail::class, function (InvitationConfirmMail $mail) use (&$url) {
+            $url = $mail->url;
+
+            return $mail->hasTo('erika@example.com');
+        });
+        expect($url)->toMatch('#^https://klarschiff\.example\.com/einladung/bestaetigen/[0-9a-f]{64}$#')
+            ->and($request->token_hash)->toBe(hash('sha256', substr((string) $url, -64)));
         expect(User::query()->where('email', 'erika@example.com')->exists())->toBeFalse();
 
-        $this->get('/einladung')->assertSee('Danke, das ist angekommen.');
+        $this->get('/einladung')->assertSee('Bestätige deine E-Mail-Adresse');
     });
 
     it('asks with the name from the settings, never with a built-in one', function () {
@@ -99,10 +111,19 @@ describe('asking', function () {
     });
 
     it('keeps one open request per address', function () {
-        askForInvitation();
+        InvitationRequest::factory()->create(['email' => 'erika@example.com']);
         askForInvitation();
         expect(InvitationRequest::query()->count())->toBe(1);
         Mail::assertSentCount(1);
+        Mail::assertSent(InvitationReceivedMail::class);
+    });
+
+    it('replaces an unconfirmed request, so only the newest link works', function () {
+        $token = unconfirmedRequest();
+        askForInvitation(['last_name' => 'Musterfrau']);
+        expect(InvitationRequest::query()->sole()->last_name)->toBe('Musterfrau');
+        $this->get('/einladung/bestaetigen/'.$token)->assertStatus(410);
+        Mail::assertSent(InvitationConfirmMail::class, 1);
     });
 
     it('answers the same for an address with an account and sends a login link there', function () {
@@ -133,6 +154,70 @@ describe('asking', function () {
         config(['klarschiff.invitations.max_per_day' => 1]);
         askForInvitation()->assertRedirect();
         askForInvitation(['email' => 'max@example.com'])->assertTooManyRequests();
+    });
+});
+
+describe('confirming the address', function () {
+    it('tells only active platform admins and thanks the person, once', function () {
+        User::factory()->companyAdmin()->create();
+        User::factory()->superAdmin()->inactive()->create();
+        setRegistrationMode(RegistrationMode::Invite, 'Max', 'Mustermann');
+        $token = unconfirmedRequest();
+        $url = '/einladung/bestaetigen/'.$token;
+
+        $this->get($url)->assertOk()->assertSee('Bestätigen und Anfrage senden');
+        expect(InvitationRequest::query()->sole()->status)->toBe(InvitationStatus::Unconfirmed);
+        Mail::assertNothingSent();
+
+        $this->post($url)->assertRedirect($url);
+        $this->post($url)->assertRedirect($url);
+        $this->get($url)->assertOk()->assertSee('sobald Max Mustermann die Einladung bestätigt hat');
+
+        expect(InvitationRequest::query()->sole())
+            ->status->toBe(InvitationStatus::Pending)
+            ->confirmed_at->not->toBeNull();
+        Mail::assertSentCount(2);
+        Mail::assertSent(InvitationRequestedMail::class, fn (InvitationRequestedMail $mail) => $mail->hasTo('admin@example.com')
+            && $mail->url === 'https://klarschiff.example.com/admin/einladungen');
+        Mail::assertSent(InvitationReceivedMail::class, fn (InvitationReceivedMail $mail) => $mail->hasTo('erika@example.com')
+            && str_contains($mail->render(), 'sobald Max Mustermann die Einladung bestätigt hat'));
+    });
+
+    it('does not open an account with the confirmation link', function () {
+        $token = unconfirmedRequest();
+        $this->post('/einladung/'.$token, ['company_name' => 'Muster'])->assertStatus(410);
+        $this->post('/einladung/bestaetigen/'.$token);
+        $this->post('/einladung/'.$token, ['company_name' => 'Muster'])->assertStatus(410);
+        expect(Company::query()->count())->toBe(0);
+        $this->assertGuest();
+    });
+
+    it('names nobody without a name in the settings', function () {
+        expect((new InvitationReceivedMail('Erika', app(RegistrationSettings::class)->inviterFullName()))->render())
+            ->toContain('sobald wir die Einladung bestätigt haben');
+    });
+
+    it('rejects links that are not valid any more', function (Closure $change) {
+        $token = unconfirmedRequest();
+        $change(InvitationRequest::query()->sole());
+
+        $this->get('/einladung/bestaetigen/'.$token)->assertStatus(410)->assertSee('Bestätigungslink');
+        $this->post('/einladung/bestaetigen/'.$token)->assertStatus(410);
+        Mail::assertNothingSent();
+    })->with([
+        'expired' => [fn (InvitationRequest $r) => $r->forceFill(['expires_at' => now()->subSecond()])->save()],
+        'unknown' => [fn (InvitationRequest $r) => $r->delete()],
+        'declined' => [fn (InvitationRequest $r) => $r->forceFill(['status' => InvitationStatus::Declined])->save()],
+        'account exists' => [fn (InvitationRequest $r) => User::factory()->create(['email' => $r->email])],
+        'registration closed' => [fn () => setRegistrationMode(RegistrationMode::Closed)],
+    ]);
+
+    it('sends the invitation if registration was opened in the meantime', function () {
+        $token = unconfirmedRequest();
+        setRegistrationMode(RegistrationMode::Open);
+        $this->post('/einladung/bestaetigen/'.$token)->assertRedirect();
+        Mail::assertSentCount(1);
+        Mail::assertSent(InvitationMail::class);
     });
 });
 
@@ -222,6 +307,7 @@ describe('accepting', function () {
     });
 
     it('answers malformed tokens with 404 before any query', function (string $token) {
+        $this->get('/einladung/bestaetigen/'.$token)->assertNotFound();
         $this->get('/einladung/'.$token)->assertNotFound();
     })->with([
         'short' => 'abc',
@@ -273,6 +359,16 @@ describe('deletion', function () {
         expect($emails())->toBe(['offen@example.com']);
     });
 
+    it('removes unconfirmed requests when their link has expired', function () {
+        unconfirmedRequest();
+        $this->travel(6)->days();
+        app(InvitationService::class)->purge();
+        expect(InvitationRequest::query()->count())->toBe(1);
+        $this->travel(1)->days();
+        app(InvitationService::class)->purge();
+        expect(InvitationRequest::query()->count())->toBe(0);
+    });
+
     it('runs with any page view, once a day', function () {
         InvitationRequest::factory()->declined()->create(['decided_at' => now()->subDays(31)]);
         $this->get('/')->assertOk();
@@ -300,7 +396,7 @@ it('describes the form in the privacy policy unless it is closed', function () {
         'log_retention_days' => 14,
     ]);
 
-    $this->get('/datenschutz')->assertSee('Einladung anfragen')->assertSee('30 Tage, nachdem sie abgelehnt');
+    $this->get('/datenschutz')->assertSee('Einladung anfragen')->assertSee('30 Tage, nachdem sie abgelehnt')->assertSee('sobald der Bestätigungslink abgelaufen ist');
     $this->get('/einladung')->assertSee(route('legal.privacy'), false);
 
     setRegistrationMode(RegistrationMode::Closed);

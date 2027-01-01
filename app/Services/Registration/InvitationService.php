@@ -5,7 +5,9 @@ namespace App\Services\Registration;
 use App\Enums\InvitationStatus;
 use App\Enums\RegistrationMode;
 use App\Enums\UserRole;
+use App\Mail\InvitationConfirmMail;
 use App\Mail\InvitationMail;
+use App\Mail\InvitationReceivedMail;
 use App\Mail\InvitationRequestedMail;
 use App\Models\Company;
 use App\Models\InvitationRequest;
@@ -22,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Landlord accounts by invitation: ask → a platform admin decides → a link by e-mail →
+ * Landlord accounts by invitation: ask → confirm the address → a platform admin decides → a link by e-mail →
  * the invited person creates their company and becomes its admin. Cleaners are then added
  * by the landlord. The token follows the rules for login links (docs/STANDARDS.md): only
  * the SHA-256 hash is stored, single use, redeemed atomically.
@@ -47,7 +49,9 @@ class InvitationService
     }
 
     /**
-     * Stores a request and tells the platform admins. Runs after the response and is silent,
+     * Stores a request and mails a link to confirm the address; the platform admins hear of it
+     * only after that (confirm()). With open registration the invitation itself is that link.
+     * Runs after the response and is silent,
      * so the form never reveals whether an address is known.
      *
      * @param  array<string, mixed>  $data  validated form data
@@ -69,7 +73,7 @@ class InvitationService
             return;
         }
 
-        $request = $this->store($email, $data);
+        $request = $this->store($email, $data, $mode === RegistrationMode::Open ? InvitationStatus::Pending : InvitationStatus::Unconfirmed);
 
         if ($mode === RegistrationMode::Open) {
             $request ??= InvitationRequest::query()->where('email', $email)->where('status', InvitationStatus::Pending)->first();
@@ -82,8 +86,77 @@ class InvitationService
         }
 
         if ($request !== null) {
-            $this->notifyAdmins($request);
+            $this->askForConfirmation($request);
+
+            return;
         }
+
+        // Already waiting for a decision: say so instead of leaving the person without any mail.
+        $waiting = InvitationRequest::query()->where('email', $email)->where('status', InvitationStatus::Pending)->first();
+
+        if ($waiting !== null) {
+            $this->thank($waiting);
+        }
+    }
+
+    /**
+     * The request behind a confirmation link: unconfirmed, or confirmed and still waiting, so
+     * that opening the link again says so. Null if unknown, expired, decided or replaced.
+     */
+    public function findConfirmation(string $token): ?InvitationRequest
+    {
+        if (! $this->isToken($token) || $this->settings->mode() === RegistrationMode::Closed) {
+            return null;
+        }
+
+        $request = InvitationRequest::query()
+            ->where('token_hash', hash('sha256', $token))
+            ->where(fn ($q) => $q
+                ->where('status', InvitationStatus::Pending)
+                ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Unconfirmed)->where('expires_at', '>', now())))
+            ->first();
+
+        return $request === null || $this->hasAccount($request->email) ? null : $request;
+    }
+
+    /**
+     * Confirms the address, then tells the platform admins and thanks the person (both after
+     * the response). False if the link is not valid (any more); a second click changes nothing.
+     */
+    public function confirm(string $token): bool
+    {
+        $request = $this->findConfirmation($token);
+
+        if ($request === null) {
+            return false;
+        }
+
+        // Atomic: a double click sends the mails once. The hash stays, see findConfirmation();
+        // accept() only takes links of invited requests.
+        $updated = InvitationRequest::query()
+            ->whereKey($request->getKey())
+            ->where('token_hash', $request->token_hash)
+            ->where('status', InvitationStatus::Unconfirmed)
+            ->where('expires_at', '>', now())
+            ->update(['status' => InvitationStatus::Pending, 'confirmed_at' => now(), 'expires_at' => null]);
+
+        if ($updated === 1) {
+            $request->refresh();
+
+            defer(function () use ($request): void {
+                // Registration was opened in the meantime: nobody has to decide any more.
+                if ($this->settings->mode() === RegistrationMode::Open) {
+                    $this->issue($request);
+
+                    return;
+                }
+
+                $this->notifyAdmins($request);
+                $this->thank($request);
+            });
+        }
+
+        return true;
     }
 
     /**
@@ -134,7 +207,7 @@ class InvitationService
      */
     public function find(string $token): ?InvitationRequest
     {
-        if (preg_match('/^'.MagicLinkService::TOKEN_PATTERN.'$/D', $token) !== 1) {
+        if (! $this->isToken($token)) {
             return null;
         }
 
@@ -201,7 +274,8 @@ class InvitationService
     }
 
     /**
-     * Deletes finished requests (declined, accepted, expired) after the retention period.
+     * Deletes finished requests (declined, accepted, expired) after the retention period and
+     * those whose address was never confirmed as soon as their link has expired.
      */
     public function purge(): int
     {
@@ -211,13 +285,14 @@ class InvitationService
             ->where(fn ($q) => $q->where('status', InvitationStatus::Declined)->where('decided_at', '<=', $before))
             ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Accepted)->where('accepted_at', '<=', $before))
             ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Invited)->where('expires_at', '<=', $before))
+            ->orWhere(fn ($q) => $q->where('status', InvitationStatus::Unconfirmed)->where('expires_at', '<=', now()))
             ->delete();
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    private function store(string $email, array $data): ?InvitationRequest
+    private function store(string $email, array $data, InvitationStatus $status): ?InvitationRequest
     {
         $request = new InvitationRequest([
             'first_name' => $data['first_name'],
@@ -226,11 +301,15 @@ class InvitationService
             'phone' => $data['phone'] ?? null,
             'message' => $data['message'] ?? null,
         ]);
-        $request->forceFill(['status' => InvitationStatus::Pending]);
+        $request->forceFill(['status' => $status]);
 
         try {
             // Nested transaction: a violation must not break a surrounding one.
-            DB::transaction(fn () => $request->save());
+            DB::transaction(function () use ($request, $email): void {
+                // Never confirmed: the newest request of an address replaces it.
+                InvitationRequest::query()->where('email', $email)->where('status', InvitationStatus::Unconfirmed)->delete();
+                $request->save();
+            });
         } catch (UniqueConstraintViolationException) {
             // The same address is already waiting for a decision.
             return null;
@@ -274,6 +353,36 @@ class InvitationService
         return true;
     }
 
+    private function askForConfirmation(InvitationRequest $request): void
+    {
+        $token = bin2hex(random_bytes(32));
+
+        $request->forceFill([
+            'token_hash' => hash('sha256', $token),
+            'expires_at' => now()->addDays(self::validDays()),
+        ])->save();
+
+        try {
+            $this->mailers->mailerFor()
+                ->to($request->email)
+                ->send(new InvitationConfirmMail($request->first_name, $this->url('/einladung/bestaetigen/'.$token), self::validDays()));
+        } catch (Throwable $e) {
+            // Report without the token or the URL.
+            Log::error('Invitation request could not be confirmed by mail.', ['invitation_request_id' => $request->getKey(), 'error' => $e->getMessage()]);
+        }
+    }
+
+    private function thank(InvitationRequest $request): void
+    {
+        try {
+            $this->mailers->mailerFor()
+                ->to($request->email)
+                ->send(new InvitationReceivedMail($request->first_name, $this->settings->inviterFullName()));
+        } catch (Throwable $e) {
+            Log::error('Invitation request could not be acknowledged.', ['invitation_request_id' => $request->getKey(), 'error' => $e->getMessage()]);
+        }
+    }
+
     private function notifyAdmins(InvitationRequest $request): void
     {
         $admins = User::query()->where('role', UserRole::SuperAdmin)->where('is_active', true)->get();
@@ -288,6 +397,11 @@ class InvitationService
                 Log::error('Invitation request could not be mailed.', ['invitation_request_id' => $request->getKey(), 'error' => $e->getMessage()]);
             }
         }
+    }
+
+    private function isToken(string $token): bool
+    {
+        return preg_match('/^'.MagicLinkService::TOKEN_PATTERN.'$/D', $token) === 1;
     }
 
     private function hasAccount(string $email): bool

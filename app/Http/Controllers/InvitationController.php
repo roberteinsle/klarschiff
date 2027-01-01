@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\InvitationStatus;
 use App\Enums\RegistrationMode;
 use App\Services\Registration\InvitationService;
 use App\Services\Registration\RegistrationSettings;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
- * Asking for an invitation (/einladung) and creating the account with the link from the mail.
+ * Asking for an invitation (/einladung), confirming the address and creating the account with the link from the mail.
  */
 class InvitationController extends Controller
 {
@@ -71,6 +72,28 @@ class InvitationController extends Controller
     }
 
     /**
+     * Link from the confirmation mail. Only the button confirms, see show().
+     */
+    public function confirmation(string $token): View|Response
+    {
+        $invitation = $this->invitations->findConfirmation($token);
+
+        return $invitation === null ? $this->invalid(confirmation: true) : view('auth.invitation-confirm', [
+            'token' => $token,
+            'invitation' => $invitation,
+            'confirmed' => $invitation->status !== InvitationStatus::Unconfirmed,
+            'inviterName' => $this->settings->inviterFullName(),
+        ]);
+    }
+
+    public function confirm(string $token): RedirectResponse|Response
+    {
+        return $this->invitations->confirm($token)
+            ? redirect()->route('invitation.confirm', ['token' => $token])
+            : $this->invalid(confirmation: true);
+    }
+
+    /**
      * Mail scanners open links in advance, so GET only shows the form.
      */
     public function show(string $token): View|Response
@@ -103,9 +126,10 @@ class InvitationController extends Controller
         return redirect()->route('passkeys.index', ['willkommen' => 1]);
     }
 
-    private function invalid(): Response
+    private function invalid(bool $confirmation = false): Response
     {
         return response()->view('auth.invitation-invalid', [
+            'confirmation' => $confirmation,
             'canRequest' => $this->settings->mode() !== RegistrationMode::Closed,
         ], 410);
     }

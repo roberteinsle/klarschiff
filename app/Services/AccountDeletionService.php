@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\UserRole;
 use App\Mail\DeletionRequestMail;
 use App\Models\ActivityLog;
+use App\Models\InvitationRequest;
 use App\Models\User;
 use App\Services\Mail\MailerResolver;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -136,6 +137,11 @@ class AccountDeletionService
                     'description' => $log->getAttribute('description') === null ? null : __('Name entfernt, Konto gelöscht'),
                 ])->save();
             });
+
+        // The request this account came from, if it is not deleted yet (LeftoverCleaner passes no address).
+        if (filled($user->getAttribute('email'))) {
+            InvitationRequest::query()->where('email', $user->email)->delete();
+        }
 
         $directory = config('klarschiff.avatars.directory').'/';
         $files = array_values(array_unique(array_filter(

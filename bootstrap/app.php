@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\PurgeInvitationRequests;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             'throttle:web',
             EnsureAccountIsActive::class,
+            PurgeInvitationRequests::class,
         ]);
         // Before the auth check: Filament's own would answer 403 instead of signing out.
         $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureAccountIsActive::class);

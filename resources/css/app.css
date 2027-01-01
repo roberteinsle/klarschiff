@@ -38,6 +38,10 @@
         @apply inline-flex min-h-14 w-full items-center justify-center rounded-button border-2 border-on-navy px-6 font-display text-[17px] font-bold text-on-navy transition-colors duration-150 hover:bg-navy-soft;
     }
 
+    .field {
+        @apply block min-h-12 w-full rounded-[14px] border border-muted bg-surface px-4 py-2.5 text-[16px] text-navy placeholder:text-muted focus:border-navy aria-invalid:border-2 aria-invalid:border-danger;
+    }
+
     .card {
         @apply rounded-card border border-line bg-surface p-4;
     }

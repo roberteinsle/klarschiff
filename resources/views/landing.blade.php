@@ -1,7 +1,7 @@
 {{--
     Public landing page for guests (GET /, route "home").
-    Registration is not open yet: no sign-up form, only a sign-in link for people who already
-    have an account. Only promise what exists or is planned; texts follow docs/design.md, section 8.
+    Two ways to use it: ask for an invitation (or sign up, or neither, depending on the registration
+    mode set in admin → Einladungen) or host it yourself. Only promise what exists or is planned; texts follow docs/design.md, section 8.
     Header, footer and the imprint/privacy links come from the layout x-layouts.public.
 --}}
 @php
@@ -16,6 +16,10 @@
         : (Route::has('login') ? route('login') : null);
     $signInLabel = $signedIn ? __('Zur App') : __('Anmelden');
     $sourceUrl = config('landing.source_url');
+    $installUrl = config('landing.install_url');
+    // Null while registration is closed and for people who already have an account.
+    $requestLabel = $signedIn ? null : $content->registrationLabel();
+    $openRegistration = $content->registrationMode() === \App\Enums\RegistrationMode::Open;
 
     $steps = [
         [
@@ -82,12 +86,17 @@
                     {{ __(':app organisiert die Reinigung deiner Ferienwohnungen. Putzschichten digital annehmen, Checklisten am Handy abhaken und sofort wissen, wann eine Wohnung bereit ist.', ['app' => $app]) }}
                 </p>
                 <div class="mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
-                    <a href="#so-gehts" class="btn-primary-on-navy">{{ __('So funktioniert es') }}</a>
-                    @if ($signInUrl)
-                        <a href="{{ $signInUrl }}" class="btn-secondary-on-navy">{{ $signInLabel }}</a>
+                    @if ($requestLabel)
+                        <a href="{{ route('invitation.create') }}" class="btn-primary-on-navy">{{ $requestLabel }}</a>
+                        <a href="#zwei-wege" class="btn-secondary-on-navy">{{ __('Selbst hosten') }}</a>
+                    @else
+                        <a href="#so-gehts" class="btn-primary-on-navy">{{ __('So funktioniert es') }}</a>
+                        @if ($signInUrl)
+                            <a href="{{ $signInUrl }}" class="btn-secondary-on-navy">{{ $signInLabel }}</a>
+                        @endif
                     @endif
                 </div>
-                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Für Reinigungskräfte kostenlos, für Vermieter nach Vereinbarung. Eine Registrierung ist noch nicht möglich. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
+                <p class="mt-4 text-sm text-pretty opacity-85">{{ __('Für Reinigungskräfte kostenlos, für Vermieter nach Vereinbarung. :app startet gerade mit den ersten Vermietern.', ['app' => $app]) }}</p>
             </div>
 
             {{-- Phone with a checklist: shows the product, decorative for screen readers --}}
@@ -209,16 +218,31 @@
         </div>
     </section>
 
-    {{-- Open source --}}
-    <section class="mx-auto max-w-6xl px-[18px] py-16 sm:px-8 sm:py-20" aria-labelledby="open-source-titel">
-        <div class="rounded-card bg-navy p-8 text-on-navy sm:p-12">
-            <h2 id="open-source-titel" class="font-display text-[28px] font-bold tracking-[-0.02em] sm:text-4xl">{{ __('Offen und portabel') }}</h2>
-            <p class="mt-3 max-w-2xl opacity-85">
-                {{ __(':app ist Open Source unter der AGPL-3.0. Du kannst es nutzen, wo es gehostet wird, oder mit Docker auf deinem eigenen Server betreiben.', ['app' => $app]) }}
-            </p>
-            @if ($sourceUrl)
-                <a href="{{ $sourceUrl }}" rel="noopener" class="mt-6 inline-flex min-h-13 items-center rounded-[14px] border-2 border-on-navy px-6 font-display font-bold hover:bg-navy-soft">{{ __('Quellcode ansehen') }}</a>
+    {{-- Two ways to use it: on this installation or on a server of your own --}}
+    <section id="zwei-wege" class="mx-auto max-w-6xl scroll-mt-6 px-[18px] py-16 sm:px-8 sm:py-20" aria-labelledby="zwei-wege-titel">
+        <h2 id="zwei-wege-titel" class="font-display text-[28px] font-bold tracking-[-0.02em] sm:text-4xl">{{ $requestLabel ? __('Zwei Wege zu :app', ['app' => $app]) : __('Offen und portabel') }}</h2>
+        <div @class(['mt-8 grid gap-4', 'md:grid-cols-2' => $requestLabel])>
+            @if ($requestLabel)
+                <div class="on-navy flex flex-col rounded-card bg-navy p-6 text-on-navy sm:p-8">
+                    <h3 class="font-display text-[19px] font-bold tracking-[-0.01em]">{{ $requestLabel }}</h3>
+                    <p class="mt-2 mb-6 opacity-85">{{ $openRegistration
+                        ? __('Trag dich ein und leg mit dem Link aus der E-Mail dein Konto an. Danach fügst du deine Wohnungen und Reinigungskräfte hinzu. Um den Server musst du dich nicht kümmern.')
+                        : __('Füll das kurze Formular aus. Bei einer Zusage bekommst du einen Link per E-Mail und fügst danach deine Wohnungen und Reinigungskräfte hinzu. Um den Server musst du dich nicht kümmern.') }}</p>
+                    <a href="{{ route('invitation.create') }}" class="btn-primary-on-navy mt-auto">{{ $requestLabel }}</a>
+                </div>
             @endif
+            <div class="card flex flex-col p-6 sm:p-8">
+                <h3 class="font-display text-[19px] font-bold tracking-[-0.01em]">{{ __('Selbst hosten') }}</h3>
+                <p class="mt-2 mb-6 text-muted">{{ __(':app ist Open Source unter der AGPL-3.0. Mit Docker und Coolify läuft es auf deinem eigenen Server, ohne Lizenzgebühr und mit deinen Daten bei dir.', ['app' => $app]) }}</p>
+                <div class="mt-auto flex flex-col gap-3 sm:flex-row">
+                    @if ($installUrl)
+                        <a href="{{ $installUrl }}" rel="noopener" class="btn-secondary">{{ __('Zur Anleitung') }}</a>
+                    @endif
+                    @if ($sourceUrl)
+                        <a href="{{ $sourceUrl }}" rel="noopener" class="btn-secondary">{{ __('Code auf GitHub') }}</a>
+                    @endif
+                </div>
+            </div>
         </div>
     </section>
 </x-layouts.public>

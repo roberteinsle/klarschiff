@@ -78,7 +78,7 @@ describe('public pages', function () {
             ->getContent();
 
         preg_match_all('/<h2>(\d+)\. /', $html, $numbers);
-        expect(array_map(intval(...), $numbers[1]))->toBe(range(1, 15));
+        expect(array_map(intval(...), $numbers[1]))->toBe(range(1, 16));
     });
 
     it('leaves Cloudflare out when the operator does not use it', function () {
@@ -92,7 +92,7 @@ describe('public pages', function () {
         LegalSetting::query()->toBase()->update(['updated_at' => '2026-12-18 10:00:00']);
         app()->forgetInstance(LegalPages::class);
 
-        $this->get('/datenschutz')->assertSee('Stand: 28. Dezember 2026');
+        $this->get('/datenschutz')->assertSee('Stand: 1. Januar 2027');
         $this->get('/impressum')->assertOk();
     });
 

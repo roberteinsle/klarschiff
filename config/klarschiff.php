@@ -11,6 +11,15 @@ return [
         'max_per_day' => 20,
     ],
 
+    'invitations' => [
+        // Days an invitation link stays valid.
+        'valid_days' => 7,
+        // Declined, accepted and expired requests are deleted after this many days.
+        'retention_days' => 30,
+        // Requests the whole installation takes within 24 hours.
+        'max_per_day' => 50,
+    ],
+
     'avatars' => [
         'disk' => 'local',
         'directory' => 'avatars',

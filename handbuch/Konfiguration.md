@@ -19,12 +19,14 @@ Alle Werte kommen aus Umgebungsvariablen, in Coolify unter **Environment Variabl
 | `MAIL_FROM_ADDRESS` | ja* | Absenderadresse, zum Beispiel `klarschiff@example.com` |
 | `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
 | `MAIL_MAILER` | nein | Standard `smtp` |
-| `LANDING_SOURCE_URL` | nein | Link „Quellcode ansehen“, Standard ist dieses Repository |
+| `LANDING_SOURCE_URL` | nein | Link „Code auf GitHub“ auf der Startseite, Standard ist dieses Repository |
+| `LANDING_INSTALL_URL` | nein | Link „Zur Anleitung“ auf der Startseite, Standard ist die Seite [Installation](Installation.md) |
 
 `APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen. `SESSION_SECURE_COOKIE=true` ist ebenfalls fest gesetzt (Cookies nur über HTTPS).
 
 Der Container ist nur über den Proxy von Coolify erreichbar und vertraut dessen `X-Forwarded-*`-Headern, damit Rate-Limits die echte Besucher-IP sehen. Port `8080` deshalb nie direkt ins Internet freigeben.
 
+Wer ein Konto als Vermieter bekommt (offen, nur mit Einladung, geschlossen), ist keine Umgebungsvariable, sondern eine Einstellung im Admin-Bereich: siehe [Einladungen](Einladungen.md).
 
 ## Lokal
 

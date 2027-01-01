@@ -30,4 +30,12 @@
             <button type="submit" class="btn-outline">{{ __('Link per E-Mail senden') }}</button>
         </form>
     </section>
+
+    @if ($registrationLabel = app(\App\Services\LandingContent::class)->registrationLabel())
+        <section class="mt-10">
+            <h2 class="font-display text-[17px] font-bold">{{ __('Noch kein Konto?') }}</h2>
+            <p class="mt-1 text-muted">{{ __('Für Vermieter. Als Reinigungskraft bekommst du dein Konto von deinem Vermieter.') }}</p>
+            <a href="{{ route('invitation.create') }}" class="link mt-1 inline-flex min-h-12 items-center">{{ $registrationLabel }}</a>
+        </section>
+    @endif
 </x-layouts.mobile>

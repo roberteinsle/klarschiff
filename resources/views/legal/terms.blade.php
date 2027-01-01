@@ -17,7 +17,12 @@ Verträge über die Reinigung, etwa zu Bezahlung und Arbeitszeit, bestehen nur z
 
 ## 3. Konto und Zugang
 
-Eine freie Registrierung gibt es nicht. Konten für Vermieter legen wir an, Konten für Reinigungskräfte legt der Vermieter an. Jede Person nutzt nur ihr eigenes Konto und gibt Anmeldelinks nicht weiter. Bei Verdacht auf Missbrauch informieren Sie uns oder den Vermieter bitte sofort.
+@if ($registration === \App\Enums\RegistrationMode::Open)
+Vermieter legen ihr Konto selbst an.
+@else
+Eine freie Registrierung gibt es nicht. Vermieter bekommen ihr Konto auf Einladung oder wir legen es an.
+@endif
+Konten für Reinigungskräfte legt der Vermieter an. Jede Person nutzt nur ihr eigenes Konto und gibt Anmeldelinks nicht weiter. Bei Verdacht auf Missbrauch informieren Sie uns oder den Vermieter bitte sofort.
 
 ## 4. Regeln für die Nutzung
 

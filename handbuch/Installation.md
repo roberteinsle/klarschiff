@@ -132,7 +132,8 @@ Jetzt **Deploy** klicken. Coolify lädt das Image, die App legt beim ersten Star
 2. Den angebotenen **Passkey** einrichten (siehe [Anmeldung](Anmeldung.md)).
 3. **Admin → Rechtliches:** Angaben des Betreibers eintragen. Erst dann gibt es Impressum und Datenschutzerklärung, beides ist für eine öffentliche Seite Pflicht (siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md)).
 4. **Admin → E-Mail-Versand:** globalen SMTP-Zugang prüfen oder hinterlegen.
-5. **Admin → Firmen:** die Firma des ersten Vermieters anlegen, dann unter **Benutzer** einen Firmen-Admin für sie. Der Firmen-Admin legt danach selbst seine Mietobjekte und Reinigungskräfte an (siehe [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md)).
+5. **Admin → Einladungen → Registrierung einstellen:** festlegen, wer ein Konto als Vermieter bekommt: jeder, nur wer eingeladen ist (Standard) oder niemand ohne dich (siehe [Einladungen](Einladungen.md)). Betreibst du Klarschiff nur für dich, wähle „Geschlossen“.
+6. **Admin → Firmen:** die Firma des ersten Vermieters anlegen, dann unter **Benutzer** einen Firmen-Admin für sie. Der Firmen-Admin legt danach selbst seine Mietobjekte und Reinigungskräfte an (siehe [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md)).
 
 ## 8. Automatisch deployen (Autodeploy)
 

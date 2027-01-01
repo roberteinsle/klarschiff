@@ -10,6 +10,7 @@ use App\Models\LegalSetting;
 use App\Models\MailSetting;
 use App\Models\McpToken;
 use App\Models\Property;
+use App\Models\RegistrationSetting;
 use App\Models\Shift;
 use App\Models\User;
 use App\Observers\ActivityObserver;
@@ -35,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class, ChecklistItem::class, McpToken::class] as $model) {
+        foreach ([Company::class, Property::class, User::class, MailSetting::class, LegalSetting::class, Shift::class, ChecklistItem::class, McpToken::class, RegistrationSetting::class] as $model) {
             $model::observe(ActivityObserver::class);
         }
 
@@ -69,6 +70,19 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinutes(10, 10)->by('ip:'.$request->ip()),
                 // Last, so requests rejected above do not use up the daily allowance.
                 Limit::perDay((int) config('klarschiff.magic_link.max_per_day'))->by('email-day:'.hash('sha256', $email)),
+            ];
+        });
+
+        // Every request can mail the admins (or, with open registration, the given address).
+        RateLimiter::for('invitation-request', function (Request $request) {
+            $input = $request->input('email');
+            $email = is_string($input) ? MagicLinkService::normalizeEmail($input) : '';
+
+            return [
+                Limit::perMinutes(10, 10)->by('invitation-ip:'.$request->ip()),
+                Limit::perDay(5)->by('invitation-email-day:'.hash('sha256', $email)),
+                // Last, so requests rejected above do not use up the allowance of the installation.
+                Limit::perDay((int) config('klarschiff.invitations.max_per_day'))->by('invitation-day'),
             ];
         });
 

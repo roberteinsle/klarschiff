@@ -10,6 +10,7 @@ Dieses Wiki beschreibt, was Klarschiff kann und wie es eingerichtet wird – fü
 - [Installation](Installation.md) – UpCloud-Konto, Server, Coolify, Datenbank, Autodeploy, Updates und Sicherungen
 - [Konfiguration](Konfiguration.md) – Umgebungsvariablen
 - [Anmeldung](Anmeldung.md) – Passkeys und Link per E-Mail, ohne Passwort
+- [Einladungen](Einladungen.md) – wer ein Konto als Vermieter bekommt
 - [Impressum und Datenschutz](Impressum-und-Datenschutz.md) – Angaben des Betreibers im Admin-Bereich
 
 ## Funktionen
@@ -20,7 +21,8 @@ Dieses Wiki beschreibt, was Klarschiff kann und wie es eingerichtet wird – fü
 | [MCP](MCP.md) | Checklisten per Claude lesen und ändern: Zugang je Firma, Vorschau vor jeder Änderung, Protokoll | Plattform-Admin, Firmen-Admin |
 | [Firmen, Mietobjekte und Rollen](Firmen-Mietobjekte-und-Rollen.md) | Mandanten (Vermieter), ihre Wohnungen, Benutzer und welche Reinigungskraft welche Wohnung betreut; Änderungsprotokoll | Plattform-Admin, Firmen-Admin |
 | [E-Mail-Versand](E-Mail-Versand.md) | SMTP-Zugang global und je Firma | Plattform-Admin, Firmen-Admin |
-| [Landingpage](Landingpage.md) | Öffentliche Startseite für Gäste; Registrierung folgt später | – |
+| [Landingpage](Landingpage.md) | Öffentliche Startseite mit zwei Wegen: Einladung anfragen oder selbst hosten | – |
+| [Einladungen](Einladungen.md) | Anfragen von Vermietern ansehen, einladen oder ablehnen; Registrierung offen, nur mit Einladung oder geschlossen | Plattform-Admin |
 | [Impressum und Datenschutz](Impressum-und-Datenschutz.md) | Pflichtseiten und Nutzungsbedingungen aus den Angaben des Betreibers | Plattform-Admin |
 
 ## Für Entwickler

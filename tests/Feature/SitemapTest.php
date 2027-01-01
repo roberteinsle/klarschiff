@@ -30,7 +30,7 @@ it('lists only the landing page while the operator details are missing', functio
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
 
-    expect(sitemapEntries($response->getContent()))->toBe(['https://klarschiff.example.com/' => null]);
+    expect(sitemapEntries($response->getContent()))->toBe(['https://klarschiff.example.com/' => null, 'https://klarschiff.example.com/einladung' => null]);
 });
 
 it('lists the legal pages with their last change once they exist', function () {
@@ -45,6 +45,7 @@ it('lists the legal pages with their last change once they exist', function () {
 
     expect(sitemapEntries($this->get('/sitemap.xml')->assertOk()->getContent()))->toBe([
         'https://klarschiff.example.com/' => null,
+        'https://klarschiff.example.com/einladung' => null,
         'https://klarschiff.example.com/impressum' => $lastmod,
         'https://klarschiff.example.com/datenschutz' => $lastmod,
     ]);

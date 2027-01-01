@@ -4,6 +4,7 @@
 - [Installation](Installation.md)
 - [Konfiguration](Konfiguration.md)
 - [Anmeldung](Anmeldung.md)
+- [Einladungen](Einladungen.md)
 - [Impressum und Datenschutz](Impressum-und-Datenschutz.md)
 
 **Funktionen**

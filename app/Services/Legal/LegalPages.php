@@ -3,6 +3,7 @@
 namespace App\Services\Legal;
 
 use App\Models\LegalSetting;
+use App\Services\Registration\RegistrationSettings;
 use App\Support\Legal\LegalDetails;
 use App\Support\Legal\LegalRules;
 use Carbon\CarbonInterface;
@@ -27,7 +28,10 @@ class LegalPages
     public const string TERMS = 'terms';
 
     /** Last change of the wording in privacy.blade.php; move it along when the text changes. */
-    public const string PRIVACY_TEXT_DATE = '2026-12-28';
+    public const string PRIVACY_TEXT_DATE = '2027-01-01';
+
+    /** The same for terms.blade.php. */
+    public const string TERMS_TEXT_DATE = '2027-01-01';
 
     /** Default retention of web server logs, in days. */
     public const int LOG_RETENTION_DAYS = 14;
@@ -143,6 +147,7 @@ class LegalPages
             default => 'privacy',
         }, [
             'd' => new LegalDetails($this->details()),
+            'registration' => app(RegistrationSettings::class)->mode(),
             'logRetentionDays' => $this->logRetentionDays(),
             'date' => $this->updatedAt($kind)?->timezone('Europe/Berlin')->translatedFormat('j. F Y'),
         ])->render();
@@ -154,14 +159,20 @@ class LegalPages
     }
 
     /**
-     * Last change of the details or, for the privacy policy, of its wording.
+     * Last change of the details or, for privacy policy and terms, of their wording.
      */
     public function updatedAt(string $kind = self::IMPRINT): ?CarbonInterface
     {
         $updated = $this->setting()?->updated_at;
 
-        return $kind === self::PRIVACY && $updated !== null
-            ? $updated->max(Carbon::parse(self::PRIVACY_TEXT_DATE, 'Europe/Berlin'))
+        $wording = match ($kind) {
+            self::PRIVACY => self::PRIVACY_TEXT_DATE,
+            self::TERMS => self::TERMS_TEXT_DATE,
+            default => null,
+        };
+
+        return $wording !== null && $updated !== null
+            ? $updated->max(Carbon::parse($wording, 'Europe/Berlin'))
             : $updated;
     }
 

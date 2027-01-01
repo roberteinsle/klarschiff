@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ImpersonationController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\SitemapController;
@@ -13,7 +14,7 @@ use App\Http\Middleware\BlockWhileImpersonating;
 use App\Services\Auth\MagicLinkService;
 use Illuminate\Support\Facades\Route;
 
-// Public landing page for guests (resources/views/landing.blade.php). Registration is not open yet.
+// Public landing page for guests (resources/views/landing.blade.php).
 Route::view('/', 'landing')
     ->middleware('throttle:60,1')
     ->name('home');
@@ -51,6 +52,23 @@ Route::middleware('guest')->group(function () {
         ->where('token', MagicLinkService::TOKEN_PATTERN)
         ->middleware('throttle:magic-link-redeem')
         ->name('login.link.redeem');
+
+    // Ask for a landlord account; 404 while registration is closed (admin → Einladungen).
+    Route::get('/einladung', [InvitationController::class, 'create'])
+        ->middleware('throttle:60,1')
+        ->name('invitation.create');
+    Route::post('/einladung', [InvitationController::class, 'store'])
+        ->middleware('throttle:invitation-request')
+        ->name('invitation.store');
+
+    Route::get('/einladung/{token}', [InvitationController::class, 'show'])
+        ->where('token', MagicLinkService::TOKEN_PATTERN)
+        ->middleware('throttle:magic-link-redeem')
+        ->name('invitation.show');
+    Route::post('/einladung/{token}', [InvitationController::class, 'accept'])
+        ->where('token', MagicLinkService::TOKEN_PATTERN)
+        ->middleware('throttle:magic-link-redeem')
+        ->name('invitation.accept');
 });
 
 Route::middleware('auth')->group(function () {

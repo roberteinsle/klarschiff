@@ -92,6 +92,8 @@ class ActivityLogResource extends Resource
             'created' => __('angelegt'),
             'updated' => __('geändert'),
             'deleted' => __('gelöscht'),
+            'invited' => __('eingeladen'),
+            'declined' => __('abgelehnt'),
             'cleanup' => __('bereinigt'),
             default => $event,
         };

@@ -2,6 +2,7 @@
 
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\Companies\Pages\ListCompanies;
+use App\Filament\Resources\InvitationRequests\Pages\ListInvitationRequests;
 use App\Filament\Resources\MailSettings\Pages\ListMailSettings;
 use App\Filament\Resources\Properties\Pages\ListProperties;
 use App\Filament\Resources\Shifts\Pages\ListShifts;
@@ -40,6 +41,7 @@ it('renders every admin list with a mobile summary column', function (string $pa
     ListCompanies::class,
     ListMailSettings::class,
     ListActivityLogs::class,
+    ListInvitationRequests::class,
 ]);
 
 it('shows the key facts of a property in the mobile summary', function () {

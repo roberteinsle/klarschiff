@@ -58,9 +58,21 @@ Wir setzen nur technisch notwendige Cookies: ein Sitzungscookie, das die Anmeldu
 
 Die verwendeten Schriftarten werden von unserem eigenen Server geladen. Es wird dabei keine Verbindung zu Servern Dritter (etwa Google Fonts) aufgebaut.
 
+@if ($registration !== \App\Enums\RegistrationMode::Closed)
+## {{ ++$n }}. {{ $registration === \App\Enums\RegistrationMode::Open ? 'Konto anlegen' : 'Einladung anfragen' }}
+
+@if ($registration === \App\Enums\RegistrationMode::Open)
+Vermieter können über ein Formular ein Konto anlegen. Dabei verarbeiten wir Vorname, Nachname, E-Mail-Adresse und, wenn Sie sie angeben, die Telefonnummer. An die E-Mail-Adresse schicken wir einen Link, mit dem das Konto entsteht.
+@else
+Vermieter können über ein Formular eine Einladung anfragen. Dabei verarbeiten wir Vorname, Nachname, E-Mail-Adresse, Ihren Text und, wenn Sie sie angeben, die Telefonnummer. Die Angaben sehen nur die Betreiber der Plattform. Sie bekommen eine E-Mail mit Ihrem Namen und entscheiden dann über die Anfrage. Bei einer Zusage schicken wir einen Link an Ihre E-Mail-Adresse, mit dem das Konto entsteht.
+@endif
+
+Der Link gilt {{ \App\Services\Registration\InvitationService::validDays() }} Tage und nur einmal; gespeichert wird davon nur eine Prüfsumme. Rechtsgrundlage ist die Anbahnung des Nutzungsverhältnisses (Art. 6 Abs. 1 lit. b DSGVO). Anfragen löschen wir {{ \App\Services\Registration\InvitationService::retentionDays() }} Tage, nachdem sie abgelehnt oder angenommen wurden oder der Link abgelaufen ist. Offene Anfragen bleiben bis zur Entscheidung gespeichert; auf Wunsch löschen wir sie sofort.
+
+@endif
 ## {{ ++$n }}. Benutzerkonten
 
-Ein Konto in Klarschiff legt ein Vermieter für sich und seine Reinigungskräfte an; eine freie Registrierung gibt es nicht. Gespeichert werden Name, E-Mail-Adresse, auf Wunsch Telefonnummer und Profilbild, die Rolle, die Firma des Vermieters, die zugewiesenen Wohnungen sowie der Zeitpunkt der letzten Anmeldung. Haben Sie die Löschung angefragt, speichern wir auch den Zeitpunkt der Anfrage. Diese Daten sehen nur berechtigte Personen derselben Firma und die Betreiber der Plattform.
+Das Konto eines Vermieters entsteht {{ $registration === \App\Enums\RegistrationMode::Open ? 'über das Formular' : 'auf Einladung' }} oder wird von den Betreibern der Plattform angelegt. Konten für Reinigungskräfte legt der Vermieter an. Gespeichert werden Name, E-Mail-Adresse, auf Wunsch Telefonnummer und Profilbild, die Rolle, die Firma des Vermieters, die zugewiesenen Wohnungen sowie der Zeitpunkt der letzten Anmeldung. Haben Sie die Löschung angefragt, speichern wir auch den Zeitpunkt der Anfrage. Diese Daten sehen nur berechtigte Personen derselben Firma und die Betreiber der Plattform.
 
 Die Daten verarbeiten wir, um die Zusammenarbeit zwischen Vermieter und Reinigungskräften zu ermöglichen (Art. 6 Abs. 1 lit. b DSGVO, bei Beschäftigten des Vermieters § 26 BDSG bzw. Art. 88 DSGVO). Sie bleiben gespeichert, solange das Konto besteht, und werden mit dem Konto gelöscht, soweit keine Aufbewahrungspflicht besteht.
 

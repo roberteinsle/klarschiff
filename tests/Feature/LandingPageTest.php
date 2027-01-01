@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\RegistrationMode;
 use App\Models\User;
 use App\Services\Legal\LegalPages;
+use App\Services\Registration\RegistrationSettings;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -11,7 +13,6 @@ it('shows the landing page to guests', function () {
     $this->get('/')
         ->assertOk()
         ->assertSeeText('Klar Schiff für den nächsten Gast.')
-        ->assertSee('Eine Registrierung ist noch nicht möglich.')
         ->assertSee('images/social-preview.png', false);
 });
 
@@ -40,12 +41,32 @@ it('links signed-in users into the app instead', function () {
         ->assertSee('Zur App');
 });
 
-it('offers no registration', function () {
+it('offers two ways: ask for an invitation or host it yourself', function () {
     $this->get('/')
         ->assertOk()
-        ->assertDontSee('Registrieren')
-        ->assertDontSee('Konto erstellen');
+        ->assertSeeInOrder(['Zwei Wege zu Klarschiff', 'Einladung anfragen', 'Selbst hosten'])
+        ->assertSee(route('invitation.create'), false)
+        ->assertSee(config('landing.install_url'), false)
+        ->assertSee(config('landing.source_url'), false)
+        ->assertDontSee('Konto anlegen');
 });
+
+it('follows the registration mode', function (RegistrationMode $mode, bool $form, string $answer) {
+    app(RegistrationSettings::class)->save(User::factory()->superAdmin()->create(), ['mode' => $mode->value]);
+
+    $page = $this->get('/')->assertOk()->assertSee('Selbst hosten')->assertSee($answer);
+    $form
+        ? $page->assertSee(route('invitation.create'), false)
+        : $page->assertDontSee('/einladung', false)->assertDontSee('Einladung');
+
+    $this->get('/llms.txt')->assertSee($answer);
+    expect(str_contains($this->get('/sitemap.xml')->getContent(), '/einladung'))->toBe($form)
+        ->and(str_contains($this->get('/anmelden')->getContent(), '/einladung'))->toBe($form);
+})->with([
+    'open' => [RegistrationMode::Open, true, 'Ja. Als Vermieter trägst du dich'],
+    'invite' => [RegistrationMode::Invite, true, 'Ein Konto bekommst du auf Einladung.'],
+    'closed' => [RegistrationMode::Closed, false, 'Nein. Konten für Vermieter legt der Betreiber an.'],
+]);
 
 it('loads no external fonts or scripts', function () {
     $html = $this->get('/')->getContent();
@@ -122,4 +143,4 @@ it('has one main heading, a description and a link preview on every public page'
         ->toContain('<meta property="og:description" content="')
         ->toContain('<meta property="og:image" content="https://klarschiff.example.com/images/social-preview.png">')
         ->not->toContain('noindex');
-})->with(['/', '/impressum', '/datenschutz', '/nutzungsbedingungen']);
+})->with(['/', '/einladung', '/impressum', '/datenschutz', '/nutzungsbedingungen']);

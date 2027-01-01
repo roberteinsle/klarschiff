@@ -13,9 +13,13 @@ use Illuminate\Http\Response;
  */
 class SitemapController extends Controller
 {
-    public function sitemap(LegalPages $legal): Response
+    public function sitemap(LegalPages $legal, LandingContent $content): Response
     {
         $pages = [['url' => PublicUrl::route('home'), 'lastmod' => null]];
+
+        if ($content->registrationLabel() !== null) {
+            $pages[] = ['url' => PublicUrl::route('invitation.create'), 'lastmod' => null];
+        }
 
         // Both legal pages answer 404 until the operator details are complete.
         if ($legal->isComplete()) {
@@ -24,7 +28,7 @@ class SitemapController extends Controller
             $pages[] = ['url' => PublicUrl::route('legal.privacy'), 'lastmod' => $legal->updatedAt(LegalPages::PRIVACY)?->toAtomString()];
 
             if ($legal->termsPublished()) {
-                $pages[] = ['url' => PublicUrl::route('legal.terms'), 'lastmod' => $lastmod];
+                $pages[] = ['url' => PublicUrl::route('legal.terms'), 'lastmod' => $legal->updatedAt(LegalPages::TERMS)?->toAtomString()];
             }
         }
 

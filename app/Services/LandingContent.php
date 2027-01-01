@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\RegistrationMode;
 use App\Services\Legal\LegalPages;
+use App\Services\Registration\InvitationService;
+use App\Services\Registration\RegistrationSettings;
 use App\Support\Legal\LegalDetails;
 use App\Support\PublicUrl;
 
@@ -13,7 +16,38 @@ use App\Support\PublicUrl;
  */
 class LandingContent
 {
-    public function __construct(private LegalPages $legal) {}
+    public function __construct(private LegalPages $legal, private RegistrationSettings $registration) {}
+
+    public function registrationMode(): RegistrationMode
+    {
+        return $this->registration->mode();
+    }
+
+    /**
+     * Label of the button that leads to /einladung; null while registration is closed.
+     */
+    public function registrationLabel(): ?string
+    {
+        return match ($this->registrationMode()) {
+            RegistrationMode::Open => __('Konto anlegen'),
+            RegistrationMode::Invite => __('Einladung anfragen'),
+            RegistrationMode::Closed => null,
+        };
+    }
+
+    /**
+     * How a landlord gets an account on this installation.
+     */
+    private function registrationAnswer(): string
+    {
+        $days = ['days' => InvitationService::validDays()];
+
+        return match ($this->registrationMode()) {
+            RegistrationMode::Open => __('Ja. Als Vermieter trägst du dich auf der Seite „Konto anlegen“ ein und bekommst einen Link per E-Mail. Er gilt :days Tage. Konten für deine Reinigungskräfte legst du danach selbst an.', $days),
+            RegistrationMode::Invite => __('Ein Konto bekommst du auf Einladung. Die fragst du als Vermieter auf der Seite „Einladung anfragen“ an. Bei einer Zusage kommt ein Link per E-Mail, er gilt :days Tage. Konten für deine Reinigungskräfte legst du danach selbst an.', $days),
+            RegistrationMode::Closed => __('Nein. Konten für Vermieter legt der Betreiber an. Konten für Reinigungskräfte legt der Vermieter an.'),
+        };
+    }
 
     public function title(): string
     {
@@ -43,7 +77,11 @@ class LandingContent
             ],
             [
                 'question' => __('Kann ich mich selbst registrieren?'),
-                'answer' => __('Nein, noch nicht. Konten für Vermieter legt der Betreiber an. Konten für Reinigungskräfte legt der Vermieter an.'),
+                'answer' => $this->registrationAnswer(),
+            ],
+            [
+                'question' => __('Kann ich :app selbst hosten?', $app),
+                'answer' => __('Ja. :app ist Open Source unter der AGPL-3.0 und kommt als fertiges Docker-Image. Du brauchst einen kleinen Server, eine Domain und ein Postfach für die Anmeldelinks. Die Anleitung führt Schritt für Schritt durch die Installation mit Coolify.', $app),
             ],
             [
                 'question' => __('Muss ich eine App installieren?'),
@@ -150,6 +188,10 @@ class LandingContent
 
         array_push($lines, '## '.__('Seiten'), '', '- ['.__('Startseite').']('.PublicUrl::route('home').'): '.$this->description());
 
+        if ($label = $this->registrationLabel()) {
+            $lines[] = '- ['.$label.']('.PublicUrl::route('invitation.create').'): '.__('Formular für Vermieter, die :app nutzen möchten', ['app' => $this->app()]);
+        }
+
         if ($this->legal->isComplete()) {
             $lines[] = '- ['.__('Impressum').']('.PublicUrl::route('legal.imprint').'): '.$this->legal->description(LegalPages::IMPRINT);
             $lines[] = '- ['.__('Datenschutzerklärung').']('.PublicUrl::route('legal.privacy').'): '.$this->legal->description(LegalPages::PRIVACY);
@@ -161,6 +203,10 @@ class LandingContent
 
         if ($sourceUrl = config('landing.source_url')) {
             $lines[] = '- ['.__('Quellcode').']('.$sourceUrl.'): '.__('Open Source unter der AGPL-3.0, mit Installationsanleitung');
+        }
+
+        if ($installUrl = config('landing.install_url')) {
+            $lines[] = '- ['.__('Installationsanleitung').']('.$installUrl.'): '.__('Eigener Server mit Coolify, Schritt für Schritt');
         }
 
         return implode("\n", $lines)."\n";

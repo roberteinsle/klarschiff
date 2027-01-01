@@ -1,11 +1,15 @@
 <?php
 
+use App\Mail\InvitationMail;
+use App\Mail\InvitationRequestedMail;
 use App\Mail\MagicLinkMail;
 use App\Mail\TestMail;
 use Illuminate\Mail\Mailable;
 
 dataset('mails', [
     'login link' => fn () => new MagicLinkMail('Erika', 'https://klarschiff.example.com/anmelden/link/abc', 15),
+    'invitation' => fn () => new InvitationMail('Erika', 'https://klarschiff.example.com/einladung/abc', 7),
+    'invitation request' => fn () => new InvitationRequestedMail('Max', 'Erika Mustermann', 'https://klarschiff.example.com/admin/einladungen'),
     'test mail' => fn () => new TestMail,
 ]);
 

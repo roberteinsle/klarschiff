@@ -1,16 +1,16 @@
 # Landingpage
 
-Die Startseite `/` (Route `home`) stellt Klarschiff Besuchern vor, die nicht angemeldet sind. Eine Registrierung gibt es noch nicht; die Seite sagt das ausdrücklich und bietet nur „Anmelden“ für Personen mit Konto an. Angemeldete sehen statt „Anmelden“ den Link „Zur App“.
+Die Startseite `/` (Route `home`) stellt Klarschiff Besuchern vor, die nicht angemeldet sind. Sie führt zu zwei Wegen: eine [Einladung](Einladungen.md) anfragen oder Klarschiff selbst hosten. Steht die Registrierung auf „Offen“, heißt der erste Weg „Konto anlegen“, bei „Geschlossen“ fehlt er. Angemeldete sehen statt „Anmelden“ den Link „Zur App“ und kein Angebot für ein Konto.
 
 ## Inhalt
 
 1. Kopf mit Logo und „Anmelden“
-2. Einstieg auf Marineblau über die volle Breite: „Klar Schiff für den nächsten Gast.“, kurze Beschreibung, Hinweis auf die noch geschlossene Registrierung, daneben ein Handy mit einer Beispiel-Checkliste, unten eine gezeichnete Hafenszene (beleuchtete Fenster in Lime stehen für fertige Wohnungen)
+2. Einstieg auf Marineblau über die volle Breite: „Klar Schiff für den nächsten Gast.“, kurze Beschreibung, die Knöpfe „Einladung anfragen“ und „Selbst hosten“, daneben ein Handy mit einer Beispiel-Checkliste, unten eine gezeichnete Hafenszene (beleuchtete Fenster in Lime stehen für fertige Wohnungen)
 3. So funktioniert es: Schicht einstellen, Schicht übernehmen, Checkliste abhaken; Fertigmeldung „bereit für den nächsten Gast“
 4. Für Vermieter und für Reinigungskräfte
 5. Merkmale: fürs Handy gemacht, Fotos als Nachweis, mehrere Vermieter, datensparsam
-6. Häufige Fragen: was es ist, Kosten, Registrierung, Installation, Fertigmeldung, Kalender, Vermittlung
-7. Open Source (AGPL-3.0) mit Link zum Quellcode
+6. Häufige Fragen: was es ist, Kosten, Registrierung, selbst hosten, Installation, Fertigmeldung, Kalender, Vermittlung
+7. Zwei Wege: „Einladung anfragen“ (Formular) und „Selbst hosten“ (Installationsanleitung und Quellcode, AGPL-3.0)
 8. Fuß mit Impressum und Datenschutz (sobald unter Admin → Rechtliches ausgefüllt, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md))
 
 Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem Ton aus [design.md](https://github.com/roberteinsle/klarschiff/blob/main/docs/design.md#8-sprache-und-ton): „du“, kurze Sätze, keine Ausrufezeichen.
@@ -19,13 +19,14 @@ Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem To
 
 | Variable | Wirkung |
 |---|---|
-| `LANDING_SOURCE_URL` | Link „Quellcode ansehen“, Standard ist das GitHub-Repository |
+| `LANDING_SOURCE_URL` | Link „Code auf GitHub“, Standard ist das GitHub-Repository |
+| `LANDING_INSTALL_URL` | Link „Zur Anleitung“, Standard ist die Seite [Installation](Installation.md) in diesem Wiki |
 
 Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md).
 
 ## Suchmaschinen und KI-Assistenten
 
-- `/sitemap.xml` nennt die öffentlichen Seiten: die Startseite und, sobald unter Admin → Rechtliches ausgefüllt, Impressum und Datenschutz mit dem Datum der letzten Änderung, dazu die Nutzungsbedingungen, sobald sie veröffentlicht sind. Die Anmeldeseite fehlt absichtlich, sie steht auf `noindex`.
+- `/sitemap.xml` nennt die öffentlichen Seiten: die Startseite, das Formular `/einladung` (außer bei geschlossener Registrierung) und, sobald unter Admin → Rechtliches ausgefüllt, Impressum und Datenschutz mit dem Datum der letzten Änderung, dazu die Nutzungsbedingungen, sobald sie veröffentlicht sind. Die Anmeldeseite fehlt absichtlich, sie steht auf `noindex`.
 - `/robots.txt` erlaubt alles und verweist auf die Sitemap.
 - `/llms.txt` fasst Klarschiff für KI-Assistenten zusammen: Kurzbeschreibung, häufige Fragen, Links.
 - Schema.org-Daten (JSON-LD) auf der Startseite: Website, Web-App, häufige Fragen und, sobald unter Admin → Rechtliches ausgefüllt, der Name des Betreibers. Einen Preis nennen sie nicht, weil es keinen öffentlichen gibt.

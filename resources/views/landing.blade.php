@@ -17,6 +17,7 @@
     $signInLabel = $signedIn ? __('Zur App') : __('Anmelden');
     $sourceUrl = config('landing.source_url');
     $installUrl = config('landing.install_url');
+    $serverGuideUrl = config('landing.server_guide_url');
     // Null while registration is closed and for people who already have an account.
     $requestLabel = $signedIn ? null : $content->registrationLabel();
     $openRegistration = $content->registrationMode() === \App\Enums\RegistrationMode::Open;
@@ -233,10 +234,13 @@
             @endif
             <div class="card flex flex-col p-6 sm:p-8">
                 <h3 class="font-display text-[19px] font-bold tracking-[-0.01em]">{{ __('Selbst hosten') }}</h3>
-                <p class="mt-2 mb-6 text-muted">{{ __(':app ist Open Source unter der AGPL-3.0. Mit Docker und Coolify läuft es auf deinem eigenen Server, ohne Lizenzgebühr und mit deinen Daten bei dir.', ['app' => $app]) }}</p>
-                <div class="mt-auto flex flex-col gap-3 sm:flex-row">
+                <p class="mt-2 mb-6 text-muted">{{ __(':app ist Open Source unter der AGPL-3.0. Mit Docker und Coolify läuft es auf deinem eigenen Server, ohne Lizenzgebühr und mit deinen Daten bei dir.', ['app' => $app]) }}{{ $serverGuideUrl && $installUrl ? ' '.__('Richte zuerst den Server ein, danach :app.', ['app' => $app]) : '' }}</p>
+                <div class="mt-auto flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    @if ($serverGuideUrl)
+                        <a href="{{ $serverGuideUrl }}" rel="noopener" class="btn-secondary">{{ __('Server einrichten') }}</a>
+                    @endif
                     @if ($installUrl)
-                        <a href="{{ $installUrl }}" rel="noopener" class="btn-secondary">{{ __('Zur Anleitung') }}</a>
+                        <a href="{{ $installUrl }}" rel="noopener" class="btn-secondary">{{ __(':app installieren', ['app' => $app]) }}</a>
                     @endif
                     @if ($sourceUrl)
                         <a href="{{ $sourceUrl }}" rel="noopener" class="btn-secondary">{{ __('Code auf GitHub') }}</a>

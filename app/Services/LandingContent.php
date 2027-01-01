@@ -205,8 +205,12 @@ class LandingContent
             $lines[] = '- ['.__('Quellcode').']('.$sourceUrl.'): '.__('Open Source unter der AGPL-3.0, mit Installationsanleitung');
         }
 
+        if ($serverGuideUrl = config('landing.server_guide_url')) {
+            $lines[] = '- ['.__('Server und Coolify einrichten').']('.$serverGuideUrl.'): '.__('Gemeinsame Anleitung, vom Mieten des Servers bis zur Datensicherung');
+        }
+
         if ($installUrl = config('landing.install_url')) {
-            $lines[] = '- ['.__('Installationsanleitung').']('.$installUrl.'): '.__('Eigener Server mit Coolify, Schritt für Schritt');
+            $lines[] = '- ['.__('Installationsanleitung').']('.$installUrl.'): '.__(':app auf dem eigenen Server einrichten, Schritt für Schritt', ['app' => $this->app()]);
         }
 
         return implode("\n", $lines)."\n";

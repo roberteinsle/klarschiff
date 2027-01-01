@@ -24,7 +24,7 @@ Klarschiff ist mandantenfähig: Eine Installation bedient mehrere Vermieter, jed
 
 **Selbst betreiben:** Klarschiff kommt als ein Docker-Image (`ghcr.io/roberteinsle/klarschiff`) und braucht eine Domain mit HTTPS, eine PostgreSQL-18-Datenbank und ein SMTP-Konto für die Anmelde-Links. Ein kleiner Server reicht.
 
-Die **[Installationsanleitung im Wiki](https://github.com/roberteinsle/klarschiff/wiki/Installation)** führt Schritt für Schritt durch:
+Noch kein Server? Die **[gemeinsame Anleitung für Server und Coolify](https://www.einsle.com/selbst-hosten)** richtet beides ein. Danach führt die **[Installationsanleitung im Wiki](https://github.com/roberteinsle/klarschiff/wiki/Installation)** Schritt für Schritt durch Klarschiff selbst:
 
 1. PostgreSQL 18 bereitstellen (in Coolify als eigene Ressource).
 2. [`deploy/docker-compose.coolify.yml`](deploy/docker-compose.coolify.yml) als Docker-Compose-Anwendung anlegen.

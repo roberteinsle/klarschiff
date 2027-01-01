@@ -46,6 +46,7 @@ it('offers two ways: ask for an invitation or host it yourself', function () {
         ->assertOk()
         ->assertSeeInOrder(['Zwei Wege zu Klarschiff', 'Einladung anfragen', 'Selbst hosten'])
         ->assertSee(route('invitation.create'), false)
+        ->assertSee(config('landing.server_guide_url'), false)
         ->assertSee(config('landing.install_url'), false)
         ->assertSee(config('landing.source_url'), false)
         ->assertDontSee('Konto anlegen');

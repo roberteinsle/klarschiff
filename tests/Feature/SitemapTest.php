@@ -83,6 +83,7 @@ it('summarises the app for AI assistants in llms.txt', function () {
         ->assertSee("# Klarschiff\n\n> Klarschiff ist eine Web-App", false)
         ->assertSee('### Was kostet Klarschiff?', false)
         ->assertSee('(https://klarschiff.example.com/)', false)
+        ->assertSee('('.config('landing.server_guide_url').')', false)
         ->assertDontSee('/impressum', false);
 
     // A static file would be served by nginx and hide the route.

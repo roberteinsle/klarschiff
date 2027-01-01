@@ -58,4 +58,5 @@ Slash-Commands: `/login-audit` prüft und härtet den Login-Flow.
 
 ## Abweichungen von den Standards
 
+- Der Link auf die gemeinsame Anleitung für Server und Coolify (`landing.server_guide_url`) zeigt auf eine Domain des Maintainers, mit dessen ausdrücklicher Freigabe. Selbst-Hoster ändern ihn über `LANDING_SERVER_GUIDE_URL`.
 - `/mcp` liegt außerhalb von `/admin`, obwohl es Admin-Funktionen (Checklisten ändern) bietet: KI-Clients können Cloudflare Access nicht passieren. Schutz über Bearer-Token je Firma (nur Hash gespeichert, widerrufbar, Rate-Limit), Rechteprüfung wie im Admin.

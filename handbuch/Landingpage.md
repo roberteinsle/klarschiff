@@ -10,7 +10,7 @@ Die Startseite `/` (Route `home`) stellt Klarschiff Besuchern vor, die nicht ang
 4. Für Vermieter und für Reinigungskräfte
 5. Merkmale: fürs Handy gemacht, Fotos als Nachweis, mehrere Vermieter, datensparsam
 6. Häufige Fragen: was es ist, Kosten, Registrierung, selbst hosten, Installation, Fertigmeldung, Kalender, Vermittlung
-7. Zwei Wege: „Einladung anfragen“ (Formular) und „Selbst hosten“ (Installationsanleitung und Quellcode, AGPL-3.0)
+7. Zwei Wege: „Einladung anfragen“ (Formular) und „Selbst hosten“ (Anleitung für Server und Coolify, Installation von Klarschiff und Quellcode, AGPL-3.0)
 8. Fuß mit Impressum und Datenschutz (sobald unter Admin → Rechtliches ausgefüllt, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md))
 
 Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem Ton aus [design.md](https://github.com/roberteinsle/klarschiff/blob/main/docs/design.md#8-sprache-und-ton): „du“, kurze Sätze, keine Ausrufezeichen.
@@ -20,7 +20,8 @@ Die Seite verspricht nur, was es gibt oder fest geplant ist. Texte folgen dem To
 | Variable | Wirkung |
 |---|---|
 | `LANDING_SOURCE_URL` | Link „Code auf GitHub“, Standard ist das GitHub-Repository |
-| `LANDING_INSTALL_URL` | Link „Zur Anleitung“, Standard ist die Seite [Installation](Installation.md) in diesem Wiki |
+| `LANDING_SERVER_GUIDE_URL` | Link „Server einrichten“, Standard ist die [gemeinsame Anleitung für Server und Coolify](https://www.einsle.com/selbst-hosten) |
+| `LANDING_INSTALL_URL` | Link „Klarschiff installieren“, Standard ist die Seite [Installation](Installation.md) in diesem Wiki |
 
 Impressum und Datenschutzerklärung pflegt der Plattform-Admin im Admin-Bereich, siehe [Impressum und Datenschutz](Impressum-und-Datenschutz.md).
 

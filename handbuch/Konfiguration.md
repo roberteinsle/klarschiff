@@ -20,7 +20,8 @@ Alle Werte kommen aus Umgebungsvariablen, in Coolify unter **Environment Variabl
 | `MAIL_FROM_NAME` | nein | Absendername, Standard `Klarschiff` |
 | `MAIL_MAILER` | nein | Standard `smtp` |
 | `LANDING_SOURCE_URL` | nein | Link „Code auf GitHub“ auf der Startseite, Standard ist dieses Repository |
-| `LANDING_INSTALL_URL` | nein | Link „Zur Anleitung“ auf der Startseite, Standard ist die Seite [Installation](Installation.md) |
+| `LANDING_SERVER_GUIDE_URL` | nein | Link „Server einrichten“ auf der Startseite, Standard ist die [gemeinsame Anleitung für Server und Coolify](https://www.einsle.com/selbst-hosten) |
+| `LANDING_INSTALL_URL` | nein | Link „Klarschiff installieren“ auf der Startseite, Standard ist die Seite [Installation](Installation.md) |
 
 `APP_DEBUG` ist in der Compose-Datei fest auf `false` gesetzt und bleibt es auch für interne Installationen. `SESSION_SECURE_COOKIE=true` ist ebenfalls fest gesetzt (Cookies nur über HTTPS).
 

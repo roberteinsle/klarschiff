@@ -6,6 +6,8 @@ Die Beispiele verwenden die Domain `example.com`. Klarschiff soll unter `klarsch
 
 Klarschiff kommt als fertiges Docker-Image `ghcr.io/roberteinsle/klarschiff`. GitHub baut und prüft es bei jeder Änderung; der Server lädt es nur herunter und baut nie selbst.
 
+**Server und Coolify:** Die [gemeinsame Anleitung für Server und Coolify](https://www.einsle.com/selbst-hosten) erklärt das Mieten und Absichern eines Servers, Coolify, die Domain und die Datensicherung ausführlicher, am Beispiel eines anderen Anbieters. Wer ihre Schritte 1 bis 5 erledigt hat, macht hier bei [5. Datenbank anlegen](#5-datenbank-anlegen) weiter. Die Abschnitte 1 bis 4 auf dieser Seite beschreiben denselben Weg mit UpCloud. Die Angaben zu Klarschiff selbst stehen nur hier.
+
 ## 1. UpCloud-Konto anlegen
 
 UpCloud ist ein europäischer Cloud-Anbieter mit Rechenzentrum in Frankfurt; abgerechnet wird stundengenau.

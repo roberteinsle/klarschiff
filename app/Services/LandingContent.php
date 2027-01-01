@@ -73,7 +73,7 @@ class LandingContent
             ],
             [
                 'question' => __('Was kostet :app?', $app),
-                'answer' => __('Für Reinigungskräfte ist :app kostenlos. Was Vermieter bezahlen, wird einzeln vereinbart. Wer :app auf einem eigenen Server betreibt, zahlt keine Lizenzgebühr.', $app),
+                'answer' => __('Für Reinigungskräfte ist :app kostenlos. Wer :app auf einem eigenen Server betreibt, zahlt keine Lizenzgebühr.', $app),
             ],
             [
                 'question' => __('Kann ich mich selbst registrieren?'),

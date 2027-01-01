@@ -33,7 +33,7 @@ class EnsureAccountIsActive
         }
 
         return redirect()->route('login')->withErrors([
-            'email' => __('Dieses Konto ist deaktiviert.'),
+            'login' => __('Dieses Konto ist deaktiviert.'),
         ]);
     }
 

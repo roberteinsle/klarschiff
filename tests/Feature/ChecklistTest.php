@@ -690,6 +690,23 @@ describe('gates and defects', function () {
         $this->post(route('app.checklist.complete', $this->shift))->assertRedirect(route('app.checklist.done', $this->shift));
     });
 
+    it('asks before a defect is taken back and says what gets lost', function () {
+        $this->post(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true]);
+        $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'fehlt']);
+        $id = 'mangel-weg-'.$this->cable->id;
+
+        $this->get(route('app.checklist.show', $this->shift))
+            ->assertSee('data-confirm="'.$id.'"', false)
+            ->assertSee('<dialog id="'.$id.'"', false)
+            ->assertSee('form="'.$id.'-form"', false)
+            ->assertSee('Mangel zurücknehmen?')
+            ->assertSee('Dein Text dazu wird gelöscht.');
+
+        $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'fehlt', 'photo' => UploadedFile::fake()->image('k.jpg')]);
+
+        $this->get(route('app.checklist.show', $this->shift))->assertSee('Dein Text und das Foto dazu werden gelöscht.');
+    });
+
     it('takes a defect back', function () {
         $this->post(route('app.checklist.check', [$this->shift, $this->gate]), ['checked' => true]);
         $this->post(route('app.checklist.defect', [$this->shift, $this->cable]), ['note' => 'fehlt', 'photo' => UploadedFile::fake()->image('k.jpg')]);
@@ -751,6 +768,15 @@ describe('gates and defects', function () {
         $item = $this->property->checklistItems()->where('title', 'Lüften')->sole();
         expect($item->blocks_following)->toBeTrue()->and($item->allows_defect)->toBeTrue();
     });
+
+    it('knows which template points use the rarely needed settings', function (array $values, bool $expected) {
+        expect((new ChecklistItem(['title' => 'Lüften', 'blocks_following' => false, ...$values]))->hasAdvancedSettings())->toBe($expected);
+    })->with([
+        'none' => [['target_minutes' => 5, 'allows_defect' => true], false],
+        'interval' => [['repeat_every' => 5], true],
+        'reminder' => [['reminder_minutes' => 90], true],
+        'gate' => [['blocks_following' => true], true],
+    ]);
 
     it('copies gate and defect flags to another property', function () {
         $this->service->copyFrom($this->companyAdmin, $this->second, $this->property, replace: true);

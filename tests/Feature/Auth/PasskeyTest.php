@@ -43,3 +43,21 @@ it('shows the passkey page with a welcome hint after the first link login', func
         ->assertSee('Beim nächsten Mal geht es schneller')
         ->assertSee('Passkey einrichten');
 });
+
+it('asks before a passkey is removed', function () {
+    $user = User::factory()->create();
+    $passkey = $user->passkeys()->forceCreate([
+        'name' => 'Mein Handy',
+        'credential_id' => 'test-credential',
+        'credential' => [],
+    ]);
+    $id = 'passkey-weg-'.$passkey->getKey();
+
+    $this->actingAs($user)
+        ->get('/konto/passkeys')
+        ->assertOk()
+        ->assertSee('data-confirm="'.$id.'"', false)
+        ->assertSee('<dialog id="'.$id.'"', false)
+        ->assertSee('Passkey entfernen?')
+        ->assertSee('Mit „Mein Handy“ kannst du dich danach nicht mehr anmelden.');
+});

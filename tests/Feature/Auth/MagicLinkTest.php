@@ -132,7 +132,7 @@ it('cannot use a link twice', function () {
     $this->post("/anmelden/link/{$token}");
     $this->post('/abmelden');
 
-    $this->post("/anmelden/link/{$token}")->assertRedirect('/anmelden')->assertSessionHasErrors('email');
+    $this->post("/anmelden/link/{$token}")->assertRedirect('/anmelden')->assertSessionHasErrors('login');
     $this->assertGuest();
 });
 
@@ -143,7 +143,7 @@ it('rejects expired links', function () {
 
     $this->travel(16)->minutes();
 
-    $this->post("/anmelden/link/{$token}")->assertSessionHasErrors('email');
+    $this->post("/anmelden/link/{$token}")->assertSessionHasErrors('login');
     $this->assertGuest();
 });
 
@@ -153,7 +153,7 @@ it('rejects manipulated tokens', function () {
     $token = sentToken();
     $manipulated = substr($token, 0, -1).($token[-1] === 'a' ? 'b' : 'a');
 
-    $this->post("/anmelden/link/{$manipulated}")->assertSessionHasErrors('email');
+    $this->post("/anmelden/link/{$manipulated}")->assertSessionHasErrors('login');
     $this->assertGuest();
 });
 
@@ -288,4 +288,20 @@ it('logs out', function () {
 
     $this->post('/abmelden')->assertRedirect('/anmelden');
     $this->assertGuest();
+});
+
+it('shows a wrong address right at the field and keeps what was typed', function () {
+    $this->followingRedirects()
+        ->from('/anmelden')
+        ->post('/anmelden/link', ['email' => 'erika.example.com'])
+        ->assertOk()
+        ->assertSeeInOrder(['Mit Passkey anmelden', 'value="erika.example.com"', 'aria-describedby="email-error"', 'id="email-error"', 'Das ist keine vollständige E-Mail-Adresse.', 'Link per E-Mail senden'], false);
+});
+
+it('shows an invalid link at the top, not at the address field', function () {
+    $this->followingRedirects()
+        ->post('/anmelden/link/'.str_repeat('a', 64))
+        ->assertOk()
+        ->assertSeeInOrder(['Der Link ist ungültig oder abgelaufen.', 'Mit Passkey anmelden'])
+        ->assertDontSee('id="email-error"', false);
 });

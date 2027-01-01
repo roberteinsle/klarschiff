@@ -5,7 +5,8 @@
         <p class="card mt-4" role="status">{{ session('status') }}</p>
     @endif
 
-    @error('email')
+    {{-- Not about the address typed below: link expired or account deactivated. --}}
+    @error('login')
         <p class="mt-4 rounded-card bg-danger-soft p-4 text-danger" role="alert">{{ $message }}</p>
     @enderror
 
@@ -21,13 +22,17 @@
         <h2 class="font-display text-[17px] font-bold">{{ __('Noch kein Passkey?') }}</h2>
         <p class="mt-1 text-muted">{{ __('Wir schicken dir einen Anmeldelink per E-Mail.') }}</p>
 
-        <form method="POST" action="{{ route('login.link.request') }}" class="mt-4 space-y-4">
+        <form method="POST" action="{{ route('login.link.request') }}" class="mt-4">
             @csrf
             <label for="email" class="block text-[14px] font-semibold">{{ __('E-Mail-Adresse') }}</label>
             <input id="email" name="email" type="email" required maxlength="255"
                    autocomplete="email webauthn" inputmode="email"
-                   value="{{ old('email') }}" class="field" placeholder="erika@example.com">
-            <button type="submit" class="btn-outline">{{ __('Link per E-Mail senden') }}</button>
+                   value="{{ old('email') }}" class="field mt-1.5" placeholder="erika@example.com"
+                   @error('email') aria-invalid="true" aria-describedby="email-error" autofocus @enderror>
+            @error('email')
+                <p id="email-error" class="mt-1.5 text-[14px] font-semibold text-danger" role="alert"><span aria-hidden="true">⚠</span> {{ $message }}</p>
+            @enderror
+            <button type="submit" class="btn-outline mt-4">{{ __('Link per E-Mail senden') }}</button>
         </form>
     </section>
 

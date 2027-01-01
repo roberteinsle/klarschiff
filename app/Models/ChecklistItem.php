@@ -72,6 +72,14 @@ class ChecklistItem extends Model
         return $this->repeat_every === null || $this->repeat_every < 2 || $number % $this->repeat_every === 0;
     }
 
+    /**
+     * Whether one of the rarely used settings (interval, order, reminder) is set.
+     */
+    public function hasAdvancedSettings(): bool
+    {
+        return $this->repeat_every !== null || $this->reminder_minutes !== null || filled($this->reminder_text) || $this->blocks_following;
+    }
+
     /** @return BelongsTo<Company, $this> */
     public function company(): BelongsTo
     {

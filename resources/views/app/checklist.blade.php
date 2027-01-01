@@ -3,7 +3,7 @@
     $percent = $total > 0 ? (int) round($done / $total * 100) : 100;
     $guide = \App\Support\Duration::format((int) $shift->checklistItems->sum('target_minutes'));
 @endphp
-<x-layouts.mobile :title="__('Checkliste').' · '.$shift->property->name" :scripts="['resources/js/checklist.js']">
+<x-layouts.mobile :title="__('Checkliste').' · '.$shift->property->name" :scripts="['resources/js/checklist.js', 'resources/js/confirm.js']">
     <p><a href="{{ route('app.home') }}" class="link">{{ __('Zurück zu den Schichten') }}</a></p>
 
     @if (session('status'))

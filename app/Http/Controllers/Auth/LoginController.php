@@ -26,6 +26,8 @@ class LoginController extends Controller
     {
         $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
+        ], [
+            'email.email' => __('Das ist keine vollständige E-Mail-Adresse. Sie sieht so aus: erika@example.com'),
         ]);
 
         $email = MagicLinkService::normalizeEmail($data['email']);
@@ -52,7 +54,7 @@ class LoginController extends Controller
 
         if ($user === null) {
             return redirect()->route('login')->withErrors([
-                'email' => __('Der Link ist ungültig oder abgelaufen. Fordere einfach einen neuen an.'),
+                'login' => __('Der Link ist ungültig oder abgelaufen. Fordere einfach einen neuen an.'),
             ]);
         }
 

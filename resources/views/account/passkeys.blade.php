@@ -1,4 +1,4 @@
-<x-layouts.mobile :title="__('Passkeys').' · '.config('app.name')" :greeting="__('Moin, :name.', ['name' => $user->name])">
+<x-layouts.mobile :title="__('Passkeys').' · '.config('app.name')" :greeting="__('Moin, :name.', ['name' => $user->name])" :scripts="['resources/js/confirm.js']">
     @if ($welcome)
         <div class="card mb-6">
             <h2 class="font-display text-[17px] font-bold">{{ __('Beim nächsten Mal geht es schneller') }}</h2>
@@ -21,11 +21,14 @@
                             · {{ __('zuletzt benutzt :date', ['date' => $passkey->last_used_at->timezone('Europe/Berlin')->format('d.m.Y, H:i')]) }}
                         @endif
                     </p>
-                    <form method="POST" action="{{ route('passkey.destroy', $passkey) }}" class="mt-2">
+                    <form method="POST" action="{{ route('passkey.destroy', $passkey) }}" class="mt-2" id="passkey-weg-{{ $passkey->getKey() }}-form" data-confirm="passkey-weg-{{ $passkey->getKey() }}">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="min-h-12 font-semibold text-danger underline underline-offset-4">{{ __('Entfernen') }}</button>
                     </form>
+                    <x-confirm-dialog :id="'passkey-weg-'.$passkey->getKey()" :title="__('Passkey entfernen?')" :confirm="__('Passkey entfernen')" :sending="__('Wird entfernt ...')">
+                        {{ __('Mit „:name“ kannst du dich danach nicht mehr anmelden. Ein Anmeldelink per E-Mail geht weiterhin.', ['name' => $passkey->name]) }}
+                    </x-confirm-dialog>
                 </li>
             @endforeach
         </ul>

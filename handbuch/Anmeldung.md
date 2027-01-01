@@ -14,7 +14,7 @@ Nach der Anmeldung landen Plattform- und Firmen-Admins im Admin-Bereich (`/admin
 
 ## Passkeys verwalten
 
-Unter `/konto/passkeys` stehen alle eingerichteten Passkeys mit Datum der Einrichtung und der letzten Nutzung. Jedes Gerät bekommt einen eigenen Namen, zum Beispiel „Mein Handy“. Ein verlorenes Gerät hier mit **Entfernen** sperren.
+Unter `/konto/passkeys` stehen alle eingerichteten Passkeys mit Datum der Einrichtung und der letzten Nutzung. Jedes Gerät bekommt einen eigenen Namen, zum Beispiel „Mein Handy“. Ein verlorenes Gerät hier mit **Entfernen** sperren. Die App fragt vorher nach; der Anmeldelink per E-Mail geht weiterhin.
 
 Passkeys sind an die Domain aus `APP_URL` gebunden. Zieht Klarschiff auf eine andere Domain um, müssen alle Benutzer ihre Passkeys neu einrichten (Anmeldung per Link funktioniert weiter).
 

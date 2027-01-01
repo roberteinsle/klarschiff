@@ -6,6 +6,8 @@ Jedes Mietobjekt hat eine eigene **Checkliste**: die Arbeitsschritte einer Reini
 
 Admin-Bereich → **Mietobjekte** → Mietobjekt bearbeiten → Bereich **Checkliste** unter dem Formular.
 
+Das Formular ist in **Aufgabe**, **Foto und Mangel** und **Weitere Einstellungen** gegliedert. Die weiteren Einstellungen (Intervall, Reihenfolge, Erinnerung) sind eingeklappt, weil die meisten Punkte sie nicht brauchen; ist dort etwas gesetzt, sind sie beim Bearbeiten offen.
+
 Jeder Punkt hat:
 
 | Feld | Bedeutung |
@@ -60,7 +62,7 @@ Bei Punkten wie „Ladekabel vorhanden und unbeschädigt“ ist oft gleich klar,
 
 - Die Reinigungskraft schreibt, was kaputt ist oder fehlt (Pflicht, bis 2000 Zeichen) und kann ein Foto anhängen.
 - Der Punkt gilt damit als erledigt und blockiert „Wohnung ist bereit“ nicht. Auf dem Handy steht er mit rotem Ausrufezeichen und „Mangel gemeldet“.
-- Mit **Mangel ändern** lässt sich der Text oder das Foto ersetzen, mit **Mangel zurücknehmen** ist der Punkt wieder offen.
+- Mit **Mangel ändern** lässt sich der Text oder das Foto ersetzen, mit **Mangel zurücknehmen** ist der Punkt wieder offen. Vorher fragt die App nach, weil Text und Foto dabei gelöscht werden.
 - Der Vermieter sieht Mängel in der Schichten-Liste („Bereit · 1 Mangel“, rot), an der Schicht in der Spalte **Mangel** (mit Link zum Foto) und im **Protokoll**.
 - Für alles, was zu keinem Punkt passt, bleibt das Feld **Mängel und Hinweise** unten.
 

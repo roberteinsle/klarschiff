@@ -21,7 +21,7 @@ it('signs out a cleaner who was switched off', function () {
 
     app(UserAdminService::class)->update($this->admin, $this->cleaner, ['is_active' => false]);
 
-    $this->get(route('app.home'))->assertRedirect(route('login'))->assertSessionHasErrors(['email' => 'Dieses Konto ist deaktiviert.']);
+    $this->get(route('app.home'))->assertRedirect(route('login'))->assertSessionHasErrors(['login' => 'Dieses Konto ist deaktiviert.']);
     $this->assertGuest();
 });
 

@@ -21,6 +21,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -59,69 +60,85 @@ class ChecklistItemsRelationManager extends RelationManager
 
     public function form(Schema $schema): Schema
     {
-        return $schema->columns(2)->components([
-            TextInput::make('section')
-                ->label(__('Abschnitt'))
-                ->placeholder(__('z. B. Küche, Bad, Schlafzimmer'))
-                ->datalist(fn (): array => $this->sections())
-                ->maxLength(120),
-            TextInput::make('title')
-                ->label(__('Punkt'))
-                ->required()
-                ->maxLength(500),
-            Textarea::make('hint')
-                ->label(__('Hinweis'))
-                ->placeholder(__('z. B. Soll: 5 Stück, gemäß Foto einräumen'))
-                ->maxLength(2000)
-                ->rows(2)
-                ->columnSpanFull(),
-            FileUpload::make('reference_photo_path')
-                ->label(__('Referenzfoto'))
-                ->helperText(__('Zeigt, wie es nachher aussehen soll.'))
-                ->image()
-                ->disk(config('klarschiff.checklists.disk'))
-                ->directory(fn (): string => config('klarschiff.checklists.reference_directory').'/'.$this->getOwnerRecord()->getKey())
-                ->visibility('private')
-                ->acceptedFileTypes(ChecklistService::IMAGE_MIMES)
-                ->maxSize((int) config('klarschiff.checklists.max_kb')),
-            Toggle::make('requires_photo')
-                ->label(__('Foto nötig'))
-                ->helperText(__('Abhaken geht nur mit einem Foto vom Ergebnis. Das Foto steht danach an der Schicht.')),
-            TextInput::make('target_minutes')
-                ->label(__('Sollzeit'))
-                ->helperText(__('Richtwert, wie lange der Punkt dauern soll.'))
-                ->numeric()
-                ->integer()
-                ->minValue(1)
-                ->maxValue(ChecklistService::MAX_MINUTES)
-                ->suffix(__('Min.')),
-            TextInput::make('repeat_every')
-                ->label(__('Nur jede n-te Reinigung'))
-                ->helperText(__('Leer = bei jeder Reinigung. 5 = nur bei jeder 5. Reinigung des Mietobjekts, z. B. für Grundreinigungen.'))
-                ->numeric()
-                ->integer()
-                ->minValue(2)
-                ->maxValue(ChecklistService::MAX_REPEAT)
-                ->prefix(__('jede'))
-                ->suffix(__('. Reinigung')),
-            TextInput::make('reminder_minutes')
-                ->label(__('Erinnerung nach'))
-                ->helperText(__('Nach dem Abhaken erinnert die App nach dieser Zeit, z. B. 90 für die Waschmaschine.'))
-                ->numeric()
-                ->integer()
-                ->minValue(1)
-                ->maxValue(ChecklistService::MAX_MINUTES)
-                ->suffix(__('Min.')),
-            TextInput::make('reminder_text')
-                ->label(__('Erinnerungstext'))
-                ->placeholder(__('z. B. Wäsche in den Trockner legen'))
-                ->maxLength(120),
-            Toggle::make('blocks_following')
-                ->label(__('Zuerst erledigen'))
-                ->helperText(__('Alle Punkte danach bleiben gesperrt, bis dieser erledigt ist, z. B. „Waschmaschine starten“.')),
-            Toggle::make('allows_defect')
-                ->label(__('Mangel melden möglich'))
-                ->helperText(__('Die Reinigungskraft kann hier direkt einen Mangel melden, mit Text und Foto, z. B. „Ladekabel defekt“.')),
+        return $schema->columns(1)->components([
+            Section::make(__('Aufgabe'))
+                ->columns(2)
+                ->schema([
+                    TextInput::make('section')
+                        ->label(__('Abschnitt'))
+                        ->placeholder(__('z. B. Küche, Bad, Schlafzimmer'))
+                        ->datalist(fn (): array => $this->sections())
+                        ->maxLength(120),
+                    TextInput::make('title')
+                        ->label(__('Punkt'))
+                        ->required()
+                        ->maxLength(500),
+                    Textarea::make('hint')
+                        ->label(__('Hinweis'))
+                        ->placeholder(__('z. B. Soll: 5 Stück, gemäß Foto einräumen'))
+                        ->maxLength(2000)
+                        ->rows(2)
+                        ->columnSpanFull(),
+                    TextInput::make('target_minutes')
+                        ->label(__('Sollzeit'))
+                        ->helperText(__('Richtwert, wie lange der Punkt dauern soll.'))
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->maxValue(ChecklistService::MAX_MINUTES)
+                        ->suffix(__('Min.')),
+                ]),
+            Section::make(__('Foto und Mangel'))
+                ->columns(2)
+                ->schema([
+                    FileUpload::make('reference_photo_path')
+                        ->label(__('Referenzfoto'))
+                        ->helperText(__('Zeigt, wie es nachher aussehen soll.'))
+                        ->image()
+                        ->disk(config('klarschiff.checklists.disk'))
+                        ->directory(fn (): string => config('klarschiff.checklists.reference_directory').'/'.$this->getOwnerRecord()->getKey())
+                        ->visibility('private')
+                        ->acceptedFileTypes(ChecklistService::IMAGE_MIMES)
+                        ->maxSize((int) config('klarschiff.checklists.max_kb')),
+                    Toggle::make('requires_photo')
+                        ->label(__('Foto nötig'))
+                        ->helperText(__('Abhaken geht nur mit einem Foto vom Ergebnis. Das Foto steht danach an der Schicht.')),
+                    Toggle::make('allows_defect')
+                        ->label(__('Mangel melden möglich'))
+                        ->helperText(__('Die Reinigungskraft kann hier direkt einen Mangel melden, mit Text und Foto, z. B. „Ladekabel defekt“.')),
+                ]),
+            Section::make(__('Weitere Einstellungen'))
+                ->description(__('Intervall, Reihenfolge und Erinnerung. Die meisten Punkte brauchen das nicht.'))
+                ->collapsible()
+                // Open where something is set, so nothing hides from the landlord.
+                ->collapsed(fn (?ChecklistItem $record): bool => ! $record?->hasAdvancedSettings())
+                ->columns(2)
+                ->schema([
+                    TextInput::make('repeat_every')
+                        ->label(__('Nur jede n-te Reinigung'))
+                        ->helperText(__('Leer = bei jeder Reinigung. 5 = nur bei jeder 5. Reinigung des Mietobjekts, z. B. für Grundreinigungen.'))
+                        ->numeric()
+                        ->integer()
+                        ->minValue(2)
+                        ->maxValue(ChecklistService::MAX_REPEAT)
+                        ->prefix(__('jede'))
+                        ->suffix(__('. Reinigung')),
+                    Toggle::make('blocks_following')
+                        ->label(__('Zuerst erledigen'))
+                        ->helperText(__('Alle Punkte danach bleiben gesperrt, bis dieser erledigt ist, z. B. „Waschmaschine starten“.')),
+                    TextInput::make('reminder_minutes')
+                        ->label(__('Erinnerung nach'))
+                        ->helperText(__('Nach dem Abhaken erinnert die App nach dieser Zeit, z. B. 90 für die Waschmaschine.'))
+                        ->numeric()
+                        ->integer()
+                        ->minValue(1)
+                        ->maxValue(ChecklistService::MAX_MINUTES)
+                        ->suffix(__('Min.')),
+                    TextInput::make('reminder_text')
+                        ->label(__('Erinnerungstext'))
+                        ->placeholder(__('z. B. Wäsche in den Trockner legen'))
+                        ->maxLength(120),
+                ]),
         ]);
     }
 

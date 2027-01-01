@@ -33,6 +33,18 @@
         @apply flex min-h-13 w-full items-center justify-center rounded-[14px] border-2 border-navy bg-surface px-6 font-display text-[17px] font-bold text-navy transition-colors duration-150 hover:bg-canvas;
     }
 
+    .btn-dialog {
+        @apply inline-flex min-h-12 items-center justify-center rounded-[14px] px-5 font-display text-[16px] font-bold;
+    }
+
+    .confirm-dialog {
+        @apply m-auto w-[calc(100%-36px)] max-w-sm rounded-card border border-line bg-surface p-5 text-left text-[16px] text-navy;
+    }
+
+    .confirm-dialog::backdrop {
+        background: rgb(16 44 64 / 0.6);
+    }
+
     .card {
         @apply rounded-card border border-line bg-surface p-4;
     }

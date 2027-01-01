@@ -102,10 +102,15 @@
                         <button type="submit" class="btn-outline disabled:opacity-60" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Mangel speichern') }}</button>
                     </form>
                     @if ($defect)
-                        <form method="POST" action="{{ route('app.checklist.defect.clear', [$shift, $item]) }}" class="mt-2">
+                        <form method="POST" action="{{ route('app.checklist.defect.clear', [$shift, $item]) }}" class="mt-2" id="mangel-weg-{{ $item->id }}-form" data-confirm="mangel-weg-{{ $item->id }}">
                             @csrf
-                            <button type="submit" class="link text-[14px]">{{ __('Mangel zurücknehmen') }}</button>
+                            <button type="submit" class="link min-h-12 text-[14px]">{{ __('Mangel zurücknehmen') }}</button>
                         </form>
+                        <x-confirm-dialog :id="'mangel-weg-'.$item->id" :title="__('Mangel zurücknehmen?')" :confirm="__('Mangel zurücknehmen')">
+                            {{ $defectPhoto
+                                ? __('Dein Text und das Foto dazu werden gelöscht. Der Punkt „:title“ ist danach wieder offen.', ['title' => $item->title])
+                                : __('Dein Text dazu wird gelöscht. Der Punkt „:title“ ist danach wieder offen.', ['title' => $item->title]) }}
+                        </x-confirm-dialog>
                     @endif
                 </details>
             @endif

@@ -73,7 +73,7 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
-        // Every request can mail the admins (or, with open registration, the given address).
+        // Every request mails the given address.
         RateLimiter::for('invitation-request', function (Request $request) {
             $input = $request->input('email');
             $email = is_string($input) ? MagicLinkService::normalizeEmail($input) : '';

@@ -28,6 +28,21 @@ class RegistrationSettings
         return $this->setting()?->inviter_name;
     }
 
+    public function inviterLastName(): ?string
+    {
+        return $this->setting()?->inviter_last_name;
+    }
+
+    /**
+     * Who decides about a request, as named to the person who asked.
+     */
+    public function inviterFullName(): ?string
+    {
+        $setting = $this->setting();
+
+        return trim($setting?->inviter_name.' '.$setting?->inviter_last_name) ?: null;
+    }
+
     public function question(): string
     {
         $name = $this->inviterName();
@@ -47,12 +62,14 @@ class RegistrationSettings
         $data = Validator::make($input, [
             'mode' => ['required', Rule::enum(RegistrationMode::class)],
             'inviter_name' => ['nullable', 'string', 'max:60'],
+            'inviter_last_name' => ['nullable', 'string', 'max:60'],
         ])->validate();
 
         $setting = $this->setting() ?? new RegistrationSetting;
         $setting->fill([
             'mode' => $data['mode'],
             'inviter_name' => filled($data['inviter_name'] ?? null) ? trim($data['inviter_name']) : null,
+            'inviter_last_name' => filled($data['inviter_last_name'] ?? null) ? trim($data['inviter_last_name']) : null,
         ])->save();
     }
 

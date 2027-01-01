@@ -228,7 +228,7 @@
                     <h3 class="font-display text-[19px] font-bold tracking-[-0.01em]">{{ $requestLabel }}</h3>
                     <p class="mt-2 mb-6 opacity-85">{{ $openRegistration
                         ? __('Trag dich ein und leg mit dem Link aus der E-Mail dein Konto an. Danach fügst du deine Wohnungen und Reinigungskräfte hinzu. Um den Server musst du dich nicht kümmern.')
-                        : __('Füll das kurze Formular aus. Bei einer Zusage bekommst du einen Link per E-Mail und fügst danach deine Wohnungen und Reinigungskräfte hinzu. Um den Server musst du dich nicht kümmern.') }}</p>
+                        : __('Füll das kurze Formular aus und bestätige deine E-Mail-Adresse. Bei einer Zusage bekommst du einen Link per E-Mail und fügst danach deine Wohnungen und Reinigungskräfte hinzu. Um den Server musst du dich nicht kümmern.') }}</p>
                     <a href="{{ route('invitation.create') }}" class="btn-primary-on-navy mt-auto">{{ $requestLabel }}</a>
                 </div>
             @endif

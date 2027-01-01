@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property InvitationStatus $status
  * @property string|null $token_hash
  * @property Carbon|null $expires_at
+ * @property Carbon|null $confirmed_at
  * @property Carbon|null $decided_at
  * @property Carbon|null $accepted_at
  * @property Carbon|null $created_at
@@ -49,6 +50,7 @@ class InvitationRequest extends Model
         return [
             'status' => InvitationStatus::class,
             'expires_at' => 'datetime',
+            'confirmed_at' => 'datetime',
             'decided_at' => 'datetime',
             'accepted_at' => 'datetime',
         ];
@@ -68,6 +70,7 @@ class InvitationRequest extends Model
     {
         return match (true) {
             $this->isExpired() => __('Abgelaufen'),
+            $this->status === InvitationStatus::Unconfirmed => __('Unbestätigt'),
             $this->status === InvitationStatus::Invited => __('Eingeladen'),
             $this->status === InvitationStatus::Accepted => __('Angenommen'),
             $this->status === InvitationStatus::Declined => __('Abgelehnt'),
@@ -80,6 +83,11 @@ class InvitationRequest extends Model
      */
     public function deletedFrom(): ?Carbon
     {
+        // Nobody confirmed the address: gone as soon as the link has expired.
+        if ($this->status === InvitationStatus::Unconfirmed) {
+            return $this->expires_at;
+        }
+
         $finished = match ($this->status) {
             InvitationStatus::Pending => null,
             InvitationStatus::Invited => $this->expires_at,

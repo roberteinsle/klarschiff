@@ -33,7 +33,7 @@ class InvitationRequestPolicy
 
     public function invite(User $user, InvitationRequest $request): bool
     {
-        return $user->isSuperAdmin() && $request->status !== InvitationStatus::Accepted;
+        return $user->isSuperAdmin() && in_array($request->status, [InvitationStatus::Pending, InvitationStatus::Invited, InvitationStatus::Declined], true);
     }
 
     public function decline(User $user, InvitationRequest $request): bool

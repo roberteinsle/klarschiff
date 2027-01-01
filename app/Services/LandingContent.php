@@ -44,7 +44,7 @@ class LandingContent
 
         return match ($this->registrationMode()) {
             RegistrationMode::Open => __('Ja. Als Vermieter trägst du dich auf der Seite „Konto anlegen“ ein und bekommst einen Link per E-Mail. Er gilt :days Tage. Konten für deine Reinigungskräfte legst du danach selbst an.', $days),
-            RegistrationMode::Invite => __('Ein Konto bekommst du auf Einladung. Die fragst du als Vermieter auf der Seite „Einladung anfragen“ an. Bei einer Zusage kommt ein Link per E-Mail, er gilt :days Tage. Konten für deine Reinigungskräfte legst du danach selbst an.', $days),
+            RegistrationMode::Invite => __('Ein Konto bekommst du auf Einladung. Die fragst du als Vermieter auf der Seite „Einladung anfragen“ an und bestätigst deine E-Mail-Adresse. Bei einer Zusage kommt ein Link per E-Mail, er gilt :days Tage. Konten für deine Reinigungskräfte legst du danach selbst an.', $days),
             RegistrationMode::Closed => __('Nein. Konten für Vermieter legt der Betreiber an. Konten für Reinigungskräfte legt der Vermieter an.'),
         };
     }

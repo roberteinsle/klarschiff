@@ -7,6 +7,8 @@ use App\Models\Property;
 use App\Models\User;
 use App\Services\Mail\MailerResolver;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
 it('picks company SMTP before global SMTP before the environment', function () {
     $company = Company::factory()->create();
@@ -37,6 +39,25 @@ it('builds SMTP config with the right scheme and sender', function () {
         'from' => ['address' => 'noreply@example.com', 'name' => 'Ferienhof Muster'],
     ]);
 });
+
+it('never falls back to plain text when encryption is selected', function (?string $encryption, int $port, bool $required) {
+    $setting = MailSetting::factory()->create(['encryption' => $encryption, 'port' => $port]);
+
+    $transport = app(MailerResolver::class)->mailerForSetting($setting)->getSymfonyTransport();
+
+    expect($transport)->toBeInstanceOf(EsmtpTransport::class)
+        ->and($transport->isTlsRequired())->toBe($required);
+})->with([
+    'STARTTLS' => ['tls', 587, true],
+    'SSL/TLS' => ['ssl', 465, true],
+    'none' => [null, 25, false],
+]);
+
+it('can require TLS for the mailer from the environment', function (bool $required) {
+    config(['mail.mailers.smtp.require_tls' => $required]);
+
+    expect(Mail::mailer('smtp')->getSymfonyTransport()->isTlsRequired())->toBe($required);
+})->with([true, false]);
 
 it('stores SMTP passwords encrypted', function () {
     $setting = MailSetting::factory()->create(['password' => 'sehr-geheim']);

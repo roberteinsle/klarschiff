@@ -70,6 +70,8 @@ class MailerResolver
         return [
             'transport' => 'smtp',
             'scheme' => $setting->encryption === 'ssl' ? 'smtps' : 'smtp',
+            // Without this, Symfony falls back to plain text if the server does not offer STARTTLS.
+            'require_tls' => $setting->encryption !== null,
             'host' => $setting->host,
             'port' => $setting->port,
             'username' => $setting->username,

@@ -14,7 +14,7 @@ Admin-Bereich → **E-Mail-Versand** → **Erstellen**.
 |---|---|
 | Firma | Nur für Plattform-Admins. Leer = globaler Zugang für die ganze Plattform. Je Firma und global gibt es höchstens einen Zugang |
 | Server, Port | z. B. `smtp.example.com`, `587` |
-| Verschlüsselung | STARTTLS (meist Port 587), SSL/TLS (meist Port 465) oder keine |
+| Verschlüsselung | STARTTLS (meist Port 587), SSL/TLS (meist Port 465) oder keine. Bei STARTTLS und SSL/TLS verschickt Klarschiff nur verschlüsselt: Bietet der Server das nicht an, schlägt der Versand fehl |
 | Benutzername, Passwort | Zugangsdaten. Das Passwort wird verschlüsselt gespeichert (`APP_KEY`) und beim Bearbeiten nicht angezeigt; leer lassen, um es zu behalten |
 | Absender-Adresse, Absender-Name | z. B. `noreply@example.com`, „Ferienhof Muster“ |
 | Aktiv | Inaktive Zugänge werden übersprungen |

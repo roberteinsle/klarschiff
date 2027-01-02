@@ -4,6 +4,6 @@
 
     <form method="POST" action="{{ route('login.link.redeem', ['token' => $token]) }}" class="mt-6">
         @csrf
-        <button type="submit" class="btn-primary">{{ __('Jetzt anmelden') }}</button>
+        <button type="submit" class="btn-primary" data-sending-text="{{ __('Wird angemeldet ...') }}">{{ __('Jetzt anmelden') }}</button>
     </form>
 </x-layouts.mobile>

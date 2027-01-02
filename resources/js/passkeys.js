@@ -1,4 +1,5 @@
 import { Passkeys } from '@laravel/passkeys';
+import { lock, unlock } from './sending';
 
 // Messages in the app's tone (docs/design.md, section 8).
 const messages = {
@@ -28,13 +29,13 @@ document.querySelectorAll('[data-passkey-login]').forEach((button) => {
     }
 
     button.addEventListener('click', async () => {
-        button.disabled = true;
+        lock(button);
         try {
             const response = await Passkeys.verify({ remember: true });
             window.location.href = response?.redirect ?? '/start';
         } catch (error) {
             showError(errorBox, errorText(error));
-            button.disabled = false;
+            unlock(button);
         }
     });
 });
@@ -52,13 +53,13 @@ document.querySelectorAll('[data-passkey-register]').forEach((form) => {
         event.preventDefault();
         const button = form.querySelector('button');
         const name = form.querySelector('input[name="name"]').value.trim() || 'Mein Gerät';
-        button.disabled = true;
+        lock(button);
         try {
             await Passkeys.register({ name });
             window.location.reload();
         } catch (error) {
             showError(errorBox, errorText(error));
-            button.disabled = false;
+            unlock(button);
         }
     });
 });

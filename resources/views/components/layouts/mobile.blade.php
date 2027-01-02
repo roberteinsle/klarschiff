@@ -9,7 +9,7 @@
     <meta name="robots" content="noindex">
     <title>{{ $title ?? config('app.name') }}</title>
     @include('partials.app-icons')
-    @vite(['resources/css/auth.css', 'resources/js/passkeys.js', ...$scripts])
+    @vite(['resources/css/auth.css', 'resources/js/passkeys.js', 'resources/js/sending.js', ...$scripts])
 </head>
 <body>
     <x-impersonation-banner />

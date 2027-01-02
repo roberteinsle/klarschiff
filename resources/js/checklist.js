@@ -1,6 +1,8 @@
 // Ticks checklist points without reloading the page. Without JavaScript the
 // forms still work: they post and the page comes back at the same point.
 
+import { lock, unlock } from './sending';
+
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 function firstOpen() {
@@ -95,8 +97,11 @@ document.querySelector('[data-complete-form]')?.addEventListener('submit', async
     // Leaving the page now would lose ticks that are still on their way.
     if (pendingTicks > 0) {
         event.preventDefault();
+        lock(submitter);
         await ticks;
-        if (!reloadAfterTicks) form.requestSubmit(submitter);
+        if (reloadAfterTicks) return;
+        unlock(submitter);
+        form.requestSubmit(submitter);
         return;
     }
     // "Speichern" of the report shares this form and always works.
@@ -132,6 +137,33 @@ async function send(form, body, signal) {
         throw error;
     }
     return response.json();
+}
+
+// Like send(), but reports how much of the photo is on its way: fetch cannot do that.
+function sendPhoto(form, body, onPercent) {
+    return new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open('POST', form.action);
+        request.responseType = 'json';
+        request.setRequestHeader('Accept', 'application/json');
+        request.setRequestHeader('X-CSRF-TOKEN', csrf);
+        request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        request.upload.addEventListener('progress', (event) => {
+            if (event.lengthComputable) onPercent(Math.floor((event.loaded / event.total) * 100));
+        });
+        request.addEventListener('load', () => {
+            if (request.status >= 200 && request.status < 300) {
+                resolve(request.response);
+                return;
+            }
+            const error = new Error(String(request.status));
+            error.status = request.status;
+            if (request.status === 422) error.errors = request.response?.errors;
+            reject(error);
+        });
+        ['error', 'abort'].forEach((type) => request.addEventListener(type, () => reject(new Error(type))));
+        request.send(body);
+    });
 }
 
 // Ticks: the row changes right away, the server follows. Requests go out one after
@@ -199,6 +231,7 @@ document.querySelectorAll('[data-photo-form]').forEach((form) => {
     const input = form.querySelector('[data-photo-input]');
     const hint = form.querySelector('[data-photo-hint]');
     const status = form.querySelector('[data-photo-status]');
+    const percent = form.querySelector('[data-photo-percent]');
     const problem = form.querySelector('[data-photo-error]');
 
     const setSending = (sending) => {
@@ -206,6 +239,7 @@ document.querySelectorAll('[data-photo-form]').forEach((form) => {
         form.setAttribute('aria-busy', String(sending));
         hint.hidden = sending;
         status.textContent = sending ? status.dataset.text : '';
+        percent.hidden = true;
     };
 
     form.addEventListener('click', (event) => {
@@ -218,7 +252,10 @@ document.querySelectorAll('[data-photo-form]').forEach((form) => {
         problem.textContent = '';
         setSending(true);
         try {
-            await send(form, body);
+            await sendPhoto(form, body, (value) => {
+                percent.textContent = `${value} %`;
+                percent.hidden = false;
+            });
             await ticks;
             window.location.hash = form.closest('[data-checklist-item]').id;
             window.location.reload();
@@ -232,21 +269,6 @@ document.querySelectorAll('[data-photo-form]').forEach((form) => {
             input.value = '';
             setSending(false);
         }
-    });
-});
-
-// A defect may carry a photo, too: lock the button while it is on its way.
-document.querySelectorAll('[data-defect-form]').forEach((form) => {
-    const button = form.querySelector('[data-sending-text]');
-    const label = button.textContent;
-    form.addEventListener('submit', () => {
-        button.disabled = true;
-        button.textContent = button.dataset.sendingText;
-    });
-    // Back from an error page the browser may restore the locked button.
-    window.addEventListener('pageshow', () => {
-        button.disabled = false;
-        button.textContent = label;
     });
 });
 

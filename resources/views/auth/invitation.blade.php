@@ -12,6 +12,6 @@
         @error('company_name')
             <p id="company-error" class="mt-1.5 text-[14px] font-semibold text-danger">⚠ {{ $message }}</p>
         @enderror
-        <button type="submit" class="btn-primary mt-6">{{ __('Konto anlegen') }}</button>
+        <button type="submit" class="btn-primary mt-6" data-sending-text="{{ __('Wird angelegt ...') }}">{{ __('Konto anlegen') }}</button>
     </form>
 </x-layouts.mobile>

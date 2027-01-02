@@ -22,6 +22,7 @@
                     <span class="check" aria-hidden="true"></span>
                     <span class="flex-1">{{ $item->title }} <span class="text-[14px] text-muted" data-photo-hint>· {{ __('Foto nötig') }}</span>
                         <span class="block text-[14px] font-semibold" role="status" data-photo-status data-text="{{ __('Foto wird gesendet ...') }}"></span>
+                        <span class="block text-[14px] tabular-nums text-muted" aria-hidden="true" data-photo-percent hidden></span>
                         <span class="block text-[14px] font-semibold text-danger" role="alert" data-photo-error data-text="{{ __('Das Foto ist nicht angekommen. Versuch es bitte noch einmal.') }}"></span>
                     </span>
                     <span class="shrink-0 text-muted" aria-hidden="true">📷</span>
@@ -65,13 +66,13 @@
             <div class="flex flex-wrap gap-2">
                 @if ($reference)
                     <a href="{{ $reference }}" target="_blank" rel="noopener" class="block">
-                        <img src="{{ $reference }}" alt="{{ __('So soll es aussehen') }}" class="h-16 w-16 rounded-[10px] border border-line object-cover" loading="lazy">
+                        <img src="{{ $reference }}" alt="{{ __('So soll es aussehen') }}" class="h-16 w-16 rounded-[10px] border border-line bg-progress-track object-cover" loading="lazy">
                         <span class="sr-only">{{ __('Referenzfoto öffnen') }}</span>
                     </a>
                 @endif
                 @if ($photo)
                     <a href="{{ $photo }}" target="_blank" rel="noopener" class="block">
-                        <img src="{{ $photo }}" alt="{{ __('Dein Foto') }}" class="h-16 w-16 rounded-[10px] border-2 border-navy object-cover" loading="lazy" data-own-photo>
+                        <img src="{{ $photo }}" alt="{{ __('Dein Foto') }}" class="h-16 w-16 rounded-[10px] border-2 border-navy bg-progress-track object-cover" loading="lazy" data-own-photo>
                     </a>
                 @endif
             </div>
@@ -82,7 +83,7 @@
                     <p class="whitespace-pre-line text-[14px]">{{ $item->defect_note }}</p>
                     @if ($defectPhoto)
                         <a href="{{ $defectPhoto }}" target="_blank" rel="noopener" class="mt-2 block w-16">
-                            <img src="{{ $defectPhoto }}" alt="{{ __('Foto vom Mangel') }}" class="h-16 w-16 rounded-[10px] border-2 border-danger object-cover" loading="lazy">
+                            <img src="{{ $defectPhoto }}" alt="{{ __('Foto vom Mangel') }}" class="h-16 w-16 rounded-[10px] border-2 border-danger bg-progress-track object-cover" loading="lazy">
                         </a>
                     @endif
                 </div>
@@ -90,7 +91,7 @@
             @if ($canReport)
                 <details class="defect-form" @if ($errors->has('note') && old('defect_item') == $item->id) open @endif>
                     <summary class="link cursor-pointer text-[14px]">{{ $defect ? __('Mangel ändern') : __('Mangel melden') }}</summary>
-                    <form method="POST" action="{{ route('app.checklist.defect', [$shift, $item]) }}" enctype="multipart/form-data" class="mt-3 space-y-3" data-defect-form>
+                    <form method="POST" action="{{ route('app.checklist.defect', [$shift, $item]) }}" enctype="multipart/form-data" class="mt-3 space-y-3">
                         @csrf
                         <input type="hidden" name="defect_item" value="{{ $item->id }}">
                         <label for="mangel-{{ $item->id }}" class="block text-[14px] font-semibold">{{ __('Was ist kaputt oder fehlt?') }}</label>
@@ -99,7 +100,7 @@
                             <span class="font-semibold">{{ __('Foto (optional)') }}</span>
                             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment" class="mt-1 block w-full text-[14px]">
                         </label>
-                        <button type="submit" class="btn-outline disabled:opacity-60" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Mangel speichern') }}</button>
+                        <button type="submit" class="btn-outline" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Mangel speichern') }}</button>
                     </form>
                     @if ($defect)
                         <form method="POST" action="{{ route('app.checklist.defect.clear', [$shift, $item]) }}" class="mt-2" id="mangel-weg-{{ $item->id }}-form" data-confirm="mangel-weg-{{ $item->id }}">

@@ -30,7 +30,7 @@
     }
 
     .btn-outline {
-        @apply flex min-h-13 w-full items-center justify-center rounded-[14px] border-2 border-navy bg-surface px-6 font-display text-[17px] font-bold text-navy transition-colors duration-150 hover:bg-canvas;
+        @apply flex min-h-13 w-full items-center justify-center rounded-[14px] border-2 border-navy bg-surface px-6 font-display text-[17px] font-bold text-navy transition-colors duration-150 hover:bg-canvas disabled:opacity-60;
     }
 
     .btn-dialog {

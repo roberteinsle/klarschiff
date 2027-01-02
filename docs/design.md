@@ -103,6 +103,8 @@ Raster 4 px.
 
 **Abschluss-Button:** „Wohnung ist bereit“, Navy, voll breit, unten. Erst aktiv, wenn alle Pflichtpunkte erledigt sind. Vorher bleibt er sichtbar und sagt beim Tippen, was noch fehlt („Noch offen: Böden, Foto Wohnzimmer“), statt ausgegraut zu sein.
 
+**Warten:** Jeder Knopf, der etwas abschickt, trägt `data-sending-text`: Nach dem Tippen ist er gesperrt und sagt, was passiert („Wird übernommen ...“, `resources/js/sending.js`). Beim Foto steht der Stand in Prozent in der Zeile. Fotokacheln haben bis zum Laden eine Fläche in `progress-track`. Keine drehenden Kreise, kein Schimmer, keine ganzseitige Ladeanzeige.
+
 **Fertig-Bildschirm:** Große Lime-Fläche mit Navy-Rand und Häkchen, Text „Seeblick ist bereit für den nächsten Gast.“ Der Vermieter bekommt gleichzeitig eine Push-Nachricht mit demselben Satz.
 
 **Vermieter-Übersicht:** Liste der Wohnungen. Jede Karte zeigt nächsten Gästewechsel, zuständige Person und Status-Badge. Fertige Wohnungen haben den Hintergrund `lime-soft`.

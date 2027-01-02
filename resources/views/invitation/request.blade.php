@@ -16,6 +16,9 @@
 <x-layouts.public :title="$title.' · '.$app" :description="$open
     ? __('Konto für Vermieter bei :app anlegen und die Reinigung deiner Ferienwohnungen organisieren.', ['app' => $app])
     : __('Einladung zu :app anfragen und die Reinigung deiner Ferienwohnungen organisieren.', ['app' => $app])">
+    <x-slot:head>
+        @vite(['resources/js/sending.js'])
+    </x-slot:head>
     <div class="mx-auto max-w-xl px-[18px] pt-6 pb-16 sm:px-8">
         @if ($sent)
             <h1 class="font-display text-[28px] font-bold tracking-[-0.02em]">{{ $open ? __('Danke, das ist angekommen.') : __('Fast geschafft: Bestätige deine E-Mail-Adresse.') }}</h1>
@@ -64,7 +67,7 @@
                     <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
                 </div>
 
-                <button type="submit" class="btn-primary">{{ $open ? __('Link per E-Mail senden') : __('Einladung anfragen') }}</button>
+                <button type="submit" class="btn-primary disabled:opacity-60" data-sending-text="{{ __('Wird gesendet ...') }}">{{ $open ? __('Link per E-Mail senden') : __('Einladung anfragen') }}</button>
                 @if ($privacy)
                     <p class="text-sm text-muted">{{ __('Was mit deinen Angaben passiert, steht in der') }} <a href="{{ $privacy }}" class="font-semibold text-navy underline underline-offset-4">{{ __('Datenschutzerklärung') }}</a>.</p>
                 @endif

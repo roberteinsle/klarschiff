@@ -46,7 +46,7 @@ Slash-Commands: `/login-audit` prüft und härtet den Login-Flow.
 - Avatare auf der privaten Disk `local`, Auslieferung nur über `AvatarController` mit Policy. Standard-Avatar lokal (`InitialsAvatarProvider`), kein ui-avatars.com.
 - Filament-Tabellen sind mobil bedienbar: erste Spalte `App\Filament\Tables\MobileSummary::make()` (nur unter `md`), alle übrigen Spalten mit `->visibleFrom(MobileSummary::BREAKPOINT)` (Ausnahme: kurze Status-Badges), Zeilenaktionen in einer `ActionGroup`. Neue Tabellen folgen dem Muster.
 - Öffentliche Texte über die App (Titel, Beschreibung, häufige Fragen, Schema.org, `/llms.txt`) nur in `App\Services\LandingContent`; bei neuen Funktionen die Antworten dort nachziehen. Nur wahre Angaben, kein erfundener Preis.
-- Oberfläche außerhalb von Filament: Blade + Tailwind, Tokens in `resources/css/theme.css`, Layout `x-layouts.mobile`. Rückfrage, bevor etwas verloren geht: `x-confirm-dialog` mit `data-confirm` am Formular und `resources/js/confirm.js`.
+- Oberfläche außerhalb von Filament: Blade + Tailwind, Tokens in `resources/css/theme.css`, Layout `x-layouts.mobile`. Rückfrage, bevor etwas verloren geht: `x-confirm-dialog` mit `data-confirm` am Formular und `resources/js/confirm.js`. Jeder absendende Knopf trägt `data-sending-text` (sperren und beschriften, `resources/js/sending.js`, geprüft in `SendingStateTest`).
 
 ## Dokumentation
 

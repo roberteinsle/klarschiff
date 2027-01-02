@@ -14,7 +14,7 @@
             <form method="POST" action="{{ route('account.deletion.withdraw') }}" class="mt-4">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn-outline">{{ __('Anfrage zurücknehmen') }}</button>
+                <button type="submit" class="btn-outline" data-sending-text="{{ __('Wird zurückgenommen ...') }}">{{ __('Anfrage zurücknehmen') }}</button>
             </form>
         </div>
     @else
@@ -38,7 +38,7 @@
 
         <form method="POST" action="{{ route('account.deletion.request') }}" class="mt-6">
             @csrf
-            <button type="submit" class="btn-primary">{{ __('Löschung anfragen') }}</button>
+            <button type="submit" class="btn-primary" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Löschung anfragen') }}</button>
         </form>
     @endif
 

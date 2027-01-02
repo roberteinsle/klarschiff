@@ -80,7 +80,7 @@
         <div class="mt-3 space-y-3">
             <label for="report" class="sr-only">{{ __('Mängel und Hinweise') }}</label>
             <textarea id="report" name="report" form="complete-form" rows="3" maxlength="5000" class="field py-3" placeholder="{{ __('z. B. Toaster defekt, nur 4 Gabeln da') }}">{{ old('report', $shift->cleaner_report) }}</textarea>
-            <button type="submit" form="complete-form" formaction="{{ route('app.checklist.report', $shift) }}" class="btn-outline" data-save-report>{{ __('Speichern') }}</button>
+            <button type="submit" form="complete-form" formaction="{{ route('app.checklist.report', $shift) }}" class="btn-outline" data-save-report data-sending-text="{{ __('Wird gespeichert ...') }}">{{ __('Speichern') }}</button>
         </div>
     @endif
 
@@ -91,7 +91,7 @@
                 <span aria-hidden="true">⚠</span>
                 <span data-missing-text>{{ trans_choice('Noch :count Punkt offen. Abschließen geht erst, wenn alles erledigt ist.|Noch :count Punkte offen. Abschließen geht erst, wenn alles erledigt ist.', $missing->count(), ['count' => $missing->count()]) }}</span>
             </p>
-            <button type="submit" class="btn-primary" data-open-count="{{ $missing->count() }}">{{ __('Wohnung ist bereit') }}</button>
+            <button type="submit" class="btn-primary" data-sending-text="{{ __('Wird gemeldet ...') }}" data-open-count="{{ $missing->count() }}">{{ __('Wohnung ist bereit') }}</button>
             @if ($missing->isNotEmpty())
                 <a href="#punkt-{{ $missing->first()->id }}" class="mt-2 block text-center text-[14px] link" data-next-open>{{ __('Zum nächsten offenen Punkt') }}</a>
             @endif

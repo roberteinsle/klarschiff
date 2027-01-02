@@ -107,7 +107,7 @@ Auf der Startseite hat jede eigene Schicht den Knopf **Checkliste öffnen**. Kla
 - **Tippen auf eine Zeile** hakt den Punkt ab oder nimmt das Häkchen zurück. Oben zeigt ein Balken „12 von 40 erledigt“. Das Häkchen erscheint sofort und wird im Hintergrund gespeichert. Klappt das nicht, etwa ohne Netz, geht es zurück und unter dem Punkt steht „Nicht gespeichert. Prüf deine Verbindung und tippe noch einmal.“
 - **Intervall-Aufgaben** erscheinen nur in der Reinigung, in der sie dran sind, mit dem Zusatz „nur jede 5. Reinigung“.
 - **Sollzeiten** stehen klein unter dem Punkt („ca. 5 Min.“), die Summe oben neben der Uhrzeit („Richtwert 2 Std.“). Die tatsächliche Dauer erfasst Klarschiff noch nicht.
-- **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Während das Foto unterwegs ist, steht dort „Foto wird gesendet ...“; kommt es nicht an, sagt die Zeile das und das Foto lässt sich noch einmal aufnehmen. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
+- **Punkte mit Foto:** Tippen öffnet die Kamera. Abhaken ohne Foto geht nicht. Während das Foto unterwegs ist, steht dort „Foto wird gesendet ...“ und darunter der Stand in Prozent; kommt es nicht an, sagt die Zeile das und das Foto lässt sich noch einmal aufnehmen. Nach dem Foto ist der Punkt erledigt, das Bild erscheint als Kachel. Ein neues Foto ersetzt das alte.
 - **Referenzfotos** stehen als Kachel unter dem Punkt; Tippen zeigt sie groß.
 - **Gesperrte Punkte** (grau, mit Schloss) werden frei, sobald der „Zuerst erledigen“-Punkt davor abgehakt ist.
 - **Mangel melden:** bei manchen Punkten direkt unter dem Punkt, siehe [Mängel an einem Punkt](#mängel-an-einem-punkt).

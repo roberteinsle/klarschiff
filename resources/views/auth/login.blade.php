@@ -12,7 +12,7 @@
 
     <section class="mt-6">
         <p class="text-muted">{{ __('Mit Passkey meldest du dich per Fingerabdruck, Gesicht oder Geräte-PIN an.') }}</p>
-        <button type="button" class="btn-primary mt-4" data-passkey-login data-error-target="#passkey-error">
+        <button type="button" class="btn-primary mt-4" data-passkey-login data-sending-text="{{ __('Warte auf dein Gerät ...') }}" data-error-target="#passkey-error">
             {{ __('Mit Passkey anmelden') }}
         </button>
         <p id="passkey-error" class="mt-3 text-danger" role="alert" hidden></p>
@@ -32,7 +32,7 @@
             @error('email')
                 <p id="email-error" class="mt-1.5 text-[14px] font-semibold text-danger" role="alert"><span aria-hidden="true">⚠</span> {{ $message }}</p>
             @enderror
-            <button type="submit" class="btn-outline mt-4">{{ __('Link per E-Mail senden') }}</button>
+            <button type="submit" class="btn-outline mt-4" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Link per E-Mail senden') }}</button>
         </form>
     </section>
 

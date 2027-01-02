@@ -37,7 +37,7 @@
     <form class="mt-8 space-y-4" data-passkey-register data-error-target="#register-error">
         <label for="passkey-name" class="block text-[14px] font-semibold">{{ __('Name für dieses Gerät') }}</label>
         <input id="passkey-name" name="name" type="text" maxlength="100" class="field" placeholder="{{ __('z. B. Mein Handy') }}">
-        <button type="submit" class="btn-primary">{{ __('Passkey einrichten') }}</button>
+        <button type="submit" class="btn-primary" data-sending-text="{{ __('Warte auf dein Gerät ...') }}">{{ __('Passkey einrichten') }}</button>
         <p id="register-error" class="text-danger" role="alert" hidden></p>
     </form>
 

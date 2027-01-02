@@ -33,7 +33,7 @@
     @if ($claimable)
         <form method="POST" action="{{ route('app.shifts.claim', $shift) }}" class="mt-4">
             @csrf
-            <button type="submit" class="btn-outline">{{ __('Schicht übernehmen') }}</button>
+            <button type="submit" class="btn-outline" data-sending-text="{{ __('Wird übernommen ...') }}">{{ __('Schicht übernehmen') }}</button>
         </form>
     @endif
 </li>

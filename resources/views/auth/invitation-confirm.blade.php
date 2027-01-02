@@ -15,7 +15,7 @@
         <p class="mt-2 text-muted">{{ __('Gehört :email dir? Mit dem Knopf bestätigst du die Adresse und schickst deine Anfrage ab.', ['email' => $invitation->email]) }}</p>
         <form method="POST" action="{{ route('invitation.confirm.store', ['token' => $token]) }}" class="mt-6">
             @csrf
-            <button type="submit" class="btn-primary">{{ __('Bestätigen und Anfrage senden') }}</button>
+            <button type="submit" class="btn-primary" data-sending-text="{{ __('Wird gesendet ...') }}">{{ __('Bestätigen und Anfrage senden') }}</button>
         </form>
     </x-layouts.mobile>
 @endif
